@@ -1,0 +1,10 @@
+---
+title: "4 · Quantum teleportation and superdense coding"
+subtitle: "Entanglement as a resource for information-theoretic protocols"
+author: "AIRINA Labs"
+date: last-modified
+---
+
+*To be written: the teleportation protocol with full algebraic derivation; the superdense coding dual; why these do NOT violate relativity; LOCC + the no-signalling theorem.*
+
+→ [Lecture 5 · Grover's search algorithm](05-grover.qmd)

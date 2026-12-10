@@ -1,0 +1,57 @@
+---
+title: "1 · Qubits, states, and the Bloch sphere"
+subtitle: "The mathematical object called a qubit, before any physics creeps in"
+author: "AIRINA Labs"
+date: last-modified
+format:
+  html:
+    code-fold: true
+    code-tools: true
+---
+
+## The qubit as a vector in $\mathbb{C}^2$
+
+::: {.callout-note icon=false}
+#### Definition 1.1 · qubit
+A **qubit** is a unit vector in $\mathbb{C}^2$:
+$$
+|\psi\rangle = \alpha |0\rangle + \beta |1\rangle, \quad \alpha, \beta \in \mathbb{C}, \quad |\alpha|^2 + |\beta|^2 = 1,
+$$
+where $\{|0\rangle, |1\rangle\}$ is the **computational basis** of $\mathbb{C}^2$.
+:::
+
+## Global phase and the Bloch sphere
+
+A qubit $|\psi\rangle$ and the phase-shifted $e^{i\gamma} |\psi\rangle$ produce identical measurement statistics for every observable. So the physical state space is not $S^3 \subset \mathbb{C}^2$ but $S^3 / S^1 \cong S^2$ — the **Bloch sphere**.
+
+::: {.callout-tip icon=false}
+#### Lemma 1.1 · Bloch parametrisation
+Every qubit, up to global phase, can be written
+$$
+|\psi\rangle = \cos\!\frac{\theta}{2} |0\rangle + e^{i\varphi} \sin\!\frac{\theta}{2} |1\rangle, \quad \theta \in [0, \pi],\, \varphi \in [0, 2\pi).
+$$
+:::
+
+## Single-qubit gates
+
+*To be filled in: Pauli gates $X, Y, Z$ · Hadamard · phase + $T$ · universality of single-qubit rotations via Euler decomposition. Mathematically, single-qubit gates are elements of $SU(2)$.*
+
+## Exercises
+
+::: {.callout-important icon=false}
+#### Exercise 1.1 · check the normalisation
+Which of the following are valid qubit states? For each invalid one, normalise it.
+
+(a) $\tfrac{1}{\sqrt{2}}|0\rangle + \tfrac{i}{\sqrt{2}}|1\rangle$ · (b) $\tfrac{1}{2}|0\rangle + \tfrac{1}{2}|1\rangle$ · (c) $|0\rangle + |1\rangle$.
+:::
+
+::: {.callout-tip collapse="true"}
+#### Solution to 1.1
+(a) $|\alpha|^2 + |\beta|^2 = \tfrac12 + \tfrac12 = 1$. Valid.
+(b) Sum $= \tfrac14 + \tfrac14 = \tfrac12 \neq 1$. Normalise: $\tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$.
+(c) Sum $= 1 + 1 = 2$. Normalise: $\tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$.
+:::
+
+## Next
+
+→ [Lecture 2 · Quantum circuits](02-circuits.qmd)

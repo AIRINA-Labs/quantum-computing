@@ -1,0 +1,22 @@
+---
+title: "3 · Entanglement and the no-cloning theorem"
+subtitle: "Two qubits that cannot be described one at a time"
+author: "AIRINA Labs"
+date: last-modified
+---
+
+## Product states and entangled states
+
+::: {.callout-note icon=false}
+#### Definition 3.1 · product state, entangled state
+A pure state $|\psi\rangle \in (\mathbb{C}^2)^{\otimes n}$ is a **product state** iff it can be written $|\psi_1\rangle \otimes |\psi_2\rangle \otimes \cdots \otimes |\psi_n\rangle$. Otherwise it is **entangled**.
+:::
+
+*To be written: Bell states; Schmidt decomposition; entanglement entropy; the no-cloning theorem and its proof; monogamy of entanglement.*
+
+::: {.callout-important icon=false}
+#### Theorem 3.1 · no-cloning (Wootters & Zurek 1982)
+There is no unitary $U$ on $\mathbb{C}^2 \otimes \mathbb{C}^2$ such that $U(|\psi\rangle \otimes |0\rangle) = |\psi\rangle \otimes |\psi\rangle$ for every $|\psi\rangle \in \mathbb{C}^2$.
+:::
+
+→ [Lecture 4 · Teleportation and superdense coding](04-teleportation.qmd)

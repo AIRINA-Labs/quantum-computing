@@ -1,0 +1,10 @@
+---
+title: "7 · Quantum error correction"
+subtitle: "How a scalable quantum computer survives decoherence"
+author: "AIRINA Labs"
+date: last-modified
+---
+
+*To be written: the bit-flip, phase-flip, and Shor nine-qubit codes · stabilizer formalism · the surface code · threshold theorem (Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek) · fault-tolerant universal gate sets · logical vs physical qubits.*
+
+Return to the [course home](../index.qmd) · or go to [Lab 1 · Qiskit first contact](../labs/01-qiskit-first-contact.qmd).

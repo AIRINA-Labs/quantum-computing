@@ -1,0 +1,10 @@
+---
+title: "Lab 2 · Grover + phase estimation on three qubits"
+subtitle: "Running the headline algorithms end-to-end"
+author: "AIRINA Labs"
+date: last-modified
+---
+
+*To be filled in: three-qubit Grover with one marked state · verify the $\lfloor \pi/4 \cdot \sqrt{N} \rfloor$ optimal iteration count · three-qubit phase-estimation circuit on a Pauli-Z rotation · comparison against the classical algorithm's query count.*
+
+Return to the [course home](../index.qmd).

@@ -1,0 +1,308 @@
+---
+title: "Exercises"
+subtitle: "A 12-item bank across the 7 lectures and 2 labs. Click *Random exercise* to draw one."
+author: "AIRINA Labs"
+date: last-modified
+---
+
+The exercises are graded **easy** / **medium** / **hard** and tagged by lecture. Solutions sit behind an expandable *Show solution* fold — try to write yours down first. Items marked **open** have no single correct answer; a satisfactory response is graded on the quality of the argument, not a numeric match.
+
+::: {.exercise-controls}
+<button id="exercise-shuffle" class="btn btn-primary">🎲 Random exercise</button>
+<button id="exercise-show-all" class="btn btn-outline-secondary">Show all</button>
+<span id="exercise-count"></span>
+:::
+
+## The bank
+
+::: {.exercise-card}
+
+**Exercise 01** · *Lecture 1 — Qubits and gates · easy · calculation*
+
+A qubit is in state $|\psi\rangle = \tfrac{1}{\sqrt{2}}|0\rangle - \tfrac{i}{\sqrt{2}}|1\rangle$. Verify that $|\psi\rangle$ is normalised, then compute the probabilities of measuring $0$ and $1$ in the computational basis.
+
+<details>
+<summary>Show solution</summary>
+
+Write $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$ with $\alpha = 1/\sqrt{2}$, $\beta = -i/\sqrt{2}$.
+
+Normalisation: $\langle\psi|\psi\rangle = |\alpha|^2 + |\beta|^2 = 1/2 + |{-i/\sqrt{2}}|^2 = 1/2 + 1/2 = 1$. ✓
+
+Measurement probabilities:
+$$
+\Pr(0) = |\alpha|^2 = 1/2, \qquad \Pr(1) = |\beta|^2 = 1/2.
+$$
+The global phase on the $|1\rangle$ component ($-i$) is unobservable — only $|\beta|^2$ enters the measurement statistics. Two states differing only by a global phase are physically identical.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 02** · *Lecture 1 — Qubits and gates · medium · conceptual*
+
+Apply the Hadamard gate $H$ to $|0\rangle$ and measure. Suppose you get outcome $0$. Apply $H$ again to the post-measurement state and measure. What's the probability of each outcome on the second measurement, and why isn't the answer "same as $|0\rangle$ because $H^2 = I$"?
+
+<details>
+<summary>Show solution</summary>
+
+$H|0\rangle = (|0\rangle + |1\rangle)/\sqrt{2}$. First measurement: $\Pr(0) = \Pr(1) = 1/2$. Conditioning on outcome $0$, the post-measurement state collapses to $|0\rangle$. Then $H|0\rangle = (|0\rangle + |1\rangle)/\sqrt{2}$ again, and the second measurement is again $50/50$.
+
+Why doesn't $H^2 = I$ help? Because *measurement is not unitary*. Applying $H^2$ to $|0\rangle$ *without* a measurement in between returns $|0\rangle$ (deterministic $0$). Inserting a measurement collapses the superposition and destroys the coherence that $H^2 = I$ relies on. The identity $H^2 = I$ is an identity on states, not on quantum-channel-and-measurement sequences.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 03** · *Lecture 2 — Circuits · medium · calculation*
+
+Starting from $|00\rangle$, apply $H$ to qubit 1, then CNOT with qubit 1 as control and qubit 2 as target. Write the resulting state. Is it entangled? Give the argument.
+
+<details>
+<summary>Show solution</summary>
+
+$H$ on qubit 1: $|00\rangle \mapsto (|00\rangle + |10\rangle)/\sqrt{2}$. CNOT (1→2) maps $|00\rangle \mapsto |00\rangle$ (control = 0, no flip) and $|10\rangle \mapsto |11\rangle$ (control = 1, flip target). Result:
+$$
+|\Phi^+\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle).
+$$
+
+**Entanglement.** Suppose $|\Phi^+\rangle = (a|0\rangle + b|1\rangle) \otimes (c|0\rangle + d|1\rangle) = ac|00\rangle + ad|01\rangle + bc|10\rangle + bd|11\rangle$. Matching coefficients: $ac = bd = 1/\sqrt{2}$ and $ad = bc = 0$. From $ad = 0$ either $a = 0$ or $d = 0$. $a = 0 \Rightarrow ac = 0 \ne 1/\sqrt{2}$; $d = 0 \Rightarrow bd = 0 \ne 1/\sqrt{2}$. Contradiction — $|\Phi^+\rangle$ is not a product state. It's maximally entangled (the Bell state).
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 04** · *Lecture 3 — Entanglement · medium · calculation*
+
+Compute the reduced density matrix $\rho_A = \operatorname{Tr}_B |\Phi^+\rangle\langle\Phi^+|$ for qubit $A$ in the Bell state. What does its form tell you about local measurements on $A$?
+
+<details>
+<summary>Show solution</summary>
+
+$|\Phi^+\rangle\langle\Phi^+| = \tfrac{1}{2}(|00\rangle\langle 00| + |00\rangle\langle 11| + |11\rangle\langle 00| + |11\rangle\langle 11|)$.
+
+Trace over $B$: for each term, keep only the $A$-part and multiply by $\langle b|b'\rangle_B$:
+- $|00\rangle\langle 00| \to |0\rangle\langle 0|_A \cdot \langle 0|0\rangle_B = |0\rangle\langle 0|_A$
+- $|00\rangle\langle 11| \to |0\rangle\langle 1|_A \cdot \langle 0|1\rangle_B = 0$
+- $|11\rangle\langle 00| \to 0$ similarly
+- $|11\rangle\langle 11| \to |1\rangle\langle 1|_A$
+
+$$
+\rho_A = \tfrac{1}{2}|0\rangle\langle 0| + \tfrac{1}{2}|1\rangle\langle 1| = \tfrac{1}{2} I.
+$$
+
+**Interpretation.** $\rho_A$ is maximally mixed — any local measurement on $A$ alone returns $0$ or $1$ with probability $1/2$, regardless of the basis. The information in the Bell state is entirely in the *correlations* between $A$ and $B$; it is invisible to either subsystem alone. This is the sharpest contrast between quantum entanglement and classical correlation.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 05** · *Lecture 4 — Teleportation · hard · protocol*
+
+In quantum teleportation, Alice holds an unknown $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$ and shares a Bell pair $|\Phi^+\rangle$ with Bob. She Bell-measures her two qubits and sends Bob two classical bits. Why can't Alice copy $|\psi\rangle$ instead? And what do the two classical bits tell Bob?
+
+<details>
+<summary>Show solution</summary>
+
+**No-cloning.** Suppose a unitary $U$ satisfies $U(|\psi\rangle \otimes |0\rangle) = |\psi\rangle \otimes |\psi\rangle$ for all $|\psi\rangle$. By linearity, applying $U$ to $(|\psi_1\rangle + |\psi_2\rangle) \otimes |0\rangle / \sqrt{2}$ gives $(|\psi_1\rangle \otimes |\psi_1\rangle + |\psi_2\rangle \otimes |\psi_2\rangle)/\sqrt{2}$, which is *not* equal to $(|\psi_1\rangle + |\psi_2\rangle)/\sqrt{2} \otimes (|\psi_1\rangle + |\psi_2\rangle)/\sqrt{2}$ in general. Contradiction. So no unitary copies an arbitrary unknown qubit.
+
+**The two bits.** Alice's Bell-basis measurement has four outcomes $|\Phi^\pm\rangle, |\Psi^\pm\rangle$, each with probability $1/4$. Each outcome projects Bob's qubit onto one of $\{I, X, Z, ZX\}$ applied to the original $|\psi\rangle$. The two classical bits encode which Pauli correction Bob should apply: $(X^{b_1} Z^{b_2})$. Classical channel essential: without the bits, Bob's qubit is in a maximally mixed state from his perspective, so no information has been transferred. The protocol is consistent with no-cloning because Alice's qubit is destroyed by her measurement.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 06** · *Lecture 5 — Grover · medium · calculation*
+
+Grover's algorithm on $N = 2^n$ items with one marked item uses roughly $\lfloor \pi\sqrt{N}/4\rfloor$ iterations. For $n = 4$ (16 items, 1 marked), compute the iteration count and the success probability at that iteration.
+
+<details>
+<summary>Show solution</summary>
+
+$\pi\sqrt{16}/4 = \pi \approx 3.14$, so $k = 3$ iterations.
+
+Grover's state after $k$ iterations is
+$$
+|\psi_k\rangle \;=\; \sin((2k+1)\theta)|m\rangle \;+\; \cos((2k+1)\theta)|m^\perp\rangle,
+$$
+with $\sin\theta = 1/\sqrt{N}$. For $N = 16$: $\theta = \arcsin(1/4) \approx 0.2527$ rad.
+
+At $k = 3$: angle $= 7\theta \approx 1.769$ rad. Success probability
+$$
+\Pr(\text{marked}) \;=\; \sin^2(7\theta) \;\approx\; \sin^2(1.769) \;\approx\; 0.961.
+$$
+Roughly 96% on the first measurement — one more iteration overshoots and reduces the probability, which is the classic Grover "turning too far" failure mode.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 07** · *Lecture 5 — Grover · hard · optimality*
+
+Argue why Grover's $O(\sqrt{N})$ speedup is *optimal* for unstructured search — no quantum algorithm can do better.
+
+<details>
+<summary>Show solution</summary>
+
+**Theorem** (Bennett–Bernstein–Brassard–Vazirani 1997): any quantum algorithm that uses the search oracle fewer than $\Omega(\sqrt{N})$ times has bounded-away-from-1 success probability on some input.
+
+**Hybrid-method sketch.** Consider two oracles $O_a$ and $O_b$ that differ at exactly one index. Any quantum algorithm's state after $T$ oracle queries can only "learn" about the difference by an amount bounded by $T^2/N$ — the inner product between the final states under $O_a$ and $O_b$ differs from 1 by at most $O(T^2/N)$. For reliable distinguishability we need $T^2/N = \Omega(1)$, i.e., $T = \Omega(\sqrt{N})$.
+
+**Interpretation.** Grover saturates this bound exactly, so for *unstructured* search there's no room for improvement. Any quantum algorithm beating $\sqrt{N}$ must exploit *structure*: Shor exploits the group structure of $(\mathbb{Z}/N)^\times$ via QPE; HHL exploits linear-algebra structure. Grover works precisely when such structure is absent — and the price is that the speedup is quadratic, not exponential.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 08** · *Lecture 6 — Shor and phase estimation · medium · conceptual*
+
+Quantum phase estimation (QPE) estimates the eigenphase $\phi$ of a unitary $U$ with $U|v\rangle = e^{2\pi i \phi}|v\rangle$. How does the number of ancilla qubits $m$ relate to the precision $\epsilon$ and the success probability $1 - \delta$?
+
+<details>
+<summary>Show solution</summary>
+
+With $m$ ancilla, QPE outputs an $m$-bit estimate of $\phi$ with precision $2^{-m}$ when $\phi$ is exactly representable in $m$ bits. In general, to get additive precision $\epsilon$ with success probability at least $1 - \delta$:
+$$
+m \;=\; \lceil \log_2(1/\epsilon) \rceil \;+\; \lceil \log_2\!\big(2 + \tfrac{1}{2\delta}\big)\rceil.
+$$
+The first term buys precision; the second term absorbs the tail of the Fourier-transformed ancilla distribution to pin down the confidence.
+
+**Operational rule of thumb.** $m \approx \log_2(1/\epsilon) + 2$ is enough for $\ge 3/4$ success probability per shot. Repeat $O(\log(1/\delta'))$ times with majority vote for stronger confidence $1 - \delta'$. This is the precision scaling Lab 1 of Quantum TDA used ($M = 6$ for $\lambda_{\max}/\lambda_{\min} \approx 34$).
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 09** · *Lecture 6 — Shor and phase estimation · hard · algorithm*
+
+Shor's algorithm reduces factoring $N$ to finding the *order* of $a$ mod $N$ — the smallest $r$ with $a^r \equiv 1 \pmod N$. Why does order-finding solve factoring, and where does QPE enter?
+
+<details>
+<summary>Show solution</summary>
+
+**Reduction.** Pick $a$ coprime to $N$ at random. Compute $r = \operatorname{ord}_N(a)$. If $r$ is even and $a^{r/2} \not\equiv -1 \pmod N$, then
+$$
+(a^{r/2} - 1)(a^{r/2} + 1) \;=\; a^r - 1 \;\equiv\; 0 \pmod N,
+$$
+so $N$ divides the product on the left but (by assumption) neither factor. Therefore $\gcd(a^{r/2} - 1, N)$ and $\gcd(a^{r/2} + 1, N)$ are *nontrivial* factors of $N$. When $N$ has at least two distinct odd prime factors, a random $a$ satisfies the "even $r$ and non-trivial" condition with probability $\ge 1/2$, so expected $O(1)$ draws suffice.
+
+**Where QPE enters.** Order-finding is eigenvalue estimation for the modular-multiplication unitary $U_a : |x\rangle \mapsto |ax \bmod N\rangle$. Its eigenvalues are $e^{2\pi i s/r}$ for $s = 0, \ldots, r-1$. QPE on $U_a$ (with a suitable input state) returns a bitstring $\tilde{\phi} \approx s/r$ for a random $s$; continued-fraction post-processing extracts $r$ from this rational approximation. All quantum cost is in the QPE (circuit depth $O(\log^2 N)$) and classical post-processing is polynomial.
+
+**Punchline.** Shor's exponential speedup is specifically because factoring reduces to a *hidden subgroup problem over $\mathbb{Z}/r$*, and QPE solves this with constantly-many queries. Grover-type lower bounds don't apply because factoring has exploitable algebraic structure.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 10** · *Lecture 7 — Error correction · medium · conceptual*
+
+The 3-qubit bit-flip code encodes $\alpha|0\rangle + \beta|1\rangle$ as $\alpha|000\rangle + \beta|111\rangle$. What error does it correct, what does it miss, and what are its stabilizer generators?
+
+<details>
+<summary>Show solution</summary>
+
+**Corrects.** Single bit-flip ($X$) errors on any one qubit. After $X_i$ the state $X_i(\alpha|000\rangle + \beta|111\rangle)$ sits in a syndrome subspace distinguishable from the codespace and from the other $X_j$ error subspaces — the syndrome measurement identifies $i$ uniquely, and applying $X_i$ again restores the encoded state.
+
+**Does not correct.** Phase-flip ($Z$) errors. $Z_1(\alpha|000\rangle + \beta|111\rangle) = \alpha|000\rangle - \beta|111\rangle$ — still in the codespace, but a *different* logical state. A $Z$ error is undetectable by this code.
+
+**Stabilizers.** Two generators suffice to specify the codespace as their joint $+1$-eigenspace:
+$$
+S_1 = Z_1 Z_2, \qquad S_2 = Z_2 Z_3.
+$$
+Measuring $(S_1, S_2)$ gives a 2-bit syndrome: $(+,+)$ = no error, $(-,+)$ = $X_1$, $(-,-)$ = $X_2$, $(+,-)$ = $X_3$. The Shor 9-qubit code concatenates the bit-flip code with a phase-flip code to correct arbitrary single-qubit errors; the 5-qubit code is the shortest that does so in a single layer.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 11** · *Lab 1 — Qiskit first contact · easy · reproduction*
+
+In Qiskit, build a 2-qubit circuit that prepares the Bell state $|\Phi^+\rangle$ and measures both qubits in the computational basis. Run with 1024 shots on the Aer simulator. What distribution do you expect?
+
+<details>
+<summary>Show solution</summary>
+
+```python
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+
+qc = QuantumCircuit(2, 2)
+qc.h(0)
+qc.cx(0, 1)
+qc.measure([0, 1], [0, 1])
+
+sim = AerSimulator()
+r = sim.run(qc, shots=1024).result().get_counts()
+print(r)
+```
+
+Expected: `{'00': ≈ 512, '11': ≈ 512}`. Outcomes $01$ and $10$ should be exactly zero in the ideal simulator — the two qubits are perfectly correlated. Shot noise gives the two nonzero counts a $\pm\sqrt{512} \approx \pm 23$ fluctuation each.
+
+**Common bugs.** If you see nonzero $01$ or $10$: (a) you forgot the CNOT (the state factorises and you get all four outcomes near-equally); (b) you measured before the CNOT (same effect); (c) on real hardware, decoherence and gate errors would produce small off-diagonal counts — a useful sanity check that the simulator is ideal, hardware isn't.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 12** · *Lab 2 — Grover and phase estimation · medium · tuning*
+
+Lab 2's Grover on $N = 16$ with one marked item uses $k = 3$ iterations and gets $\approx 96\%$ success. Now suppose the oracle marks $M = 4$ items instead of one. How many iterations should you use, and what's the success probability at that choice?
+
+<details>
+<summary>Show solution</summary>
+
+For $M$ marked items out of $N$, Grover's angle becomes $\sin^2\theta = M/N$. Optimal iteration count: $k^* = \lfloor \pi/(4\theta) \rfloor$.
+
+For $N = 16, M = 4$: $\theta = \arcsin(1/2) = \pi/6$, so $k^* = \lfloor \pi/(4 \cdot \pi/6) \rfloor = \lfloor 3/2 \rfloor = 1$. **One iteration.**
+
+Success probability:
+$$
+\Pr(\text{marked}) = \sin^2((2 \cdot 1 + 1)\theta) = \sin^2(\pi/2) = 1.
+$$
+A *deterministic* Grover — one iteration finds a marked item with certainty when $M/N = 1/4$ exactly.
+
+**Lesson.** More marked items $\Rightarrow$ fewer iterations. Running the $k = 3$ iteration count calibrated for $M = 1$ on an $M = 4$ problem would *overshoot* ($\sin^2(7\theta) = \sin^2(7\pi/6) = 1/4$) — worse than the single-shot deterministic hit. If you don't know $M$ a priori, you need Grover's amplitude-estimation generalisation to count marked items first, or run with several candidate $k$ values and compare.
+
+</details>
+:::
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const cards = Array.from(document.querySelectorAll('.exercise-card'));
+  const shuffleBtn = document.getElementById('exercise-shuffle');
+  const showAllBtn = document.getElementById('exercise-show-all');
+  const counter = document.getElementById('exercise-count');
+  let lastIdx = -1;
+
+  function showAll() {
+    cards.forEach(c => c.style.display = '');
+    counter.textContent = `Showing all ${cards.length}`;
+  }
+  function showRandom() {
+    if (cards.length === 0) return;
+    let idx;
+    do { idx = Math.floor(Math.random() * cards.length); }
+    while (cards.length > 1 && idx === lastIdx);
+    lastIdx = idx;
+    cards.forEach((c, i) => c.style.display = (i === idx) ? '' : 'none');
+    counter.textContent = `Exercise ${idx + 1} of ${cards.length}`;
+    cards[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  shuffleBtn.addEventListener('click', showRandom);
+  showAllBtn.addEventListener('click', showAll);
+  showAll();
+});
+</script>
+
+Return to the [course home](index.qmd).

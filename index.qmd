@@ -1,0 +1,72 @@
+---
+title: "Quantum Computing"
+subtitle: "A mathematically rigorous course — qubits to Shor, written for people fluent in linear algebra"
+author: "AIRINA Labs"
+date: last-modified
+listing:
+  - id: lectures-list
+    contents:
+      - lectures/*.qmd
+    type: table
+    fields: [title, subtitle]
+    sort: "filename"
+    sort-ui: false
+    filter-ui: false
+  - id: labs-list
+    contents:
+      - labs/*.qmd
+    type: table
+    fields: [title, subtitle]
+    sort: "filename"
+    sort-ui: false
+    filter-ui: false
+format:
+  html:
+    toc: false
+    page-layout: full
+---
+
+## What this course is
+
+Quantum computing in the register of a graduate mathematics course: definitions, theorems, proofs, with just enough physical motivation to avoid pretending qubits fell out of pure linear algebra.
+
+The course assumes you can read $|\psi\rangle = \alpha |0\rangle + \beta |1\rangle$ without flinching, that unitary matrices are familiar objects, and that tensor-product notation is not a barrier. It does **not** assume you have taken a physics course, and every piece of physical content — measurement, no-cloning, decoherence — is derived from the mathematical axioms, not imported.
+
+By the end you can read any of the Preskill / de Wolf / Nielsen–Chuang chapters in the original and know why Grover's algorithm is $O(\sqrt{N})$, why Shor's algorithm is $O((\log N)^3)$, and what the full stack from a logical qubit down to the physical device looks like.
+
+## How to use this site
+
+- **Lectures** cover the math + algorithms. Each has worked examples and proofs where the idea is non-obvious.
+- **Labs** run Qiskit end-to-end on a local simulator and (when available) on IBM's cloud hardware.
+- **Resources** collects the canonical references + modern survey material.
+
+## Lectures
+
+::: {#lectures-list}
+:::
+
+## Labs
+
+::: {#labs-list}
+:::
+
+## Where this fits
+
+One course from the [AIRINA Labs catalogue](https://airina-labs.github.io/courses/). Prerequisites: **linear algebra** (through spectral theorem, tensor products, operator norms). Helpful but not required: **computational complexity** (through $P$, $NP$, $BQP$ as classes).
+
+Natural follow-ups:
+
+- [**Quantum Machine Learning**](https://airina-labs.github.io/quantum-ml/) — variational circuits, VQE, QAOA, quantum kernels, barren plateaus, honest-scope claim.
+- [**Quantum Topological Data Analysis**](https://airina-labs.github.io/quantum-tda/) — LGZ 2016, Hayakawa 2022, the quantum-advantage debate.
+
+## Take this course home
+
+::: {.download-panel}
+
+**Repository.** <https://github.com/AIRINA-Labs/quantum-computing> — source for every lecture, lab, and figure. Licensed CC BY 4.0; remix freely with attribution.
+
+**Full archive (.zip).** [`quantum-computing-main.zip`](https://github.com/AIRINA-Labs/quantum-computing/archive/refs/heads/main.zip) — the complete course tree as a snapshot; read offline or fork locally.
+
+**Fix a bug / suggest a change.** Open an [issue](https://github.com/AIRINA-Labs/quantum-computing/issues/new), or click *Edit this page* in the top-right of any lecture to send a pull request.
+
+:::

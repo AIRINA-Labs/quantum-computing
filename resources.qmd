@@ -1,0 +1,54 @@
+---
+title: "Resources"
+---
+
+Curated to skip the popular-science layer and go straight to the rigorous material. The grouping below is by *type*, not by topic — it tells you where to find a theorem, a worked example, or a running circuit.
+
+## Free structured courses
+
+| Course | Who | What |
+|---|---|---|
+| [IBM Quantum Learning](https://quantum.cloud.ibm.com/learning) | John Watrous (IBM) | The most complete free platform. Flagship four-course series *Understanding quantum information and computation*: (1) Basics of quantum information and computation, (2) Fundamentals of quantum algorithms, (3) General formulation of quantum information, (4) Foundations of quantum error correction. Advanced-undergraduate / introductory-graduate math level. Runs circuits on real IBM hardware. |
+| [edX — MITx / Harvard / TU Delft / UChicago](https://www.edx.org) | Multiple | Several university courses on quantum mechanics, computing principles, and quantum programming — auditable for free. |
+| [Microsoft Quantum Katas](https://github.com/microsoft/QuantumKatas) | Microsoft | Hands-on Q# exercises, graded automatically. |
+| [PennyLane Codebook](https://pennylane.ai/codebook/) | Xanadu | Interactive exercises, strong focus on quantum machine learning. |
+
+## Mathematically rigorous lecture notes (free)
+
+- **John Preskill**, [Lecture Notes for Ph219 / CS219 — Quantum Information](http://theory.caltech.edu/~preskill/ph219/) — Caltech. The classic reference for quantum information and error correction.
+- **Ronald de Wolf**, [*Quantum Computing: Lecture Notes*](https://arxiv.org/abs/1907.09415) — arXiv. Concise and algorithm-oriented (Shor, Grover, complexity). An excellent fit for a mathematician.
+- **Scott Aaronson**, [Lecture notes](https://www.scottaaronson.com/qclec.pdf) — UT Austin. From a theoretical-CS and complexity angle.
+- **Peter Shor**, [18.435J — Quantum Computation](https://ocw.mit.edu/courses/18-435j-quantum-computation-fall-2003/) — MIT OpenCourseWare.
+- **Andy Matuschak & Michael Nielsen**, [Quantum Country](https://quantum.country/) — an essay with spaced-repetition review built in.
+
+## Reference books
+
+- **Nielsen & Chuang**, *Quantum Computation and Quantum Information*. The standard reference.
+- **N. David Mermin**, *Quantum Computer Science: An Introduction*. Short, elegant, written for math / CS readers.
+- **Kaye, Laflamme & Mosca**, *An Introduction to Quantum Computing*. Laflamme is at Waterloo, the leading Canadian centre for the field.
+
+## Events and community
+
+- **[Qiskit Global Summer School](https://qiskit.org/events/summer-school)** — free annual online programme (practical Qiskit via lectures + labs + live Q&A with IBM Quantum experts). The 2026 edition ran in July; watch for the 2027 announcement.
+- **[Qiskit YouTube channel](https://www.youtube.com/@qiskit)** — sessions from the Global Summer School and beyond.
+- **[Quantum Computing Stack Exchange](https://quantumcomputing.stackexchange.com/)** — Q&A.
+
+## Suggested path for a mathematician
+
+1. **Foundations.** Watrous's IBM series *or* de Wolf's notes.
+2. **Depth.** Nielsen & Chuang alongside (1), chapter by chapter.
+3. **Hands-on.** Qiskit (via IBM Quantum Learning or the labs in this course) and PennyLane for the QML side.
+
+**Regional option (Canada):** Waterloo's [Institute for Quantum Computing](https://uwaterloo.ca/institute-for-quantum-computing/) runs outreach programmes and short courses — strong local anchor.
+
+## Software
+
+- [Qiskit](https://qiskit.org/) — IBM's Python SDK. Used in this course's labs.
+- [PennyLane](https://pennylane.ai/) — Xanadu's differentiable-programming library, QML-oriented.
+- [Cirq](https://quantumai.google/cirq) — Google's SDK. Lighter-weight, no cloud hardware.
+- [Q#](https://docs.microsoft.com/en-us/azure/quantum/) — Microsoft's quantum DSL.
+
+## Aggregator lists
+
+- [FerjaniMY/Quantum_Computing_resources](https://github.com/FerjaniMY/Quantum_Computing_resources) — maintained list of quantum-computing learning material.
+- [brunorijsman.github.io/quantum-resource-list/](https://brunorijsman.github.io/quantum-resource-list/quantum-computing-online-courses.html) — curated online-course index.

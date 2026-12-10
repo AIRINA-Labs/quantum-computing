@@ -1,0 +1,17 @@
+---
+title: "2 · Quantum circuits and the circuit model"
+subtitle: "Diagrams whose semantics is a sequence of unitaries"
+author: "AIRINA Labs"
+date: last-modified
+---
+
+A **quantum circuit** is a diagrammatic shorthand for a unitary operator on $(\mathbb{C}^2)^{\otimes n}$. Wires carry qubits in time; boxes carry gates; measurements collapse the state to a classical outcome.
+
+*To be written: mathematical precise semantics; the two-qubit CNOT; composition rules; universality of the gate set $\{H, T, \mathrm{CNOT}\}$; depth vs size; reversibility and why measurements come last.*
+
+::: {.callout-note icon=false}
+#### Definition 2.1 · quantum circuit
+A **quantum circuit** on $n$ qubits is a finite sequence of unitary operators $U_1, U_2, \ldots, U_k \in U((\mathbb{C}^2)^{\otimes n})$, each of which acts non-trivially on at most $c$ qubits (typically $c = 1$ or $c = 2$), followed by a projective measurement in the computational basis.
+:::
+
+→ [Lecture 3 · Entanglement](03-entanglement.qmd)

@@ -1,0 +1,15 @@
+---
+title: "6 · Shor's algorithm and quantum phase estimation"
+subtitle: "The $O((\\log N)^3)$ factoring algorithm, from the top"
+author: "AIRINA Labs"
+date: last-modified
+---
+
+*To be written: period-finding reduction of integer factoring · quantum phase estimation · quantum Fourier transform · the full Shor circuit · error analysis and continued-fractions post-processing · why this breaks RSA when a scalable fault-tolerant QC exists.*
+
+::: {.callout-important icon=false}
+#### Theorem 6.1 · Shor 1994
+There is a quantum algorithm that factors a composite integer $N$ in time $O((\log N)^3)$.
+:::
+
+→ [Lecture 7 · Error correction](07-error-correction.qmd)

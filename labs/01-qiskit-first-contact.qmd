@@ -1,0 +1,26 @@
+---
+title: "Lab 1 · Qiskit first contact"
+subtitle: "A working Qiskit environment and your first circuit"
+author: "AIRINA Labs"
+date: last-modified
+---
+
+*To be filled in: environment setup (uv / conda); `qiskit.circuit.QuantumCircuit`; the `aer_simulator`; connecting to IBM Quantum; a complete first Bell-pair circuit + measurement + histogram.*
+
+```python
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+
+qc = QuantumCircuit(2, 2)
+qc.h(0)
+qc.cx(0, 1)
+qc.measure([0, 1], [0, 1])
+
+sim = AerSimulator()
+result = sim.run(qc, shots=1024).result()
+print(result.get_counts())
+```
+
+Expected output: roughly 50/50 split between `'00'` and `'11'` — the two Bell-pair measurement outcomes.
+
+→ [Lab 2 · Grover + phase estimation on 3 qubits](02-grover-phase-estimation.qmd)

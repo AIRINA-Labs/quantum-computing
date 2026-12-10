@@ -1,0 +1,111 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "!references/"
+    - "!drafts/"
+
+website:
+  title: "Quantum Computing — AIRINA Labs"
+  description: "A mathematically rigorous course in quantum computing — qubits, gates, Grover, Shor, phase estimation, error correction. Written for graduate students in mathematics, computer science, and physics."
+  site-url: https://airina-labs.github.io/quantum-computing/
+  repo-url: https://github.com/AIRINA-Labs/quantum-computing
+  repo-actions: [edit, issue]
+  reader-mode: true
+  back-to-top-navigation: true
+  page-navigation: true
+  bread-crumbs: true
+
+  navbar:
+    background: primary
+    foreground: light
+    search: true
+    left:
+      - text: "Overview"
+        href: index.qmd
+      - text: "Lectures"
+        menu:
+          - lectures/01-qubits-and-gates.qmd
+          - lectures/02-circuits.qmd
+          - lectures/03-entanglement.qmd
+          - lectures/04-teleportation.qmd
+          - lectures/05-grover.qmd
+          - lectures/06-shor-phase-estimation.qmd
+          - lectures/07-error-correction.qmd
+      - text: "Labs"
+        menu:
+          - labs/01-qiskit-first-contact.qmd
+          - labs/02-grover-phase-estimation.qmd
+      - text: "Exercises"
+        href: exercises.qmd
+      - text: "Resources"
+        href: resources.qmd
+      - text: "About"
+        href: about.qmd
+    right:
+      - text: "Catalogue"
+        href: https://airina-labs.github.io/courses/
+      - text: "AIRINA Labs"
+        href: https://airina-labs.github.io/AIRINA-Labs/
+      - icon: github
+        href: https://github.com/AIRINA-Labs/quantum-computing
+        aria-label: GitHub
+
+  sidebar:
+    style: docked
+    collapse-level: 2
+    contents:
+      - text: "Overview"
+        href: index.qmd
+      - section: "Lectures"
+        contents:
+          - lectures/01-qubits-and-gates.qmd
+          - lectures/02-circuits.qmd
+          - lectures/03-entanglement.qmd
+          - lectures/04-teleportation.qmd
+          - lectures/05-grover.qmd
+          - lectures/06-shor-phase-estimation.qmd
+          - lectures/07-error-correction.qmd
+      - section: "Labs"
+        contents:
+          - labs/01-qiskit-first-contact.qmd
+          - labs/02-grover-phase-estimation.qmd
+      - text: "Exercises"
+        href: exercises.qmd
+      - text: "Resources"
+        href: resources.qmd
+      - text: "About"
+        href: about.qmd
+
+  page-footer:
+    background: light
+    left: "Quantum Computing — a course by AIRINA Labs. Open-access, CC BY 4.0."
+    right:
+      - text: "Catalogue"
+        href: https://airina-labs.github.io/courses/
+      - icon: github
+        href: https://github.com/AIRINA-Labs/quantum-computing
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    css: assets/styles.css
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    code-copy: true
+    code-overflow: wrap
+    code-fold: false
+    code-tools: true
+    smooth-scroll: true
+    anchor-sections: true
+    html-math-method: katex
+
+execute:
+  freeze: auto
+  echo: true
+  warning: false
+  enabled: false

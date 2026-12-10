@@ -1,0 +1,18 @@
+---
+title: "5 · Grover's search algorithm"
+subtitle: "Quadratic speed-up for unstructured search"
+author: "AIRINA Labs"
+date: last-modified
+---
+
+## The problem
+
+Given an oracle $f : \{0, 1\}^n \to \{0, 1\}$ promised to have exactly one input $x^* \in \{0, 1\}^n$ with $f(x^*) = 1$, find $x^*$.
+
+**Classical lower bound.** $\Theta(N)$ queries where $N = 2^n$.
+
+**Grover.** $O(\sqrt{N})$ queries — and this is tight (Bennett, Bernstein, Brassard, Vazirani 1997).
+
+*To be written: the Grover operator $G = (2|\psi\rangle\langle\psi| - I) \cdot O_f$ · geometric picture on the 2D subspace spanned by uniform and marked states · exact iteration count · generalisation to multiple marked items.*
+
+→ [Lecture 6 · Shor's algorithm](06-shor-phase-estimation.qmd)

@@ -1,0 +1,35 @@
+---
+title: "About"
+---
+
+## Audience
+
+Graduate students in mathematics, computer science, or physics. Also advanced undergraduates who have completed linear algebra through tensor products and the spectral theorem.
+
+The course does **not** teach popular-science intuition. It teaches the mathematical object.
+
+## Prerequisites
+
+- **Linear algebra** — tensor products, operator norms, unitary / Hermitian operators, spectral theorem.
+- **Classical algorithms** — asymptotic analysis, divide-and-conquer, modular arithmetic (needed for Shor).
+- **Helpful but not required** — complexity theory ($P$, $NP$, $BQP$, $QMA$), group representation theory (helps for Shor-style number-theoretic algorithms).
+
+## Prerequisite catch-up
+
+If you need a tensor-product refresher: [Linear Algebra with Julia](https://airina-labs.github.io/linear-algebra-julia/) chapters 4–6. If complexity is new: Sipser *Introduction to the Theory of Computation* chapters 7–10.
+
+## Licence
+
+CC BY 4.0. Share, adapt, cite.
+
+## Citation
+
+```bibtex
+@misc{airina2026qc,
+  title  = {Quantum Computing — a course by AIRINA Labs},
+  author = {{AIRINA Labs}},
+  year   = {2026},
+  url    = {https://airina-labs.github.io/quantum-computing/},
+  note   = {Open-access, CC BY 4.0}
+}
+```
