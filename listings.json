@@ -1,0 +1,16 @@
+[
+  {
+    "listing": "/index.html",
+    "items": [
+      "/lectures/01-qubits-and-gates.html",
+      "/lectures/02-circuits.html",
+      "/lectures/03-entanglement.html",
+      "/lectures/04-teleportation.html",
+      "/lectures/05-grover.html",
+      "/lectures/06-shor-phase-estimation.html",
+      "/lectures/07-error-correction.html",
+      "/labs/01-qiskit-first-contact.html",
+      "/labs/02-grover-phase-estimation.html"
+    ]
+  }
+]
