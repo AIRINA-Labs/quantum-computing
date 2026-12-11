@@ -1,22 +1,173 @@
 ---
-title: "3 · Entanglement and the no-cloning theorem"
+title: "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
 subtitle: "Two qubits that cannot be described one at a time"
+description: "Bell states, Schmidt decomposition, reduced density matrices, entanglement entropy, and the CHSH / Bell inequality — with Qiskit."
 author: "AIRINA Labs"
 date: last-modified
 ---
+
+## What you'll get from this lecture
+
+By the end of this page you'll be able to:
+
+- State what a product state and an entangled state are, and recognise entanglement by a Schmidt-rank or Schmidt-coefficient argument.
+- Compute the reduced density matrix $\rho_A = \operatorname{Tr}_B |\psi\rangle\langle\psi|$ for a two-qubit state and read entanglement off it.
+- Write down the four Bell states and build them from $|00\rangle$ with $H$ and CNOT.
+- State the CHSH inequality and understand why its quantum violation rules out local hidden-variable theories.
 
 ## Product states and entangled states
 
 ::: {.callout-note icon=false}
 #### Definition 3.1 · product state, entangled state
-A pure state $|\psi\rangle \in (\mathbb{C}^2)^{\otimes n}$ is a **product state** iff it can be written $|\psi_1\rangle \otimes |\psi_2\rangle \otimes \cdots \otimes |\psi_n\rangle$. Otherwise it is **entangled**.
+A pure state $|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B$ is a **product state** iff there exist $|\psi_A\rangle \in \mathcal{H}_A$ and $|\psi_B\rangle \in \mathcal{H}_B$ with $|\psi\rangle = |\psi_A\rangle \otimes |\psi_B\rangle$. Otherwise $|\psi\rangle$ is **entangled**.
 :::
 
-*To be written: Bell states; Schmidt decomposition; entanglement entropy; the no-cloning theorem and its proof; monogamy of entanglement.*
+The two-qubit space $\mathbb{C}^2 \otimes \mathbb{C}^2 \cong \mathbb{C}^4$ has real dimension 8 (minus one for normalisation and one for global phase: real dimension 6 as a pure-state space). Product states form a real 4-dimensional submanifold inside it — the Segre embedding of $\mathbb{CP}^1 \times \mathbb{CP}^1$ into $\mathbb{CP}^3$. Entanglement is the generic case; product states are a thin set.
+
+## The Bell states
+
+The four Bell states form an orthonormal basis of $\mathbb{C}^2 \otimes \mathbb{C}^2$:
+$$
+|\Phi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle \pm |11\rangle), \quad
+|\Psi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|01\rangle \pm |10\rangle).
+$$
+
+Each of them is **maximally entangled**: we'll see in a moment that all four have reduced density matrices $\tfrac{1}{2} I$.
+
+The standard preparation circuit for $|\Phi^+\rangle$ is one Hadamard followed by one CNOT:
+$$
+|00\rangle \;\xrightarrow{H \otimes I}\; \tfrac{1}{\sqrt{2}}(|00\rangle + |10\rangle) \;\xrightarrow{\mathrm{CNOT}}\; \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle) = |\Phi^+\rangle.
+$$
+
+## Schmidt decomposition
+
+::: {.callout-tip icon=false}
+#### Theorem 3.2 · Schmidt decomposition
+Let $|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B$ with $\dim \mathcal{H}_A = m, \dim \mathcal{H}_B = n$. There exist orthonormal $\{|e_i\rangle\}_{i=1}^k \subset \mathcal{H}_A$ and $\{|f_i\rangle\}_{i=1}^k \subset \mathcal{H}_B$ and non-negative reals $\lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_k > 0$ with $\sum_i \lambda_i^2 = 1$ such that
+$$
+|\psi\rangle = \sum_{i=1}^{k} \lambda_i\, |e_i\rangle \otimes |f_i\rangle.
+$$
+The integer $k \le \min(m, n)$ is the **Schmidt rank**; the $\lambda_i$ are the **Schmidt coefficients**.
+:::
+
+**Proof sketch.** Expand $|\psi\rangle = \sum_{ij} c_{ij} |i\rangle_A \otimes |j\rangle_B$ with $C = (c_{ij})$. Take the singular value decomposition $C = U \Sigma V^\top$. Define $|e_i\rangle = \sum_a U_{ai} |a\rangle_A$ and $|f_i\rangle = \sum_b V_{bi} |b\rangle_B$ — orthonormal because $U, V$ are. Then $|\psi\rangle = \sum_i \sigma_i |e_i\rangle \otimes |f_i\rangle$ with $\lambda_i = \sigma_i$. $\square$
+
+**Takeaway.** The Schmidt decomposition is the SVD of the coefficient tensor in disguise. **A pure state is a product state iff its Schmidt rank is 1.** Entanglement is captured by the number of nonzero Schmidt coefficients and their spread.
+
+## Reduced density matrices
+
+For a two-qubit pure state $|\psi\rangle_{AB}$, the **reduced density matrix** on $A$ is
+$$
+\rho_A = \operatorname{Tr}_B\! \big(|\psi\rangle\langle\psi|_{AB}\big) = \sum_b \langle b|_B\, |\psi\rangle\langle\psi|_{AB}\, |b\rangle_B.
+$$
+It captures everything observable from $A$ alone. In the Schmidt basis, $\rho_A = \sum_i \lambda_i^2\, |e_i\rangle\langle e_i|$ — diagonal, with eigenvalues equal to the squared Schmidt coefficients.
 
 ::: {.callout-important icon=false}
-#### Theorem 3.1 · no-cloning (Wootters & Zurek 1982)
-There is no unitary $U$ on $\mathbb{C}^2 \otimes \mathbb{C}^2$ such that $U(|\psi\rangle \otimes |0\rangle) = |\psi\rangle \otimes |\psi\rangle$ for every $|\psi\rangle \in \mathbb{C}^2$.
+#### Worked example 3.3 · reduced state of $|\Phi^+\rangle$
+Start from $|\Phi^+\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$. Then
+$$
+|\Phi^+\rangle\langle\Phi^+| = \tfrac{1}{2}\big(|00\rangle\langle 00| + |00\rangle\langle 11| + |11\rangle\langle 00| + |11\rangle\langle 11|\big).
+$$
+Trace over $B$ by evaluating $\langle 0|_B\, (\cdot)\, |0\rangle_B + \langle 1|_B\, (\cdot)\, |1\rangle_B$:
+$$
+\rho_A = \tfrac{1}{2}|0\rangle\langle 0| + \tfrac{1}{2}|1\rangle\langle 1| = \tfrac{1}{2} I.
+$$
 :::
 
-→ [Lecture 4 · Teleportation and superdense coding](04-teleportation.qmd)
+**Interpretation.** $\rho_A = \tfrac{1}{2} I$ is the **maximally mixed state** — a local measurement on $A$ in any basis returns 0 or 1 with probability $1/2$ each. All the information in the Bell state is in the correlations between $A$ and $B$; it is invisible from either side alone. That is the sharpest possible contrast with classical correlation.
+
+## Entanglement entropy
+
+For a bipartite pure state, the **entanglement entropy** is the von Neumann entropy of the reduced state:
+$$
+S(\rho_A) = -\operatorname{Tr}(\rho_A \log_2 \rho_A) = -\sum_i \lambda_i^2 \log_2 \lambda_i^2.
+$$
+By symmetry of the Schmidt decomposition, $S(\rho_A) = S(\rho_B)$. For product states $S = 0$; for a two-qubit maximally entangled state $S = 1$ (one *ebit*).
+
+## No-cloning
+
+::: {.callout-important icon=false}
+#### Theorem 3.4 · no-cloning (Wootters & Zurek 1982; Dieks 1982)
+There is no unitary $U$ on $\mathcal{H} \otimes \mathcal{H}$ such that $U(|\psi\rangle \otimes |0\rangle) = |\psi\rangle \otimes |\psi\rangle$ for every $|\psi\rangle \in \mathcal{H}$.
+:::
+
+**Proof.** Suppose such a $U$ exists. For any two states $|\psi\rangle, |\varphi\rangle$,
+$$
+\langle \psi | \varphi \rangle = \langle \psi | \varphi \rangle \langle 0 | 0 \rangle = \langle \psi, 0 | U^\dagger U | \varphi, 0 \rangle = \langle \psi, \psi | \varphi, \varphi \rangle = \langle \psi | \varphi \rangle^2.
+$$
+The equation $z = z^2$ in $\mathbb{C}$ forces $z = 0$ or $z = 1$. So either the two states are orthogonal or they are identical. A cloning unitary cannot copy a *superposition* of distinguishable basis states; contradiction. $\square$
+
+No-cloning is the structural reason quantum cryptography and quantum teleportation (Lecture 4) work as they do.
+
+## CHSH and Bell's theorem
+
+Alice and Bob each hold one qubit of a shared pair. Alice picks a measurement setting $a \in \{0, 1\}$, Bob picks $b \in \{0, 1\}$; each gets an outcome $\pm 1$. Over many runs they estimate four correlators $E(a, b) = \mathbb{E}[\text{Alice}(a) \cdot \text{Bob}(b)]$ and form
+$$
+S = E(0, 0) + E(0, 1) + E(1, 0) - E(1, 1).
+$$
+
+::: {.callout-tip icon=false}
+#### Theorem 3.5 · CHSH inequality (Clauser, Horne, Shimony, Holt 1969)
+If the pair of qubits is governed by any **local hidden-variable theory** — correlations explained by shared classical randomness and local measurement rules — then $|S| \le 2$.
+:::
+
+**Quantum violation.** With the Bell state $|\Phi^+\rangle$ and measurements along axes at relative angles $0, \pi/4, \pi/2, 3\pi/4$, quantum mechanics predicts $S = 2\sqrt{2} \approx 2.828$ — the **Tsirelson bound** (Tsirelson 1980). Multiple loophole-free experiments have confirmed $S > 2$ with statistical significance $> 10\sigma$ (Hensen et al., *Nature* 526:682, 2015; Giustino et al., *Phys. Rev. Lett.* 115:250401, 2015; Shalm et al., *Phys. Rev. Lett.* 115:250402, 2015). Local hidden-variable theories are empirically falsified.
+
+**What Bell's theorem does not say.** It does not say information travels faster than light — the no-signalling theorem rules that out. It does not say measurement outcomes are random in some metaphysical sense; it says the *joint* statistics across two spatially separated settings cannot be reproduced by any local-realist model.
+
+## In Qiskit 2.x
+
+```python
+# Treating this as: teaching snippet.
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, partial_trace, DensityMatrix, entropy
+from qiskit_aer import AerSimulator
+
+# (a) Build and inspect the Bell state Phi^+
+qc = QuantumCircuit(2)
+qc.h(0)
+qc.cx(0, 1)
+phi_plus = Statevector(qc)
+print("Phi^+:", phi_plus.data)
+
+# (b) Reduced density matrix on qubit 0
+rho_A = partial_trace(phi_plus, [1])   # trace out qubit 1
+print("rho_A =\n", rho_A.data.round(4))
+# Expect 0.5 * I
+
+# (c) Entanglement entropy
+S_A = entropy(rho_A, base=2)
+print(f"S(rho_A) = {S_A:.3f} ebits")     # ~1.000
+
+# (d) Schmidt coefficients via SVD on the coefficient matrix
+C = phi_plus.data.reshape(2, 2)
+_, sigmas, _ = np.linalg.svd(C)
+print("Schmidt coefficients:", sigmas.round(4))   # [0.7071, 0.7071]
+
+# (e) Measurement in the computational basis
+qc_meas = qc.copy()
+qc_meas.measure_all()
+sim = AerSimulator()
+counts = sim.run(qc_meas, shots=4096).result().get_counts()
+print(counts)   # roughly {'00': 2048, '11': 2048}
+```
+
+## Honest caveats
+
+- Entanglement is well-defined for **bipartite pure** states via the Schmidt decomposition. For mixed states and for tripartite or larger systems, multiple inequivalent measures exist (entanglement of formation, distillable entanglement, squashed entanglement, GHZ vs W classes), none of which agrees with the others. Horodecki et al. (*Rev. Mod. Phys.* 81:865, 2009) survey the zoo.
+- The CHSH experiments are compelling but required closing three loopholes (locality, detection, freedom-of-choice) simultaneously; the 2015 experiments did so. Any one loophole alone admits contrived local-realist explanations.
+- Quantum correlations violate CHSH but they do not permit signalling. The no-signalling theorem (Ghirardi, Rimini & Weber 1980) ensures that a measurement outcome on $A$'s side cannot be used to send a message to $B$'s side; only the *correlations* detected after exchanging classical outcomes depart from classical bounds.
+
+## References
+
+- **Nielsen, Michael A. & Isaac L. Chuang.** *Quantum Computation and Quantum Information*. Cambridge, 2010. §2.5 (Schmidt decomposition), §12.1 (entropy), §2.6 (EPR and Bell).
+- **Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229. <http://theory.caltech.edu/~preskill/ph229/>. Chapter 4 on entanglement.
+- **Wootters, W. K. & W. H. Zurek.** "A single quantum cannot be cloned." *Nature* 299:802–803, 1982.
+- **Clauser, J. F., M. A. Horne, A. Shimony & R. A. Holt.** "Proposed experiment to test local hidden-variable theories." *Physical Review Letters* 23:880, 1969.
+- **Hensen, B. et al.** "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres." *Nature* 526:682–686, 2015.
+- **Horodecki, R., P. Horodecki, M. Horodecki & K. Horodecki.** "Quantum entanglement." *Reviews of Modern Physics* 81:865, 2009. The survey of entanglement measures.
+
+## Next
+
+→ [Lecture 4 · Teleportation and superdense coding](04-teleportation.qmd) — entanglement as a resource, the teleportation protocol end-to-end, and the two classical bits that Alice has to send Bob.

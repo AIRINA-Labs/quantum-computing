@@ -1,10 +1,201 @@
 ---
 title: "7 · Quantum error correction"
 subtitle: "How a scalable quantum computer survives decoherence"
+description: "The 3-qubit bit-flip and phase-flip codes, the Shor 9-qubit code, and the stabilizer formalism — codespaces, generators, syndrome measurement, and a Qiskit demonstration on the bit-flip code."
 author: "AIRINA Labs"
 date: last-modified
 ---
 
-*To be written: the bit-flip, phase-flip, and Shor nine-qubit codes · stabilizer formalism · the surface code · threshold theorem (Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek) · fault-tolerant universal gate sets · logical vs physical qubits.*
+## What you'll get from this lecture
 
-Return to the [course home](../index.qmd) · or go to [Lab 1 · Qiskit first contact](../labs/01-qiskit-first-contact.qmd).
+By the end of this page you'll be able to:
+
+- Explain why classical error-correction intuition (triple each bit, majority-vote) does not transfer naively to qubits, and what gets added to make it work.
+- Encode / detect / correct in the 3-qubit bit-flip and phase-flip codes, and explain why the phase-flip code is the bit-flip code conjugated by Hadamards.
+- State the Shor 9-qubit code as a concatenation of the two and argue it corrects arbitrary single-qubit errors.
+- Write down the stabilizer generators of each of these codes, and interpret the syndrome of a generator measurement.
+- Simulate the 3-qubit bit-flip code in Qiskit 2.x.
+
+## Why qubits need more than majority vote
+
+Classically, the natural code against noisy bits is repetition: encode $0 \mapsto 000$ and $1 \mapsto 111$; after transmission, majority-vote. This resists a single bit-flip.
+
+Three complications hit when we try this on qubits:
+
+1. **No-cloning.** We cannot *copy* $|\psi\rangle$ into three identical qubits. The encoding map must be a unitary that takes $|\psi\rangle \otimes |00\rangle$ into an entangled state carrying $|\psi\rangle$ on the codespace.
+2. **Continuous error space.** A noisy qubit does not experience a single discrete bit-flip; it experiences an arbitrary unitary rotation (coherent noise) or a mixing by the environment (incoherent noise). The error set is continuous, and we have to hope that detecting discrete errors suffices.
+3. **Measurement disturbs.** We cannot directly measure a qubit to decide whether to flip it back — that destroys the superposition. Error detection must proceed through syndrome measurements that extract the error, not the logical state.
+
+The theory of quantum error correction solves all three. The mechanisms you'll see below are:
+- Encoding into a *subspace* rather than copies.
+- The **digitisation of errors**: arbitrary errors on a protected qubit are linear combinations of Pauli errors; if the code corrects each Pauli, it corrects their superpositions.
+- **Syndrome measurement** via ancilla qubits that only see what error happened, not what state was encoded.
+
+## 3-qubit bit-flip code
+
+**Encoding.**
+$$
+|0\rangle_L = |000\rangle, \qquad |1\rangle_L = |111\rangle, \qquad \alpha|0\rangle + \beta|1\rangle \;\mapsto\; \alpha|000\rangle + \beta|111\rangle.
+$$
+The encoding circuit is two CNOTs from the data qubit to two fresh $|0\rangle$ ancillas.
+
+**Error model.** Suppose exactly one of the three physical qubits undergoes $X_i$ (bit-flip) for some $i \in \{1, 2, 3\}$, or no error occurs.
+
+**Syndrome measurement.** Measure the two parity operators
+$$
+S_1 = Z_1 Z_2, \qquad S_2 = Z_2 Z_3.
+$$
+These commute with each other and with the encoding ($Z_i Z_j$ has eigenvalue $+1$ on $|000\rangle$ and $|111\rangle$), so measuring them does not disturb the codespace. Their outcomes locate the error:
+
+| $(S_1, S_2)$ | Error |
+|---|---|
+| $(+1, +1)$ | no error |
+| $(-1, +1)$ | $X_1$ |
+| $(-1, -1)$ | $X_2$ |
+| $(+1, -1)$ | $X_3$ |
+
+Apply $X_i$ to the identified qubit to restore the encoded state.
+
+**What it misses.** A phase-flip $Z_i$ leaves the codespace invariant: $Z_1 (\alpha |000\rangle + \beta|111\rangle) = \alpha|000\rangle - \beta|111\rangle$ — same subspace, different logical state. The syndrome measurements return $(+1, +1)$ and the error goes undetected.
+
+## 3-qubit phase-flip code
+
+**Encoding.**
+$$
+|0\rangle_L = |+++\rangle, \qquad |1\rangle_L = |---\rangle,
+$$
+where $|\pm\rangle = \tfrac{1}{\sqrt 2}(|0\rangle \pm |1\rangle)$. Equivalently, apply $H^{\otimes 3}$ after the bit-flip encoder — the phase-flip code is the **Hadamard-conjugate** of the bit-flip code.
+
+**Why.** Hadamard swaps $X \leftrightarrow Z$: $H X H = Z$ and $H Z H = X$. So an error $X_i$ in the bit-flip picture is an error $Z_i$ in the phase-flip picture. Each side corrects the other side's blind spot.
+
+**Stabilizers.**
+$$
+S_1 = X_1 X_2, \qquad S_2 = X_2 X_3.
+$$
+Syndrome measurement is the Hadamard-conjugate of the bit-flip case.
+
+## Shor 9-qubit code
+
+Concatenate: encode one logical qubit into three "outer" qubits via the phase-flip code, then encode each of those three into three "inner" qubits via the bit-flip code. Result: 9 physical qubits per logical qubit.
+
+**Logical basis.**
+$$
+|0\rangle_L = \tfrac{1}{2 \sqrt 2}\big(|000\rangle + |111\rangle\big)\big(|000\rangle + |111\rangle\big)\big(|000\rangle + |111\rangle\big),
+$$
+$$
+|1\rangle_L = \tfrac{1}{2\sqrt 2}\big(|000\rangle - |111\rangle\big)\big(|000\rangle - |111\rangle\big)\big(|000\rangle - |111\rangle\big).
+$$
+
+**What it corrects.** Any **single-qubit** Pauli error $\{I, X_i, Y_i, Z_i\}$ on any one of the 9 qubits. Since $Y = iXZ$ and the inner codes correct $X$ while the outer code corrects $Z$, both pieces of $Y$ are caught.
+
+**Digitisation of errors.** A general single-qubit error — any trace-preserving quantum operation acting on one of the 9 qubits — is a linear combination of Pauli errors. Linearity plus the fact that Shor's code distinguishes the four Pauli-syndrome subspaces means that measuring the syndrome *projects* the error onto a discrete Pauli, which the code then corrects. This is why discrete Pauli-error correction suffices for continuous noise — the single deep observation at the heart of Knill–Laflamme (1997).
+
+**Resource cost.** 9 physical qubits per logical qubit; 8 stabilizer generators (so 8 syndrome bits per round of error detection); encoding circuit depth $O(1)$; stabilizer-measurement circuit depth per round is a handful of CNOTs plus an ancilla readout, with total overhead per protected logical gate running to tens of physical operations on current experimental codes. Shor's code is useful pedagogically; on real hardware the **surface code** (distance-$d$ variant uses $\approx 2d^2$ physical qubits and tolerates $d/2$ errors) is the standard because of its 2D-local structure and $\approx 1\%$ error threshold.
+
+## Stabilizer formalism
+
+**Definition.** A **stabilizer code** on $n$ qubits is specified by an abelian subgroup $\mathcal S$ of the Pauli group $\mathcal P_n$ that does *not* contain $-I$. The **codespace** is the joint $+1$-eigenspace of all elements of $\mathcal S$:
+$$
+\mathcal C = \{\, |\psi\rangle : S|\psi\rangle = |\psi\rangle \text{ for all } S \in \mathcal S \,\}.
+$$
+
+**Generators.** $\mathcal S$ is specified by $k$ independent generators $g_1, \ldots, g_k$ with $g_i g_j = g_j g_i$. The codespace has dimension $2^{n - k}$ — encoding $n - k$ logical qubits.
+
+**Syndrome measurement.** For each generator $g_i$, measure it (via a standard ancilla-and-CNOT gadget). The $k$-bit outcome is the **syndrome**. A Pauli error $E$ not in $\mathcal S$ anticommutes with at least one $g_i$; the syndrome bits where $E$ anticommutes flip. Different error classes give different syndromes.
+
+**The three codes above as stabilizer codes.**
+
+| Code | $n$ | $k$ | Generators |
+|---|---|---|---|
+| Bit-flip | 3 | 2 | $Z_1 Z_2,\ Z_2 Z_3$ |
+| Phase-flip | 3 | 2 | $X_1 X_2,\ X_2 X_3$ |
+| Shor 9 | 9 | 8 | $Z_1 Z_2,\ Z_2 Z_3,\ Z_4 Z_5,\ Z_5 Z_6,\ Z_7 Z_8,\ Z_8 Z_9,\ X_1 X_2 X_3 X_4 X_5 X_6,\ X_4 X_5 X_6 X_7 X_8 X_9$ |
+
+Shor 9 encodes $9 - 8 = 1$ logical qubit, as expected.
+
+**Why stabilizers?** The formalism scales. The Gottesman–Knill theorem (Gottesman 1998) says that Clifford circuits on stabilizer states are efficiently classically simulable by tracking the stabilizer group rather than the exponentially-large state vector; the same tracking powers large-scale fault-tolerant-qubit designs. Every known practical code — surface code, colour codes, Bacon–Shor, Steane 7-qubit — is a stabilizer code.
+
+## In Qiskit 2.x — the bit-flip code
+
+```python
+# Treating this as: teaching snippet.
+import numpy as np
+from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister
+from qiskit_aer import AerSimulator
+
+# 3 data qubits + 2 syndrome ancillas
+data = QuantumRegister(3, "d")
+synd = QuantumRegister(2, "s")
+c_synd = ClassicalRegister(2, "cs")
+c_out  = ClassicalRegister(1, "co")
+qc = QuantumCircuit(data, synd, c_synd, c_out)
+
+# (1) Prepare arbitrary |psi> on data[0]: R_y(theta) |0>
+theta = 0.7
+qc.ry(theta, data[0])
+
+# (2) Encode via two CNOTs: |psi>|00> -> alpha|000> + beta|111>
+qc.cx(data[0], data[1])
+qc.cx(data[0], data[2])
+
+# (3) Inject a single bit-flip error on data[1] (for the demo)
+qc.x(data[1])
+
+# (4) Measure stabilizers Z1Z2 and Z2Z3 via ancillas
+#     Standard gadget: ancilla in |0>, two CNOTs from data onto ancilla, measure ancilla.
+qc.cx(data[0], synd[0]); qc.cx(data[1], synd[0])   # parity of (d0, d1) -> synd[0]
+qc.cx(data[1], synd[1]); qc.cx(data[2], synd[1])   # parity of (d1, d2) -> synd[1]
+qc.measure(synd[0], c_synd[0])
+qc.measure(synd[1], c_synd[1])
+
+# (5) Classically-conditioned correction
+# Syndrome (c_synd[1], c_synd[0]) = (0, 0): no error
+#                                   (0, 1): X on data[0]   -- apply X_0
+#                                   (1, 1): X on data[1]   -- apply X_1
+#                                   (1, 0): X on data[2]   -- apply X_2
+with qc.if_test((c_synd, 0b01)):
+    qc.x(data[0])
+with qc.if_test((c_synd, 0b11)):
+    qc.x(data[1])
+with qc.if_test((c_synd, 0b10)):
+    qc.x(data[2])
+
+# (6) Decode (inverse of the encoder) and read data[0] back
+qc.cx(data[0], data[2])
+qc.cx(data[0], data[1])
+qc.measure(data[0], c_out[0])
+
+sim = AerSimulator()
+# Run many shots: decoded output should match the measurement distribution
+# of the un-encoded |psi> = R_y(theta)|0>, i.e. P(1) = sin^2(theta/2).
+counts = sim.run(qc, shots=8192).result().get_counts()
+
+# Marginalise over syndrome bits
+p1 = sum(v for k, v in counts.items() if k.startswith("1")) / 8192
+print(f"P(1) after error-correct + decode: {p1:.3f}")
+print(f"P(1) expected (no error):          {np.sin(theta/2)**2:.3f}")
+```
+
+With the single injected $X_1$ error, the syndrome identifies the location, the conditional correction undoes the flip, and the decoded qubit reproduces the original $P(1) = \sin^2(\theta/2)$ statistics. Change the injected error to $Z_1$ and the code fails silently — the phase flip goes undetected, as advertised.
+
+## Honest caveats
+
+- The codes in this lecture tolerate **one** error on **one** qubit. Real hardware experiences correlated errors, measurement errors, and higher-weight errors at nonzero rates. The practically relevant codes — surface code (Kitaev 2003), colour codes, Bacon–Shor (Bacon 2006) — are stabilizer codes tolerating $(d - 1)/2$ errors at code distance $d$, with $d$ scalable at the cost of more physical qubits.
+- The **threshold theorem** (Aharonov & Ben-Or 1997; Kitaev 1997; Knill, Laflamme & Zurek 1998) says that *below* some physical error rate $p_{\text{th}}$, logical error can be suppressed to any desired level by scaling code distance. For the surface code $p_{\text{th}} \approx 1\%$; superconducting and trapped-ion platforms are now operating around this threshold on demonstration-scale experiments (Google's Willow 2024 reports distance-5 and distance-7 surface codes operating below threshold, with logical error rates halving as distance increases — see Acharya et al., Google Quantum AI, arXiv:2408.13687).
+- Universal fault-tolerant computation needs a non-Clifford gate (e.g., $T$) alongside the Cliffords. $T$ is typically implemented via **magic state distillation** — an expensive overhead, often the dominant cost of a fault-tolerant Shor-scale computation.
+- Ancilla reuse, mid-circuit measurement latency, and classical-control wiring all complicate the clean textbook story above. The gap between "code works in theory" and "code suppresses errors on this physical device" closed only recently, and remains hardware-stack specific.
+
+## References
+
+- **Shor, Peter W.** "Scheme for reducing decoherence in quantum computer memory." *Physical Review A* 52:R2493, 1995. The 9-qubit code.
+- **Steane, Andrew.** "Multiple particle interference and quantum error correction." *Proceedings of the Royal Society A* 452:2551–2577, 1996. The 7-qubit code and the CSS construction.
+- **Gottesman, Daniel.** *Stabilizer Codes and Quantum Error Correction*. PhD thesis, Caltech, 1997. arXiv:quant-ph/9705052. The canonical reference for the stabilizer formalism.
+- **Knill, Emanuel & Raymond Laflamme.** "Theory of quantum error-correcting codes." *Physical Review A* 55:900, 1997. The general existence / recovery theorem.
+- **Aharonov, Dorit & Michael Ben-Or.** "Fault-tolerant quantum computation with constant error." *Proc. 29th ACM STOC*, pp. 176–188, 1997. arXiv:quant-ph/9906129. The threshold theorem.
+- **Kitaev, Alexei Yu.** "Fault-tolerant quantum computation by anyons." *Annals of Physics* 303:2–30, 2003. The surface code.
+- **Nielsen, Michael A. & Isaac L. Chuang.** *Quantum Computation and Quantum Information*. Cambridge, 2010. Chapter 10 (quantum error correction), including the 3-qubit codes, Shor 9, stabilizer formalism, and CSS codes.
+- **Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229, Chapter 7. <http://theory.caltech.edu/~preskill/ph229/>.
+
+## Next
+
+Return to the [course home](../index.qmd), work through [Lab 1 · Qiskit first contact](../labs/01-qiskit-first-contact.qmd), or browse the [12-exercise bank](../exercises.qmd).

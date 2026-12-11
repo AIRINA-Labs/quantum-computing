@@ -1,17 +1,167 @@
 ---
 title: "2 · Quantum circuits and the circuit model"
 subtitle: "Diagrams whose semantics is a sequence of unitaries"
+description: "Multi-qubit states via tensor product, two-qubit entangling gates (CNOT, CZ, SWAP), the Toffoli gate, universal gate sets, and circuit construction in Qiskit."
 author: "AIRINA Labs"
 date: last-modified
 ---
 
-A **quantum circuit** is a diagrammatic shorthand for a unitary operator on $(\mathbb{C}^2)^{\otimes n}$. Wires carry qubits in time; boxes carry gates; measurements collapse the state to a classical outcome.
+## What you'll get from this lecture
 
-*To be written: mathematical precise semantics; the two-qubit CNOT; composition rules; universality of the gate set $\{H, T, \mathrm{CNOT}\}$; depth vs size; reversibility and why measurements come last.*
+By the end of this page you'll be able to:
+
+- Build the state space of $n$ qubits as $(\mathbb{C}^2)^{\otimes n}$ and read tensor-product notation fluently.
+- Apply CNOT, CZ, and SWAP as $4\times 4$ unitaries on two qubits, and Toffoli as an $8 \times 8$ unitary on three qubits.
+- Distinguish entangling from non-entangling gates by a quick structural check.
+- State what "universal gate set" means and name two universal sets.
+- Construct an arbitrary multi-qubit circuit in Qiskit and inspect its depth.
+
+## The state space of $n$ qubits
 
 ::: {.callout-note icon=false}
-#### Definition 2.1 · quantum circuit
-A **quantum circuit** on $n$ qubits is a finite sequence of unitary operators $U_1, U_2, \ldots, U_k \in U((\mathbb{C}^2)^{\otimes n})$, each of which acts non-trivially on at most $c$ qubits (typically $c = 1$ or $c = 2$), followed by a projective measurement in the computational basis.
+#### Definition 2.1 · $n$-qubit state
+The state space of $n$ qubits is the tensor product
+$$
+\mathcal{H}_n = (\mathbb{C}^2)^{\otimes n} \;\cong\; \mathbb{C}^{2^n},
+$$
+with orthonormal computational basis $\{|x\rangle : x \in \{0,1\}^n\}$ indexed by binary strings. A general $n$-qubit state is
+$$
+|\psi\rangle = \sum_{x \in \{0,1\}^n} \alpha_x |x\rangle, \quad \sum_x |\alpha_x|^2 = 1.
+$$
 :::
 
-→ [Lecture 3 · Entanglement](03-entanglement.qmd)
+Dimension counting: one qubit has dimension 2, two qubits dimension $4$, ten qubits dimension $1024$, fifty qubits dimension $2^{50} \approx 10^{15}$. The *exponential* growth of Hilbert-space dimension with qubit count is what a classical simulator has to pay for (a complex amplitude per basis string); it is also, on the computer-science side, where quantum computing looks for leverage.
+
+**Convention.** We write $|x_1 x_2 \cdots x_n\rangle = |x_1\rangle \otimes |x_2\rangle \otimes \cdots \otimes |x_n\rangle$, with qubit 1 on the left. Qiskit, confusingly, uses the *opposite* bit order in its string outputs — a 2-qubit measurement labelled `'10'` means qubit 1 = 0 and qubit 0 = 1. Lecture 7 and the labs restate this convention as needed.
+
+## The circuit model
+
+::: {.callout-note icon=false}
+#### Definition 2.2 · quantum circuit
+A **quantum circuit** on $n$ qubits is a finite sequence of unitary operators $U_1, U_2, \ldots, U_k$ on $\mathcal{H}_n$, each of which acts non-trivially on at most $c$ qubits (typically $c \le 3$), followed by a projective measurement in the computational basis on a designated subset of the qubits. Its **size** is $k$; its **depth** is the minimum number of time-steps when non-overlapping gates may be applied in parallel.
+:::
+
+When a 1-qubit gate $U \in U(2)$ acts on qubit $j$ of an $n$-qubit register, its action on the whole register is $I^{\otimes (j-1)} \otimes U \otimes I^{\otimes (n - j)}$. Multi-qubit gates likewise act nontrivially only on their support and as the identity on the complement.
+
+**Semantics.** A circuit without measurement realises a unitary $U = U_k \cdots U_2 U_1 \in U(2^n)$ on $\mathcal{H}_n$. Measurements come at the end because they are non-unitary; mid-circuit measurements are allowed but require an extended formalism (quantum channels, classically-conditioned gates — standard in Qiskit but not in the minimal circuit model).
+
+## Two-qubit gates
+
+### CNOT
+
+The **controlled-NOT** gate has control qubit $c$ and target qubit $t$. In the ordered basis $\{|00\rangle, |01\rangle, |10\rangle, |11\rangle\}$ with $c$ as the leftmost bit,
+$$
+\mathrm{CNOT} = \begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 1 & 0
+\end{pmatrix}.
+$$
+Equivalently $\mathrm{CNOT}|c\rangle|t\rangle = |c\rangle|t \oplus c\rangle$. The CNOT is self-inverse: $\mathrm{CNOT}^2 = I$.
+
+### CZ
+
+The **controlled-$Z$** acts as $|c\rangle|t\rangle \mapsto (-1)^{ct}|c\rangle|t\rangle$:
+$$
+\mathrm{CZ} = \mathrm{diag}(1, 1, 1, -1).
+$$
+CZ is symmetric in its two qubits — unlike CNOT, there is no distinguished control vs target. CZ and CNOT are related by Hadamards on the target:
+$$
+\mathrm{CNOT}_{c \to t} = (I \otimes H)\, \mathrm{CZ}_{c,t} \,(I \otimes H).
+$$
+On hardware with native CZ (e.g. superconducting-qubit parametric gates), CNOT is compiled as a CZ sandwiched between two single-qubit Hadamards; on hardware with native CNOT (IBM echoed cross-resonance), CZ is compiled the other way.
+
+### SWAP
+
+The SWAP gate exchanges two qubits: $|a\rangle|b\rangle \mapsto |b\rangle|a\rangle$. In matrix form,
+$$
+\mathrm{SWAP} = \begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}.
+$$
+A SWAP decomposes into three CNOTs: $\mathrm{SWAP} = \mathrm{CNOT}_{1\to 2}\, \mathrm{CNOT}_{2 \to 1}\, \mathrm{CNOT}_{1 \to 2}$. This matters on hardware with limited qubit connectivity: routing a gate between non-adjacent qubits costs a chain of SWAPs, each of which is three CNOTs, each of which contributes error. On a heavy-hex IBM lattice this routing overhead often doubles or triples physical circuit depth.
+
+## Entangling vs non-entangling gates
+
+A two-qubit gate $U$ is **entangling** if there is a product-state input $|\phi_1\rangle \otimes |\phi_2\rangle$ whose image under $U$ is not a product state. Equivalently, $U$ is non-entangling iff $U = V_1 \otimes V_2$ for some $V_1, V_2 \in U(2)$.
+
+**Quick check.** Write $U$ as a $4 \times 4$ matrix. If $U$ factors as a tensor product of two $2 \times 2$ unitaries, it is not entangling. CNOT, CZ, SWAP are all entangling. The identity, $X \otimes I$, $H \otimes H$, and $\mathrm{diag}(1, e^{i\alpha}, e^{i\beta}, e^{i(\alpha+\beta)})$ are not.
+
+Any entangling two-qubit gate, combined with *every* single-qubit gate, is universal for quantum computation (Brylinski & Brylinski 2002). This is why hardware designers obsess over implementing *one* good entangling two-qubit gate.
+
+## Toffoli
+
+The **Toffoli** (CCNOT) is a three-qubit gate: two controls, one target, flip target iff both controls are 1. In the basis $\{|c_1 c_2 t\rangle\}$ it is the $8\times 8$ permutation that swaps $|110\rangle \leftrightarrow |111\rangle$ and fixes the other six basis vectors.
+
+Toffoli is **classically universal** — $\{$Toffoli, ancilla $|0\rangle$ and $|1\rangle\}$ realises any Boolean function reversibly. It is also universal for real-valued quantum computation when combined with Hadamard (Aharonov 2003). Decomposition into Clifford+$T$ costs 7 $T$ gates in the standard construction (Nielsen & Chuang Fig. 4.9); recent work has reduced this to 4 $T$ gates with measurement and classical feedback (Jones 2013).
+
+## Universal gate sets
+
+::: {.callout-tip icon=false}
+#### Theorem 2.3 · universality (Nielsen & Chuang §4.5)
+Each of the following gate sets is universal for quantum computation in the sense that any unitary $U \in U(2^n)$ can be approximated to error $\epsilon$ in operator norm by a circuit of size $\mathrm{poly}(n, \log(1/\epsilon))$:
+1. $\{H, T, \mathrm{CNOT}\}$ — the standard fault-tolerant set.
+2. $\{H, S, \mathrm{CNOT}, \mathrm{Toffoli}\}$ — Clifford plus a classical-universal gate.
+3. Almost any single-qubit gate together with CNOT.
+:::
+
+The Solovay–Kitaev theorem (Dawson & Nielsen 2005) gives the quantitative version: once you have a dense gate set, the gate count to reach $\epsilon$-precision grows as $O(\log^c(1/\epsilon))$ with $c \approx 3.97$ in the original argument, improved to $c = 1$ for the specific Clifford+$T$ set by Ross & Selinger (2016).
+
+**Resource note.** For a target single-qubit unitary, the Ross–Selinger synthesizer produces a Clifford+$T$ sequence with $T$-count $\approx 3 \log_2(1/\epsilon) + O(1)$. In a fault-tolerant architecture the $T$-count is the dominant resource because $T$ gates typically require costly magic-state distillation; Clifford gates are nearly free.
+
+## Circuit construction in Qiskit 2.x
+
+```python
+# Treating this as: teaching snippet.
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Operator
+from qiskit_aer import AerSimulator
+
+# A 3-qubit circuit exercising single- and two-qubit gates
+qc = QuantumCircuit(3, 3)
+qc.h(0)                 # Hadamard on qubit 0
+qc.cx(0, 1)             # CNOT 0 -> 1 (creates Bell pair on {0,1})
+qc.cz(1, 2)             # CZ between qubits 1 and 2
+qc.swap(0, 2)           # Swap qubits 0 and 2
+qc.ccx(0, 1, 2)         # Toffoli with controls 0,1 and target 2
+qc.measure([0, 1, 2], [0, 1, 2])
+
+print(qc.draw(output="text"))
+print("Depth:", qc.depth())
+print("Size:", qc.size())
+
+sim = AerSimulator()
+counts = sim.run(qc, shots=1024).result().get_counts()
+print(counts)
+
+# Extract the circuit's unitary (without the measurement block)
+qc_u = QuantumCircuit(3)
+qc_u.h(0); qc_u.cx(0, 1); qc_u.cz(1, 2)
+qc_u.swap(0, 2); qc_u.ccx(0, 1, 2)
+U = Operator(qc_u).data              # 8x8 complex matrix
+print("U is unitary?", (U @ U.conj().T).round(10))
+```
+
+Depth and size are distinct quantities. A circuit with 1000 single-qubit gates on 1000 separate qubits has size 1000 but depth 1. A circuit with 1000 gates stacked serially on the same qubit has size 1000 and depth 1000. On real hardware, depth drives decoherence budget; size drives total gate-error budget.
+
+## Honest caveats
+
+- The circuit model abstracts away *connectivity*. A real device has a native two-qubit graph (linear chain, heavy-hex, square lattice), and compiling a circuit on an all-to-all logical graph onto this hardware inserts SWAPs. Published "circuit depth $D$" numbers for an abstract algorithm can translate to $3D$ or worse on hardware without native all-to-all coupling.
+- Measurement is treated here as an end-of-circuit event. Mid-circuit measurement with classical feedback is now standard on IBM and similar platforms, but it widens the formalism to *quantum channels* (completely positive trace-preserving maps) rather than plain unitaries.
+- "Universal" is an approximation statement, not an exact one. Finite gate sets realise a dense subset of $U(2^n)$; they do not realise arbitrary unitaries exactly.
+
+## References
+
+- **Nielsen, Michael A. & Isaac L. Chuang.** *Quantum Computation and Quantum Information* (10th anniv. ed.). Cambridge University Press, 2010. Chapter 4 covers the circuit model, two-qubit gates, Toffoli, and universality.
+- **Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229 at Caltech. <http://theory.caltech.edu/~preskill/ph229/>. Chapter 6 on quantum circuits.
+- **Dawson, Christopher M. & Michael A. Nielsen.** "The Solovay–Kitaev algorithm." *Quantum Information & Computation* 6:81–95, 2006. arXiv:quant-ph/0505030.
+- **Ross, Neil J. & Peter Selinger.** "Optimal ancilla-free Clifford+$T$ approximation of $z$-rotations." *Quantum Information & Computation* 16:901–953, 2016. arXiv:1403.2975.
+- **Qiskit API reference.** <https://docs.quantum.ibm.com/api/qiskit>. The authoritative gate-by-gate documentation.
+
+## Next
+
+→ [Lecture 3 · Entanglement](03-entanglement.qmd) — Bell states, the Schmidt decomposition, reduced density matrices, and the CHSH inequality.

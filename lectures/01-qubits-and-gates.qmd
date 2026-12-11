@@ -1,13 +1,19 @@
 ---
-title: "1 · Qubits, states, and the Bloch sphere"
+title: "1 · Qubits, states, and single-qubit gates"
 subtitle: "The mathematical object called a qubit, before any physics creeps in"
+description: "Single-qubit states, Bloch sphere, measurement postulate, Pauli and Clifford+T gates, and the Euler parametrisation of SU(2) — with Qiskit."
 author: "AIRINA Labs"
 date: last-modified
-format:
-  html:
-    code-fold: true
-    code-tools: true
 ---
+
+## What you'll get from this lecture
+
+By the end of this page you'll be able to:
+
+- Write a single-qubit state in the computational basis and in Bloch coordinates, and convert between them.
+- State the measurement postulate and compute outcome probabilities for any projective measurement.
+- Apply the Pauli, Hadamard, phase, $T$, and rotation gates, and write any single-qubit unitary as an Euler product $R_z R_y R_z$ up to global phase.
+- Build and simulate a single-qubit circuit in Qiskit 2.x.
 
 ## The qubit as a vector in $\mathbb{C}^2$
 
@@ -17,41 +23,150 @@ A **qubit** is a unit vector in $\mathbb{C}^2$:
 $$
 |\psi\rangle = \alpha |0\rangle + \beta |1\rangle, \quad \alpha, \beta \in \mathbb{C}, \quad |\alpha|^2 + |\beta|^2 = 1,
 $$
-where $\{|0\rangle, |1\rangle\}$ is the **computational basis** of $\mathbb{C}^2$.
+where $\{|0\rangle, |1\rangle\}$ is the **computational basis** of $\mathbb{C}^2$. The inner product is the standard Hermitian form $\langle\phi|\psi\rangle = \phi_0^* \psi_0 + \phi_1^* \psi_1$.
 :::
+
+The computational basis is just one choice of orthonormal basis. Another standard choice is the **Hadamard basis** $|+\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$, $|-\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle - |1\rangle)$. Nothing about the qubit prefers one basis over another; the computational basis is distinguished only by the measurement hardware we eventually build.
+
+## Measurement
+
+::: {.callout-note icon=false}
+#### Postulate · projective measurement
+Let $\{\Pi_k\}$ be a complete set of orthogonal projectors ($\Pi_k \Pi_\ell = \delta_{k\ell} \Pi_k$, $\sum_k \Pi_k = I$). Measuring the state $|\psi\rangle$ with this instrument returns outcome $k$ with probability
+$$
+p_k = \langle\psi| \Pi_k |\psi\rangle = \| \Pi_k |\psi\rangle \|^2,
+$$
+and the post-measurement state is $\Pi_k |\psi\rangle / \sqrt{p_k}$.
+:::
+
+For the computational-basis measurement on a single qubit, $\Pi_0 = |0\rangle\langle 0|$ and $\Pi_1 = |1\rangle\langle 1|$, giving the familiar Born rule $p_0 = |\alpha|^2, p_1 = |\beta|^2$. The post-measurement state collapses to $|0\rangle$ or $|1\rangle$; any coherence between them is lost.
 
 ## Global phase and the Bloch sphere
 
-A qubit $|\psi\rangle$ and the phase-shifted $e^{i\gamma} |\psi\rangle$ produce identical measurement statistics for every observable. So the physical state space is not $S^3 \subset \mathbb{C}^2$ but $S^3 / S^1 \cong S^2$ — the **Bloch sphere**.
+Replace $|\psi\rangle$ by $e^{i\gamma}|\psi\rangle$. Every projective measurement produces identical statistics: $\langle\psi|e^{-i\gamma} \Pi_k e^{i\gamma}|\psi\rangle = \langle\psi|\Pi_k|\psi\rangle$. Global phase is physically unobservable, so the state space is $S^3 / S^1 \cong S^2$ — the **Bloch sphere**.
 
 ::: {.callout-tip icon=false}
 #### Lemma 1.1 · Bloch parametrisation
 Every qubit, up to global phase, can be written
 $$
-|\psi\rangle = \cos\!\frac{\theta}{2} |0\rangle + e^{i\varphi} \sin\!\frac{\theta}{2} |1\rangle, \quad \theta \in [0, \pi],\, \varphi \in [0, 2\pi).
+|\psi\rangle = \cos\!\tfrac{\theta}{2} |0\rangle + e^{i\varphi} \sin\!\tfrac{\theta}{2} |1\rangle, \quad \theta \in [0, \pi],\, \varphi \in [0, 2\pi).
+$$
+The pair $(\theta, \varphi)$ are the usual spherical coordinates of a point on $S^2 \subset \mathbb{R}^3$:
+$$
+\vec r = (\sin\theta \cos\varphi,\, \sin\theta \sin\varphi,\, \cos\theta) \in S^2.
 $$
 :::
 
-## Single-qubit gates
+The north pole $(\theta = 0)$ is $|0\rangle$, the south pole $(\theta = \pi)$ is $|1\rangle$, and the equator $(\theta = \pi/2)$ carries the six eigenstates of the Pauli operators $X, Y, Z$ at the six cardinal points. **Relative phase lives on the equator.** That's the whole picture: a pure qubit is a point on $S^2$; a mixed qubit, which we'll meet in Lecture 3, is a point in the solid ball $B^3$.
 
-*To be filled in: Pauli gates $X, Y, Z$ · Hadamard · phase + $T$ · universality of single-qubit rotations via Euler decomposition. Mathematically, single-qubit gates are elements of $SU(2)$.*
+## Pauli operators
 
-## Exercises
+The three Pauli matrices
+$$
+X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \quad
+Y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \quad
+Z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}
+$$
+together with the identity $I$ form a Hermitian, unitary, traceless (apart from $I$) basis of $2 \times 2$ complex matrices under the Hilbert–Schmidt inner product $\langle A, B \rangle = \tfrac{1}{2}\operatorname{Tr}(A^\dagger B)$. They anticommute pairwise, $\{X, Y\} = \{Y, Z\} = \{Z, X\} = 0$, and satisfy $X^2 = Y^2 = Z^2 = I$, $XY = iZ$ and cyclic permutations.
 
-::: {.callout-important icon=false}
-#### Exercise 1.1 · check the normalisation
-Which of the following are valid qubit states? For each invalid one, normalise it.
+As gates, $X$ is the bit-flip ($X|0\rangle = |1\rangle$, $X|1\rangle = |0\rangle$), $Z$ is the phase-flip ($Z|0\rangle = |0\rangle$, $Z|1\rangle = -|1\rangle$), and $Y = iXZ$ is the combined flip.
 
-(a) $\tfrac{1}{\sqrt{2}}|0\rangle + \tfrac{i}{\sqrt{2}}|1\rangle$ · (b) $\tfrac{1}{2}|0\rangle + \tfrac{1}{2}|1\rangle$ · (c) $|0\rangle + |1\rangle$.
+Geometrically on the Bloch sphere, $X, Y, Z$ are rotations by $\pi$ about the $\hat x, \hat y, \hat z$ axes (times the overall $-i$ phase that distinguishes $SU(2)$ from $SO(3)$).
+
+## Hadamard, phase, and $T$
+
+Three more gates occupy the single-qubit toolkit:
+
+$$
+H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \quad
+S = \begin{pmatrix} 1 & 0 \\ 0 & i \end{pmatrix}, \quad
+T = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\pi/4} \end{pmatrix}.
+$$
+
+**Hadamard** sends computational-basis to Hadamard-basis: $H|0\rangle = |+\rangle$, $H|1\rangle = |-\rangle$, $H^2 = I$. It is a rotation by $\pi$ about the axis $(\hat x + \hat z)/\sqrt{2}$.
+
+**Phase** $S = \sqrt{Z}$ rotates by $\pi/2$ about $\hat z$. **$T = \sqrt{S}$** rotates by $\pi/4$ about $\hat z$.
+
+The set $\{H, S, \mathrm{CNOT}\}$ generates the **Clifford group** — the group that normalises the Pauli group. Clifford circuits are efficiently classically simulable (Gottesman–Knill theorem), so by themselves they do not deliver quantum advantage. Adding $T$ breaks that: $\{H, T, \mathrm{CNOT}\}$ is universal for quantum computation. See Nielsen & Chuang §4.5.
+
+## Rotation gates and the Euler decomposition
+
+For an angle $\theta$ and unit vector $\hat n \in \mathbb{R}^3$, define
+$$
+R_{\hat n}(\theta) = \exp\!\left(-i \tfrac{\theta}{2}\, \hat n \cdot \vec\sigma\right)
+= \cos\!\tfrac{\theta}{2}\, I - i \sin\!\tfrac{\theta}{2}\, (\hat n \cdot \vec\sigma),
+$$
+where $\vec\sigma = (X, Y, Z)$. The three axis rotations are:
+$$
+R_x(\theta) = \begin{pmatrix} \cos\tfrac{\theta}{2} & -i\sin\tfrac{\theta}{2} \\ -i\sin\tfrac{\theta}{2} & \cos\tfrac{\theta}{2} \end{pmatrix},\quad
+R_y(\theta) = \begin{pmatrix} \cos\tfrac{\theta}{2} & -\sin\tfrac{\theta}{2} \\ \sin\tfrac{\theta}{2} & \cos\tfrac{\theta}{2} \end{pmatrix},\quad
+R_z(\theta) = \begin{pmatrix} e^{-i\theta/2} & 0 \\ 0 & e^{i\theta/2} \end{pmatrix}.
+$$
+
+::: {.callout-tip icon=false}
+#### Theorem 1.2 · Euler / ZYZ decomposition
+For every $U \in U(2)$ there exist angles $\alpha, \beta, \gamma, \delta \in \mathbb{R}$ such that
+$$
+U = e^{i\alpha}\, R_z(\beta)\, R_y(\gamma)\, R_z(\delta).
+$$
+Every single-qubit unitary is three rotations around two axes, up to global phase. (Nielsen & Chuang, Theorem 4.1.)
 :::
 
-::: {.callout-tip collapse="true"}
-#### Solution to 1.1
-(a) $|\alpha|^2 + |\beta|^2 = \tfrac12 + \tfrac12 = 1$. Valid.
-(b) Sum $= \tfrac14 + \tfrac14 = \tfrac12 \neq 1$. Normalise: $\tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$.
-(c) Sum $= 1 + 1 = 2$. Normalise: $\tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$.
-:::
+**Resource note.** A single-qubit unitary therefore costs three axis rotations in the analytic picture. On real hardware it costs one *virtual-Z* and two *$\sqrt{X}$ / $X$* pulses (the standard IBM transpilation of $U_3$), with circuit depth 1 in the native basis — virtual-$Z$ is implemented by frame-tracking, not by a physical pulse (McKay et al., *Phys. Rev. A* 96:022330, 2017).
+
+## In Qiskit 2.x
+
+```python
+# Treating this as: teaching snippet. Rigor calibrated accordingly.
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Operator
+from qiskit_aer import AerSimulator
+
+# (a) State construction from amplitudes
+psi = Statevector([1/np.sqrt(2), 1j/np.sqrt(2)])   # |0> + i|1>, normalised
+print("Norm:", psi.inner(psi))                      # 1.0
+print("Bloch probabilities (Z basis):", psi.probabilities())  # [0.5, 0.5]
+
+# (b) Build and simulate a circuit
+qc = QuantumCircuit(1, 1)
+qc.h(0)                 # Hadamard
+qc.t(0)                 # T gate
+qc.rz(np.pi / 3, 0)     # R_z(pi/3)
+qc.measure(0, 0)
+
+sim = AerSimulator()
+counts = sim.run(qc, shots=4096).result().get_counts()
+print(counts)           # distribution over '0' and '1'
+
+# (c) Verify ZYZ decomposition numerically
+# U = H satisfies H = e^{i pi/2} R_z(0) R_y(pi/2) R_z(pi)
+alpha, beta, gamma, delta = np.pi/2, 0.0, np.pi/2, np.pi
+U = (np.exp(1j*alpha)
+     * Operator.from_label("I").to_matrix()  # identity for shape
+     )
+# Easier: build and compare
+qc_zyz = QuantumCircuit(1)
+qc_zyz.rz(delta, 0)
+qc_zyz.ry(gamma, 0)
+qc_zyz.rz(beta, 0)
+U_zyz = Operator(qc_zyz).data * np.exp(1j*alpha)
+U_H = Operator.from_label("H").data
+print("ZYZ reproduces H?", np.allclose(U_zyz, U_H))
+```
+
+## Honest caveats
+
+- The Bloch sphere picture is specific to *one* qubit. For $n$ qubits the state space is $\mathbb{CP}^{2^n - 1}$, a complex projective space of dimension $2^n - 1$, which has no low-dimensional visualisation. Do not export Bloch intuition uncritically to multi-qubit systems.
+- Pure states are an idealisation. Real single-qubit states live inside $B^3$ (the Bloch ball) and drift toward the centre under decoherence. Lecture 7 explains how error correction pushes back against this drift.
+- "$H, T, \mathrm{CNOT}$ is universal" is universal in the sense of approximation: any unitary can be approximated to arbitrary precision $\epsilon$ in operator norm with gate count $O(\log^c(1/\epsilon))$ for some small $c$ (Solovay–Kitaev theorem). Finite gate sets do not realise arbitrary unitaries exactly.
+
+## References
+
+- **Nielsen, Michael A. & Isaac L. Chuang.** *Quantum Computation and Quantum Information* (10th anniv. ed.). Cambridge University Press, 2010. Chapters 1–4 cover qubits, the Bloch sphere, the Pauli / Clifford / $T$ gate set, and the Solovay–Kitaev argument.
+- **Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229 at Caltech. <http://theory.caltech.edu/~preskill/ph229/>. Chapter 2 on states, measurements, and the density operator formalism.
+- **McKay, D. C. et al.** "Efficient $Z$ gates for quantum computing." *Physical Review A* 96:022330, 2017. The virtual-$Z$ construction behind IBM's native gate set.
 
 ## Next
 
-→ [Lecture 2 · Quantum circuits](02-circuits.qmd)
+→ [Lecture 2 · Quantum circuits](02-circuits.qmd) — multi-qubit tensor products, the two-qubit gates (CNOT, CZ, SWAP), Toffoli, and the universal gate set story at the circuit level.

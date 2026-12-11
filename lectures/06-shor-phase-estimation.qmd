@@ -1,15 +1,197 @@
 ---
 title: "6 · Shor's algorithm and quantum phase estimation"
 subtitle: "The $O((\\log N)^3)$ factoring algorithm, from the top"
+description: "Quantum phase estimation (precision scaling, success probability), the quantum Fourier transform, order-finding, Shor's reduction from factoring to order-finding, and continued-fraction recovery of the period."
 author: "AIRINA Labs"
 date: last-modified
 ---
 
-*To be written: period-finding reduction of integer factoring · quantum phase estimation · quantum Fourier transform · the full Shor circuit · error analysis and continued-fractions post-processing · why this breaks RSA when a scalable fault-tolerant QC exists.*
+## What you'll get from this lecture
 
-::: {.callout-important icon=false}
-#### Theorem 6.1 · Shor 1994
-There is a quantum algorithm that factors a composite integer $N$ in time $O((\log N)^3)$.
+By the end of this page you'll be able to:
+
+- Derive the quantum phase estimation (QPE) circuit from the inverse QFT and the controlled-$U^{2^k}$ ladder.
+- State the precision/success-probability trade-off: $m = \lceil \log_2(1/\epsilon)\rceil + O(\log(1/\delta))$ ancilla qubits.
+- See how factoring $N$ reduces to finding the **order** $r$ of a random $a$ mod $N$, and why QPE on the modular-multiplication unitary $U_a$ returns $r$.
+- Use continued fractions to extract $r$ from an approximate rational returned by QPE.
+- Sketch the full Shor circuit in Qiskit 2.x (with `QFTGate`, not the deprecated `QFT`).
+
+## Why Shor matters
+
+Factoring an $n$-bit integer is believed to require $2^{\Omega(n^{1/3})}$ time classically (the General Number Field Sieve). Shor (1994, 1997) shows that a quantum computer factors in $O(n^3)$ time with high probability, breaking the assumed hardness that underlies RSA. The result is the single clearest evidence that quantum computers can be *exponentially* faster than classical ones on a problem of enormous practical importance — which is why "post-quantum cryptography" is now a standards-track concern (NIST FIPS 203/204/205 in 2024).
+
+## Quantum phase estimation
+
+**The problem.** Let $U$ be a unitary with eigenstate $|v\rangle$ and eigenvalue $e^{2\pi i \phi}$ for some $\phi \in [0, 1)$. Given the ability to apply controlled-$U^{2^k}$ and to prepare $|v\rangle$, estimate $\phi$.
+
+**The circuit.** Use two registers: an $m$-qubit **phase register** (initially $|0^m\rangle$) and an **eigenstate register** holding $|v\rangle$.
+
+1. Apply $H^{\otimes m}$ to the phase register. State: $\tfrac{1}{\sqrt{2^m}} \sum_{k=0}^{2^m - 1} |k\rangle |v\rangle$.
+2. Apply controlled-$U^{2^j}$ with the $j$-th qubit of the phase register as control, for $j = 0, 1, \ldots, m - 1$. This produces
+$$
+\tfrac{1}{\sqrt{2^m}} \sum_{k=0}^{2^m - 1} e^{2\pi i \phi k} |k\rangle |v\rangle.
+$$
+3. Apply the **inverse QFT** to the phase register and measure. The outcome is an integer $y$, and $\tilde \phi = y / 2^m$ is the estimate.
+
+**Why it works.** Step 2 encodes the phase in the amplitudes; the inverse QFT reads it out. When $\phi$ is exactly $y_0/2^m$ for some integer $y_0$, the measurement returns $y_0$ deterministically. Otherwise, the distribution is peaked around the nearest $m$-bit approximation.
+
+::: {.callout-tip icon=false}
+#### Theorem 6.1 · QPE precision (Nielsen & Chuang §5.2)
+Using $m$ phase-register qubits, QPE returns $\tilde\phi$ with $|\tilde\phi - \phi| < 2^{-n}$ with probability at least $1 - \delta$ when
+$$
+\boxed{\; m \;=\; n \;+\; \left\lceil \log_2\!\big(2 + \tfrac{1}{2\delta}\big)\right\rceil. \;}
+$$
+Equivalently, additive precision $\epsilon = 2^{-n}$ with confidence $1 - \delta$ uses $m = \lceil \log_2(1/\epsilon) \rceil + O(\log(1/\delta))$ phase qubits.
 :::
 
-→ [Lecture 7 · Error correction](07-error-correction.qmd)
+**Operational rule of thumb.** $m = \log_2(1/\epsilon) + 2$ phase qubits give $\ge 3/4$ success per shot. Repeat $O(\log(1/\delta'))$ times with majority vote to pin down confidence $1 - \delta'$.
+
+**Resource cost.** $m + |v|$ qubits total, where $|v|$ is the size of the eigenstate register. Circuit depth is dominated by the controlled-$U^{2^j}$ ladder; the inverse QFT is $O(m^2)$ gates ($O(m \log m)$ depth with pipelined fan-out). Number of oracle calls to the unitary: $\sum_{j=0}^{m-1} 2^j = 2^m - 1$ — exponential in $m$, but this is the cost of achieving $2^{-m}$ precision. The clever design of $U_a$ for Shor's algorithm makes controlled-$U_a^{2^j}$ no more expensive than a single modular exponentiation.
+
+## The quantum Fourier transform
+
+The QFT on $N = 2^m$-dimensional states is
+$$
+\mathrm{QFT}\, |x\rangle = \tfrac{1}{\sqrt N} \sum_{y=0}^{N-1} e^{2\pi i x y / N}\, |y\rangle.
+$$
+A standard recursive construction decomposes it into $O(m^2)$ Hadamards and controlled-phase gates (Coppersmith 1994). In Qiskit 2.x, the prebuilt gate is **`QFTGate`** (the older `QFT` library class was deprecated in favor of the gate-based form).
+
+## From factoring to order-finding
+
+**Reduction.** To factor $N$:
+1. If $N$ is even, return 2.
+2. Check whether $N = p^k$ for $k \ge 1$ (classical, $O(\log^3 N)$).
+3. Pick $a \in \{2, \ldots, N - 1\}$ uniformly at random. Compute $g = \gcd(a, N)$. If $g > 1$, return $g$.
+4. Otherwise $a$ is coprime to $N$. Compute the **order** $r = \mathrm{ord}_N(a)$ — the smallest $r \ge 1$ with $a^r \equiv 1 \pmod N$.
+5. If $r$ is odd, or $a^{r/2} \equiv -1 \pmod N$, go back to step 3.
+6. Compute $\gcd(a^{r/2} - 1, N)$ and $\gcd(a^{r/2} + 1, N)$ — at least one is a nontrivial factor of $N$.
+
+**Correctness.** From $a^r \equiv 1 \pmod N$,
+$$
+(a^{r/2} - 1)(a^{r/2} + 1) = a^r - 1 \equiv 0 \pmod N,
+$$
+so $N$ divides the product. Under the step-5 condition, neither factor is $\equiv 0 \pmod N$, so $\gcd(a^{r/2} \pm 1, N)$ gives a proper divisor.
+
+**Good $a$ probability.** When $N$ has at least two distinct odd prime factors, a random $a$ coprime to $N$ gives even $r$ with $a^{r/2} \not\equiv -1$ with probability $\ge 1/2$ (Miller 1976 / Shor 1994). So $O(1)$ iterations of the outer loop suffice in expectation.
+
+## Order-finding via QPE
+
+The order of $a$ mod $N$ is the period of the modular-multiplication map
+$$
+U_a\, |x\rangle = |ax \bmod N\rangle
+$$
+for $x \in \mathbb{Z}/N\mathbb{Z}$. (Embed $\mathbb{Z}/N\mathbb{Z}$ in the computational basis of $\lceil \log_2 N \rceil$ qubits.) The eigenvalues of $U_a$ on its invariant subspace of elements coprime to $N$ are $e^{2\pi i s / r}$ for $s = 0, 1, \ldots, r - 1$, with eigenvectors
+$$
+|u_s\rangle = \tfrac{1}{\sqrt r} \sum_{k=0}^{r - 1} e^{-2\pi i s k / r} |a^k \bmod N\rangle.
+$$
+
+**Clean trick.** We can't easily prepare a particular $|u_s\rangle$, but
+$$
+\tfrac{1}{\sqrt r}\sum_{s=0}^{r-1} |u_s\rangle = |1\rangle,
+$$
+which is trivial to prepare. Feeding $|1\rangle$ as the eigenstate register into QPE applied to $U_a$ returns an estimate of a *random* phase $s/r$ with $s$ uniform on $\{0, 1, \ldots, r-1\}$.
+
+So one run of QPE returns a bitstring $\tilde \phi$ approximating $s/r$ for some unknown $s$ uniform in $\{0, \ldots, r-1\}$. We need to recover $r$ from $\tilde \phi$.
+
+## Continued fractions
+
+**Setup.** Take $m \ge 2 \log_2 N + 1$. Then $\tilde \phi$ approximates $s/r$ to precision better than $1/(2 N^2) \le 1/(2 r^2)$. A classical theorem in number theory says: given a rational $\tilde \phi$ within $1/(2 r^2)$ of $s/r$ with $\gcd(s, r) = 1$, the continued-fraction expansion of $\tilde \phi$ uniquely yields $s/r$ in reduced form, in time $O(\log^3 N)$.
+
+**Algorithm (classical post-processing).**
+1. Compute the continued-fraction expansion of $\tilde \phi$ by the Euclidean algorithm.
+2. For each convergent $p_k/q_k$ with $q_k < N$, test whether $a^{q_k} \equiv 1 \pmod N$. The smallest such $q_k$ is $r$ (assuming $\gcd(s, r) = 1$).
+3. If $\gcd(s, r) > 1$, we get a divisor of $r$, not $r$ itself. In this case, repeat QPE: the probability that a random $s$ is coprime to $r$ is $\varphi(r)/r \ge 1/(2 \log \log r)$ for $r$ large, so $O(\log \log r)$ repeats suffice.
+
+## Shor circuit in Qiskit 2.x (sketch)
+
+The full Shor circuit is large: it needs modular exponentiation, controlled modular multiplication, and a sizeable phase register. Qiskit's library QFTs have moved to the `QFTGate` form in 2.x.
+
+```python
+# Treating this as: teaching sketch. Rigor calibrated accordingly —
+# modular-arithmetic blocks are referenced symbolically; a full Shor run
+# at nontrivial N is a lab exercise.
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import QFTGate         # the Qiskit 2.x gate form
+from qiskit_aer import AerSimulator
+from fractions import Fraction
+
+# --- QPE skeleton ---
+def qpe_circuit(controlled_U_powers, m: int, eigenstate_prep: QuantumCircuit) -> QuantumCircuit:
+    """
+    QPE with an m-qubit phase register.
+      controlled_U_powers: callable j -> controlled-U^(2**j) as a Qiskit instruction.
+      eigenstate_prep:     circuit that prepares |v> on the eigenstate register.
+    """
+    n_v = eigenstate_prep.num_qubits
+    qc = QuantumCircuit(m + n_v, m)
+    # (1) Prepare eigenstate
+    qc.compose(eigenstate_prep, qubits=range(m, m + n_v), inplace=True)
+    # (2) Hadamards on phase register
+    for j in range(m):
+        qc.h(j)
+    # (3) Controlled U^(2^j), with j-th phase qubit as control
+    for j in range(m):
+        cU = controlled_U_powers(j)
+        qc.append(cU, [j] + list(range(m, m + n_v)))
+    # (4) Inverse QFT on the phase register
+    qc.append(QFTGate(m).inverse(), range(m))
+    qc.measure(range(m), range(m))
+    return qc
+
+# --- Classical post-processing: continued fractions to recover r ---
+def recover_order(y: int, m: int, N: int, a: int) -> int | None:
+    """Given a QPE measurement y with m phase qubits, recover a candidate order r."""
+    phi_tilde = Fraction(y, 2 ** m)
+    # Continued-fraction convergents with denominator < N
+    cf = []
+    f = phi_tilde
+    while f != 0 and len(cf) < 2 * m:
+        a_k = int(f)
+        cf.append(a_k)
+        if f == a_k:
+            break
+        f = 1 / (f - a_k)
+    # Build convergents
+    p_prev, p_curr = 1, cf[0]
+    q_prev, q_curr = 0, 1
+    for a_k in cf[1:]:
+        p_prev, p_curr = p_curr, a_k * p_curr + p_prev
+        q_prev, q_curr = q_curr, a_k * q_curr + q_prev
+        if q_curr >= N:
+            break
+        if pow(a, q_curr, N) == 1:
+            return q_curr
+    return None
+
+# Usage would be:
+#   qc = qpe_circuit(controlled_mod_mult_powers(a, N, nqubits), m, prep_one(nqubits))
+#   result = AerSimulator().run(qc, shots=1).result()
+#   y = int(list(result.get_counts())[0], 2)
+#   r_candidate = recover_order(y, m, N, a)
+#
+# The controlled modular multiplication gadget is the expensive piece; see
+# Beauregard (2003) or Vedral, Barenco & Ekert (1996) for designs.
+```
+
+Simulating Shor at $N > 21$ exceeds typical laptop resources because of the eigenstate register width; small simulated examples ($N = 15, 21, 33$) are standard lab exercises.
+
+## Honest caveats
+
+- **No large-$N$ experimental factoring yet.** Published demonstrations of Shor factoring numbers like 15 or 21 on real hardware have been criticised for using circuit compilation that implicitly uses the answer; Smolin, Smith & Vargo (*Nature* 499:163, 2013) make the case that none of the published hardware demonstrations has factored a semiprime in a cryptanalytically honest way. A genuinely surprise-free hardware Shor run requires fault-tolerant qubits — a ways off as of 2026.
+- **Breaking RSA-2048 is still far away.** Current estimates for the physical qubit count needed to break RSA-2048 under conservative decoherence assumptions are in the range of $10^6$ to $10^7$ (Gidney & Ekerå, *Quantum* 5:433, 2021). Headlines about Shor on specific hardware configurations typically concern either toy instances (small $N$), variational approximations that are not actually Shor, or analyses of what *would* be possible on a hypothetical future machine.
+- **QPE precision assumes $U$ is given as a unitary gate.** The exponential speedup of Shor depends on implementing controlled-$U^{2^j}$ efficiently — which for modular exponentiation requires careful quantum arithmetic circuits. The "oracle model" presentation can obscure this; the actual depth of a full Shor circuit is $O(n^3)$ on a logical machine, $O(n^3 \log n)$ or worse with surface-code overhead.
+- Post-quantum cryptography (NIST FIPS 203 ML-KEM / FIPS 204 ML-DSA / FIPS 205 SLH-DSA, finalized 2024) is standard-track precisely because the *existence* of Shor's algorithm, not its current hardware realisability, suffices to render RSA and ECC obsolete once scalable fault-tolerant machines arrive.
+
+## References
+
+- **Shor, Peter W.** "Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer." *SIAM Journal on Computing* 26:1484–1509, 1997. Original: *Proc. 35th IEEE FOCS*, pp. 124–134, 1994. arXiv:quant-ph/9508027.
+- **Nielsen, Michael A. & Isaac L. Chuang.** *Quantum Computation and Quantum Information*. Cambridge, 2010. §5.2 (QPE), §5.3 (QFT), §5.4 (Shor and continued fractions).
+- **Coppersmith, Don.** "An approximate Fourier transform useful in quantum factoring." IBM Research Report RC19642, 1994. arXiv:quant-ph/0201067. The circuit for the QFT.
+- **Gidney, Craig & Martin Ekerå.** "How to factor 2048-bit RSA integers in 8 hours using 20 million noisy qubits." *Quantum* 5:433, 2021. arXiv:1905.09749. Modern surface-code resource estimate.
+- **Smolin, John A., Graeme Smith & Alex Vargo.** "Oversimplifying quantum factoring." *Nature* 499:163–165, 2013. Critique of published Shor demonstrations.
+- **Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229, Chapter 6. <http://theory.caltech.edu/~preskill/ph229/>.
+
+## Next
+
+→ [Lecture 7 · Quantum error correction](07-error-correction.qmd) — how you build the fault-tolerant machine that Shor presupposes: the 3-qubit codes, the Shor 9-qubit code, and the stabilizer formalism that scales to the surface code.
