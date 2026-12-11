@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="AIRINA Labs">
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-11">
+<meta name="description" content="Single-qubit states, Bloch sphere, measurement postulate, Pauli and Clifford+T gates, and the Euler parametrisation of SU(2) — with Qiskit.">
 
-<title>1 · Qubits, states, and the Bloch sphere – Quantum Computing — AIRINA Labs</title>
+<title>1 · Qubits, states, and single-qubit gates – Quantum Computing — AIRINA Labs</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -363,7 +364,7 @@ window.Quarto = {
     <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
         <li>
     <a class="dropdown-item" href="../lectures/01-qubits-and-gates.html">
- <span class="dropdown-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="dropdown-text">1 · Qubits, states, and single-qubit gates</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/02-circuits.html">
@@ -371,7 +372,7 @@ window.Quarto = {
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/03-entanglement.html">
- <span class="dropdown-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="dropdown-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/04-teleportation.html">
@@ -379,7 +380,7 @@ window.Quarto = {
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/05-grover.html">
- <span class="dropdown-text">5 · Grover’s search algorithm</span></a>
+ <span class="dropdown-text">5 · Grover’s algorithm</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/06-shor-phase-estimation.html">
@@ -451,7 +452,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">1 · Qubits, states, and the Bloch sphere</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">1 · Qubits, states, and single-qubit gates</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -478,7 +479,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/01-qubits-and-gates.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="menu-text">1 · Qubits, states, and single-qubit gates</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -490,7 +491,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/03-entanglement.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="menu-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -502,7 +503,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/05-grover.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5 · Grover’s search algorithm</span></a>
+ <span class="menu-text">5 · Grover’s algorithm</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -567,10 +568,16 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-qubit-as-a-vector-in-mathbbc2" id="toc-the-qubit-as-a-vector-in-mathbbc2" class="nav-link active" data-scroll-target="#the-qubit-as-a-vector-in-mathbbc2">The qubit as a vector in <span class="math inline">\mathbb{C}^2</span></a></li>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#the-qubit-as-a-vector-in-mathbbc2" id="toc-the-qubit-as-a-vector-in-mathbbc2" class="nav-link" data-scroll-target="#the-qubit-as-a-vector-in-mathbbc2">The qubit as a vector in <span class="math inline">\mathbb{C}^2</span></a></li>
+  <li><a href="#measurement" id="toc-measurement" class="nav-link" data-scroll-target="#measurement">Measurement</a></li>
   <li><a href="#global-phase-and-the-bloch-sphere" id="toc-global-phase-and-the-bloch-sphere" class="nav-link" data-scroll-target="#global-phase-and-the-bloch-sphere">Global phase and the Bloch sphere</a></li>
-  <li><a href="#single-qubit-gates" id="toc-single-qubit-gates" class="nav-link" data-scroll-target="#single-qubit-gates">Single-qubit gates</a></li>
-  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#pauli-operators" id="toc-pauli-operators" class="nav-link" data-scroll-target="#pauli-operators">Pauli operators</a></li>
+  <li><a href="#hadamard-phase-and-t" id="toc-hadamard-phase-and-t" class="nav-link" data-scroll-target="#hadamard-phase-and-t">Hadamard, phase, and <span class="math inline">T</span></a></li>
+  <li><a href="#rotation-gates-and-the-euler-decomposition" id="toc-rotation-gates-and-the-euler-decomposition" class="nav-link" data-scroll-target="#rotation-gates-and-the-euler-decomposition">Rotation gates and the Euler decomposition</a></li>
+  <li><a href="#in-qiskit-2.x" id="toc-in-qiskit-2.x" class="nav-link" data-scroll-target="#in-qiskit-2.x">In Qiskit 2.x</a></li>
+  <li><a href="#honest-caveats" id="toc-honest-caveats" class="nav-link" data-scroll-target="#honest-caveats">Honest caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/01-qubits-and-gates.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -579,12 +586,17 @@ window.Quarto = {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">1 · Qubits, states, and the Bloch sphere</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">1 · Qubits, states, and single-qubit gates</a></li></ol></nav>
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">1 · Qubits, states, and the Bloch sphere</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">1 · Qubits, states, and single-qubit gates</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
 <p class="subtitle lead">The mathematical object called a qubit, before any physics creeps in</p>
 </div>
 
+<div>
+  <div class="description">
+    Single-qubit states, Bloch sphere, measurement postulate, Pauli and Clifford+T gates, and the Euler parametrisation of SU(2) — with Qiskit.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -599,7 +611,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -611,6 +623,16 @@ window.Quarto = {
 </header>
 
 
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>Write a single-qubit state in the computational basis and in Bloch coordinates, and convert between them.</li>
+<li>State the measurement postulate and compute outcome probabilities for any projective measurement.</li>
+<li>Apply the Pauli, Hadamard, phase, <span class="math inline">T</span>, and rotation gates, and write any single-qubit unitary as an Euler product <span class="math inline">R_z R_y R_z</span> up to global phase.</li>
+<li>Build and simulate a single-qubit circuit in Qiskit 2.x.</li>
+</ul>
+</section>
 <section id="the-qubit-as-a-vector-in-mathbbc2" class="level2">
 <h2 class="anchored" data-anchor-id="the-qubit-as-a-vector-in-mathbbc2">The qubit as a vector in <span class="math inline">\mathbb{C}^2</span></h2>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
@@ -625,13 +647,33 @@ window.Quarto = {
 <div class="callout-body-container callout-body">
 <p>A <strong>qubit</strong> is a unit vector in <span class="math inline">\mathbb{C}^2</span>: <span class="math display">
 |\psi\rangle = \alpha |0\rangle + \beta |1\rangle, \quad \alpha, \beta \in \mathbb{C}, \quad |\alpha|^2 + |\beta|^2 = 1,
-</span> where <span class="math inline">\{|0\rangle, |1\rangle\}</span> is the <strong>computational basis</strong> of <span class="math inline">\mathbb{C}^2</span>.</p>
+</span> where <span class="math inline">\{|0\rangle, |1\rangle\}</span> is the <strong>computational basis</strong> of <span class="math inline">\mathbb{C}^2</span>. The inner product is the standard Hermitian form <span class="math inline">\langle\phi|\psi\rangle = \phi_0^* \psi_0 + \phi_1^* \psi_1</span>.</p>
 </div>
 </div>
+<p>The computational basis is just one choice of orthonormal basis. Another standard choice is the <strong>Hadamard basis</strong> <span class="math inline">|+\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)</span>, <span class="math inline">|-\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle - |1\rangle)</span>. Nothing about the qubit prefers one basis over another; the computational basis is distinguished only by the measurement hardware we eventually build.</p>
+</section>
+<section id="measurement" class="level2">
+<h2 class="anchored" data-anchor-id="measurement">Measurement</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Postulate · projective measurement
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\{\Pi_k\}</span> be a complete set of orthogonal projectors (<span class="math inline">\Pi_k \Pi_\ell = \delta_{k\ell} \Pi_k</span>, <span class="math inline">\sum_k \Pi_k = I</span>). Measuring the state <span class="math inline">|\psi\rangle</span> with this instrument returns outcome <span class="math inline">k</span> with probability <span class="math display">
+p_k = \langle\psi| \Pi_k |\psi\rangle = \| \Pi_k |\psi\rangle \|^2,
+</span> and the post-measurement state is <span class="math inline">\Pi_k |\psi\rangle / \sqrt{p_k}</span>.</p>
+</div>
+</div>
+<p>For the computational-basis measurement on a single qubit, <span class="math inline">\Pi_0 = |0\rangle\langle 0|</span> and <span class="math inline">\Pi_1 = |1\rangle\langle 1|</span>, giving the familiar Born rule <span class="math inline">p_0 = |\alpha|^2, p_1 = |\beta|^2</span>. The post-measurement state collapses to <span class="math inline">|0\rangle</span> or <span class="math inline">|1\rangle</span>; any coherence between them is lost.</p>
 </section>
 <section id="global-phase-and-the-bloch-sphere" class="level2">
 <h2 class="anchored" data-anchor-id="global-phase-and-the-bloch-sphere">Global phase and the Bloch sphere</h2>
-<p>A qubit <span class="math inline">|\psi\rangle</span> and the phase-shifted <span class="math inline">e^{i\gamma} |\psi\rangle</span> produce identical measurement statistics for every observable. So the physical state space is not <span class="math inline">S^3 \subset \mathbb{C}^2</span> but <span class="math inline">S^3 / S^1 \cong S^2</span> — the <strong>Bloch sphere</strong>.</p>
+<p>Replace <span class="math inline">|\psi\rangle</span> by <span class="math inline">e^{i\gamma}|\psi\rangle</span>. Every projective measurement produces identical statistics: <span class="math inline">\langle\psi|e^{-i\gamma} \Pi_k e^{i\gamma}|\psi\rangle = \langle\psi|\Pi_k|\psi\rangle</span>. Global phase is physically unobservable, so the state space is <span class="math inline">S^3 / S^1 \cong S^2</span> — the <strong>Bloch sphere</strong>.</p>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -643,57 +685,121 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <p>Every qubit, up to global phase, can be written <span class="math display">
-|\psi\rangle = \cos\!\frac{\theta}{2} |0\rangle + e^{i\varphi} \sin\!\frac{\theta}{2} |1\rangle, \quad \theta \in [0, \pi],\, \varphi \in [0, 2\pi).
+|\psi\rangle = \cos\!\tfrac{\theta}{2} |0\rangle + e^{i\varphi} \sin\!\tfrac{\theta}{2} |1\rangle, \quad \theta \in [0, \pi],\, \varphi \in [0, 2\pi).
+</span> The pair <span class="math inline">(\theta, \varphi)</span> are the usual spherical coordinates of a point on <span class="math inline">S^2 \subset \mathbb{R}^3</span>: <span class="math display">
+\vec r = (\sin\theta \cos\varphi,\, \sin\theta \sin\varphi,\, \cos\theta) \in S^2.
 </span></p>
 </div>
 </div>
+<p>The north pole <span class="math inline">(\theta = 0)</span> is <span class="math inline">|0\rangle</span>, the south pole <span class="math inline">(\theta = \pi)</span> is <span class="math inline">|1\rangle</span>, and the equator <span class="math inline">(\theta = \pi/2)</span> carries the six eigenstates of the Pauli operators <span class="math inline">X, Y, Z</span> at the six cardinal points. <strong>Relative phase lives on the equator.</strong> That’s the whole picture: a pure qubit is a point on <span class="math inline">S^2</span>; a mixed qubit, which we’ll meet in Lecture 3, is a point in the solid ball <span class="math inline">B^3</span>.</p>
 </section>
-<section id="single-qubit-gates" class="level2">
-<h2 class="anchored" data-anchor-id="single-qubit-gates">Single-qubit gates</h2>
-<p><em>To be filled in: Pauli gates <span class="math inline">X, Y, Z</span> · Hadamard · phase + <span class="math inline">T</span> · universality of single-qubit rotations via Euler decomposition. Mathematically, single-qubit gates are elements of <span class="math inline">SU(2)</span>.</em></p>
+<section id="pauli-operators" class="level2">
+<h2 class="anchored" data-anchor-id="pauli-operators">Pauli operators</h2>
+<p>The three Pauli matrices <span class="math display">
+X = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}, \quad
+Y = \begin{pmatrix} 0 &amp; -i \\ i &amp; 0 \end{pmatrix}, \quad
+Z = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; -1 \end{pmatrix}
+</span> together with the identity <span class="math inline">I</span> form a Hermitian, unitary, traceless (apart from <span class="math inline">I</span>) basis of <span class="math inline">2 \times 2</span> complex matrices under the Hilbert–Schmidt inner product <span class="math inline">\langle A, B \rangle = \tfrac{1}{2}\operatorname{Tr}(A^\dagger B)</span>. They anticommute pairwise, <span class="math inline">\{X, Y\} = \{Y, Z\} = \{Z, X\} = 0</span>, and satisfy <span class="math inline">X^2 = Y^2 = Z^2 = I</span>, <span class="math inline">XY = iZ</span> and cyclic permutations.</p>
+<p>As gates, <span class="math inline">X</span> is the bit-flip (<span class="math inline">X|0\rangle = |1\rangle</span>, <span class="math inline">X|1\rangle = |0\rangle</span>), <span class="math inline">Z</span> is the phase-flip (<span class="math inline">Z|0\rangle = |0\rangle</span>, <span class="math inline">Z|1\rangle = -|1\rangle</span>), and <span class="math inline">Y = iXZ</span> is the combined flip.</p>
+<p>Geometrically on the Bloch sphere, <span class="math inline">X, Y, Z</span> are rotations by <span class="math inline">\pi</span> about the <span class="math inline">\hat x, \hat y, \hat z</span> axes (times the overall <span class="math inline">-i</span> phase that distinguishes <span class="math inline">SU(2)</span> from <span class="math inline">SO(3)</span>).</p>
 </section>
-<section id="exercises" class="level2">
-<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
-<div class="callout callout-style-default callout-important no-icon callout-titled">
+<section id="hadamard-phase-and-t" class="level2">
+<h2 class="anchored" data-anchor-id="hadamard-phase-and-t">Hadamard, phase, and <span class="math inline">T</span></h2>
+<p>Three more gates occupy the single-qubit toolkit:</p>
+<p><span class="math display">
+H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{pmatrix}, \quad
+S = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; i \end{pmatrix}, \quad
+T = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; e^{i\pi/4} \end{pmatrix}.
+</span></p>
+<p><strong>Hadamard</strong> sends computational-basis to Hadamard-basis: <span class="math inline">H|0\rangle = |+\rangle</span>, <span class="math inline">H|1\rangle = |-\rangle</span>, <span class="math inline">H^2 = I</span>. It is a rotation by <span class="math inline">\pi</span> about the axis <span class="math inline">(\hat x + \hat z)/\sqrt{2}</span>.</p>
+<p><strong>Phase</strong> <span class="math inline">S = \sqrt{Z}</span> rotates by <span class="math inline">\pi/2</span> about <span class="math inline">\hat z</span>. <strong><span class="math inline">T = \sqrt{S}</span></strong> rotates by <span class="math inline">\pi/4</span> about <span class="math inline">\hat z</span>.</p>
+<p>The set <span class="math inline">\{H, S, \mathrm{CNOT}\}</span> generates the <strong>Clifford group</strong> — the group that normalises the Pauli group. Clifford circuits are efficiently classically simulable (Gottesman–Knill theorem), so by themselves they do not deliver quantum advantage. Adding <span class="math inline">T</span> breaks that: <span class="math inline">\{H, T, \mathrm{CNOT}\}</span> is universal for quantum computation. See Nielsen &amp; Chuang §4.5.</p>
+</section>
+<section id="rotation-gates-and-the-euler-decomposition" class="level2">
+<h2 class="anchored" data-anchor-id="rotation-gates-and-the-euler-decomposition">Rotation gates and the Euler decomposition</h2>
+<p>For an angle <span class="math inline">\theta</span> and unit vector <span class="math inline">\hat n \in \mathbb{R}^3</span>, define <span class="math display">
+R_{\hat n}(\theta) = \exp\!\left(-i \tfrac{\theta}{2}\, \hat n \cdot \vec\sigma\right)
+= \cos\!\tfrac{\theta}{2}\, I - i \sin\!\tfrac{\theta}{2}\, (\hat n \cdot \vec\sigma),
+</span> where <span class="math inline">\vec\sigma = (X, Y, Z)</span>. The three axis rotations are: <span class="math display">
+R_x(\theta) = \begin{pmatrix} \cos\tfrac{\theta}{2} &amp; -i\sin\tfrac{\theta}{2} \\ -i\sin\tfrac{\theta}{2} &amp; \cos\tfrac{\theta}{2} \end{pmatrix},\quad
+R_y(\theta) = \begin{pmatrix} \cos\tfrac{\theta}{2} &amp; -\sin\tfrac{\theta}{2} \\ \sin\tfrac{\theta}{2} &amp; \cos\tfrac{\theta}{2} \end{pmatrix},\quad
+R_z(\theta) = \begin{pmatrix} e^{-i\theta/2} &amp; 0 \\ 0 &amp; e^{i\theta/2} \end{pmatrix}.
+</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Exercise 1.1 · check the normalisation
+<span class="screen-reader-only">Tip</span>Theorem 1.2 · Euler / ZYZ decomposition
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Which of the following are valid qubit states? For each invalid one, normalise it.</p>
-<ol type="a">
-<li><span class="math inline">\tfrac{1}{\sqrt{2}}|0\rangle + \tfrac{i}{\sqrt{2}}|1\rangle</span> · (b) <span class="math inline">\tfrac{1}{2}|0\rangle + \tfrac{1}{2}|1\rangle</span> · (c) <span class="math inline">|0\rangle + |1\rangle</span>.</li>
-</ol>
+<p>For every <span class="math inline">U \in U(2)</span> there exist angles <span class="math inline">\alpha, \beta, \gamma, \delta \in \mathbb{R}</span> such that <span class="math display">
+U = e^{i\alpha}\, R_z(\beta)\, R_y(\gamma)\, R_z(\delta).
+</span> Every single-qubit unitary is three rotations around two axes, up to global phase. (Nielsen &amp; Chuang, Theorem 4.1.)</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Solution to 1.1
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<ol type="a">
-<li><span class="math inline">|\alpha|^2 + |\beta|^2 = \tfrac12 + \tfrac12 = 1</span>. Valid.</li>
-<li>Sum <span class="math inline">= \tfrac14 + \tfrac14 = \tfrac12 \neq 1</span>. Normalise: <span class="math inline">\tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)</span>.</li>
-<li>Sum <span class="math inline">= 1 + 1 = 2</span>. Normalise: <span class="math inline">\tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)</span>.</li>
-</ol>
-</div>
-</div>
-</div>
+<p><strong>Resource note.</strong> A single-qubit unitary therefore costs three axis rotations in the analytic picture. On real hardware it costs one <em>virtual-Z</em> and two <em><span class="math inline">\sqrt{X}</span> / <span class="math inline">X</span></em> pulses (the standard IBM transpilation of <span class="math inline">U_3</span>), with circuit depth 1 in the native basis — virtual-<span class="math inline">Z</span> is implemented by frame-tracking, not by a physical pulse (McKay et al., <em>Phys. Rev.&nbsp;A</em> 96:022330, 2017).</p>
+</section>
+<section id="in-qiskit-2.x" class="level2">
+<h2 class="anchored" data-anchor-id="in-qiskit-2.x">In Qiskit 2.x</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet. Rigor calibrated accordingly.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> Statevector, Operator</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># (a) State construction from amplitudes</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>psi <span class="op">=</span> Statevector([<span class="dv">1</span><span class="op">/</span>np.sqrt(<span class="dv">2</span>), <span class="ot">1j</span><span class="op">/</span>np.sqrt(<span class="dv">2</span>)])   <span class="co"># |0&gt; + i|1&gt;, normalised</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Norm:"</span>, psi.inner(psi))                      <span class="co"># 1.0</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Bloch probabilities (Z basis):"</span>, psi.probabilities())  <span class="co"># [0.5, 0.5]</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># (b) Build and simulate a circuit</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(<span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>qc.h(<span class="dv">0</span>)                 <span class="co"># Hadamard</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>qc.t(<span class="dv">0</span>)                 <span class="co"># T gate</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>qc.rz(np.pi <span class="op">/</span> <span class="dv">3</span>, <span class="dv">0</span>)     <span class="co"># R_z(pi/3)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>qc.measure(<span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">4096</span>).result().get_counts()</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(counts)           <span class="co"># distribution over '0' and '1'</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># (c) Verify ZYZ decomposition numerically</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># U = H satisfies H = e^{i pi/2} R_z(0) R_y(pi/2) R_z(pi)</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>alpha, beta, gamma, delta <span class="op">=</span> np.pi<span class="op">/</span><span class="dv">2</span>, <span class="fl">0.0</span>, np.pi<span class="op">/</span><span class="dv">2</span>, np.pi</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>U <span class="op">=</span> (np.exp(<span class="ot">1j</span><span class="op">*</span>alpha)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>     <span class="op">*</span> Operator.from_label(<span class="st">"I"</span>).to_matrix()  <span class="co"># identity for shape</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>     )</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Easier: build and compare</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>qc_zyz <span class="op">=</span> QuantumCircuit(<span class="dv">1</span>)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>qc_zyz.rz(delta, <span class="dv">0</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>qc_zyz.ry(gamma, <span class="dv">0</span>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>qc_zyz.rz(beta, <span class="dv">0</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>U_zyz <span class="op">=</span> Operator(qc_zyz).data <span class="op">*</span> np.exp(<span class="ot">1j</span><span class="op">*</span>alpha)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>U_H <span class="op">=</span> Operator.from_label(<span class="st">"H"</span>).data</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ZYZ reproduces H?"</span>, np.allclose(U_zyz, U_H))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="honest-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="honest-caveats">Honest caveats</h2>
+<ul>
+<li>The Bloch sphere picture is specific to <em>one</em> qubit. For <span class="math inline">n</span> qubits the state space is <span class="math inline">\mathbb{CP}^{2^n - 1}</span>, a complex projective space of dimension <span class="math inline">2^n - 1</span>, which has no low-dimensional visualisation. Do not export Bloch intuition uncritically to multi-qubit systems.</li>
+<li>Pure states are an idealisation. Real single-qubit states live inside <span class="math inline">B^3</span> (the Bloch ball) and drift toward the centre under decoherence. Lecture 7 explains how error correction pushes back against this drift.</li>
+<li>“<span class="math inline">H, T, \mathrm{CNOT}</span> is universal” is universal in the sense of approximation: any unitary can be approximated to arbitrary precision <span class="math inline">\epsilon</span> in operator norm with gate count <span class="math inline">O(\log^c(1/\epsilon))</span> for some small <span class="math inline">c</span> (Solovay–Kitaev theorem). Finite gate sets do not realise arbitrary unitaries exactly.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Nielsen, Michael A. &amp; Isaac L. Chuang.</strong> <em>Quantum Computation and Quantum Information</em> (10th anniv. ed.). Cambridge University Press, 2010. Chapters 1–4 cover qubits, the Bloch sphere, the Pauli / Clifford / <span class="math inline">T</span> gate set, and the Solovay–Kitaev argument.</li>
+<li><strong>Preskill, John.</strong> <em>Lecture Notes on Quantum Computation</em>, Ph229 at Caltech. <a href="http://theory.caltech.edu/~preskill/ph229/" class="uri">http://theory.caltech.edu/~preskill/ph229/</a>. Chapter 2 on states, measurements, and the density operator formalism.</li>
+<li><strong>McKay, D. C. et al.</strong> “Efficient <span class="math inline">Z</span> gates for quantum computing.” <em>Physical Review A</em> 96:022330, 2017. The virtual-<span class="math inline">Z</span> construction behind IBM’s native gate set.</li>
+</ul>
 </section>
 <section id="next" class="level2">
 <h2 class="anchored" data-anchor-id="next">Next</h2>
-<p>→ <a href="../lectures/02-circuits.html">Lecture 2 · Quantum circuits</a></p>
+<p>→ <a href="../lectures/02-circuits.html">Lecture 2 · Quantum circuits</a> — multi-qubit tensor products, the two-qubit gates (CNOT, CZ, SWAP), Toffoli, and the universal gate set story at the circuit level.</p>
 
 
 <!-- -->
@@ -1288,63 +1394,178 @@ window.Quarto = {
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "1 · Qubits, states, and the Bloch sphere"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "The mathematical object called a qubit, before any physics creeps in"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: true</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## The qubit as a vector in $\mathbb{C}^2$</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon=false}</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Definition 1.1 · qubit</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>A **qubit** is a unit vector in $\mathbb{C}^2$:</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\psi\rangle = \alpha <span class="pp">|</span>0\rangle + \beta <span class="pp">|</span>1\rangle, \quad \alpha, \beta \in \mathbb{C}, \quad <span class="pp">|</span>\alpha<span class="pp">|</span>^2 + <span class="pp">|</span>\beta<span class="pp">|</span>^2 = 1,</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>where $<span class="sc">\{</span>|0\rangle, |1\rangle<span class="sc">\}</span>$ is the **computational basis** of $\mathbb{C}^2$.</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">## Global phase and the Bloch sphere</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>A qubit $|\psi\rangle$ and the phase-shifted $e^{i\gamma} |\psi\rangle$ produce identical measurement statistics for every observable. So the physical state space is not $S^3 \subset \mathbb{C}^2$ but $S^3 / S^1 \cong S^2$ — the **Bloch sphere**.</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip icon=false}</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Lemma 1.1 · Bloch parametrisation</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>Every qubit, up to global phase, can be written</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\psi\rangle = \cos<span class="sc">\!</span>\frac{\theta}{2} <span class="pp">|</span>0\rangle + e^{i\varphi} \sin<span class="sc">\!</span>\frac{\theta}{2} <span class="pp">|</span>1\rangle, \quad \theta \in <span class="co">[</span><span class="ot">0, \pi</span><span class="co">]</span>,\, \varphi \in [0, 2\pi).</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Single-qubit gates</span></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>*To be filled in: Pauli gates $X, Y, Z$ · Hadamard · phase + $T$ · universality of single-qubit rotations via Euler decomposition. Mathematically, single-qubit gates are elements of $SU(2)$.*</span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercises</span></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>::: {.callout-important icon=false}</span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Exercise 1.1 · check the normalisation</span></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>Which of the following are valid qubit states? For each invalid one, normalise it.</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>(a) $\tfrac{1}{\sqrt{2}}|0\rangle + \tfrac{i}{\sqrt{2}}|1\rangle$ · (b) $\tfrac{1}{2}|0\rangle + \tfrac{1}{2}|1\rangle$ · (c) $|0\rangle + |1\rangle$.</span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Solution to 1.1</span></span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>(a) $|\alpha|^2 + |\beta|^2 = \tfrac12 + \tfrac12 = 1$. Valid.</span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>(b) Sum $= \tfrac14 + \tfrac14 = \tfrac12 \neq 1$. Normalise: $\tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$.</span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>(c) Sum $= 1 + 1 = 2$. Normalise: $\tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$.</span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 2 · Quantum circuits</span><span class="co">](02-circuits.qmd)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "1 · Qubits, states, and single-qubit gates"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "The mathematical object called a qubit, before any physics creeps in"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Single-qubit states, Bloch sphere, measurement postulate, Pauli and Clifford+T gates, and the Euler parametrisation of SU(2) — with Qiskit."</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Write a single-qubit state in the computational basis and in Bloch coordinates, and convert between them.</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State the measurement postulate and compute outcome probabilities for any projective measurement.</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Apply the Pauli, Hadamard, phase, $T$, and rotation gates, and write any single-qubit unitary as an Euler product $R_z R_y R_z$ up to global phase.</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Build and simulate a single-qubit circuit in Qiskit 2.x.</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">## The qubit as a vector in $\mathbb{C}^2$</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon=false}</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Definition 1.1 · qubit</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>A **qubit** is a unit vector in $\mathbb{C}^2$:</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\psi\rangle = \alpha <span class="pp">|</span>0\rangle + \beta <span class="pp">|</span>1\rangle, \quad \alpha, \beta \in \mathbb{C}, \quad <span class="pp">|</span>\alpha<span class="pp">|</span>^2 + <span class="pp">|</span>\beta<span class="pp">|</span>^2 = 1,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>where $<span class="sc">\{</span>|0\rangle, |1\rangle<span class="sc">\}</span>$ is the **computational basis** of $\mathbb{C}^2$. The inner product is the standard Hermitian form $\langle\phi|\psi\rangle = \phi_0^* \psi_0 + \phi_1^* \psi_1$.</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>The computational basis is just one choice of orthonormal basis. Another standard choice is the **Hadamard basis** $|+\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$, $|-\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle - |1\rangle)$. Nothing about the qubit prefers one basis over another; the computational basis is distinguished only by the measurement hardware we eventually build.</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="fu">## Measurement</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon=false}</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Postulate · projective measurement</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>Let $<span class="sc">\{</span>\Pi_k<span class="sc">\}</span>$ be a complete set of orthogonal projectors ($\Pi_k \Pi_\ell = \delta_{k\ell} \Pi_k$, $\sum_k \Pi_k = I$). Measuring the state $|\psi\rangle$ with this instrument returns outcome $k$ with probability</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>p_k = \langle\psi| \Pi_k |\psi\rangle = <span class="sc">\|</span> \Pi_k |\psi\rangle <span class="sc">\|</span>^2,</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>and the post-measurement state is $\Pi_k |\psi\rangle / \sqrt{p_k}$.</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>For the computational-basis measurement on a single qubit, $\Pi_0 = |0\rangle\langle 0|$ and $\Pi_1 = |1\rangle\langle 1|$, giving the familiar Born rule $p_0 = |\alpha|^2, p_1 = |\beta|^2$. The post-measurement state collapses to $|0\rangle$ or $|1\rangle$; any coherence between them is lost.</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a><span class="fu">## Global phase and the Bloch sphere</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>Replace $|\psi\rangle$ by $e^{i\gamma}|\psi\rangle$. Every projective measurement produces identical statistics: $\langle\psi|e^{-i\gamma} \Pi_k e^{i\gamma}|\psi\rangle = \langle\psi|\Pi_k|\psi\rangle$. Global phase is physically unobservable, so the state space is $S^3 / S^1 \cong S^2$ — the **Bloch sphere**.</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip icon=false}</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Lemma 1.1 · Bloch parametrisation</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>Every qubit, up to global phase, can be written</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\psi\rangle = \cos<span class="sc">\!</span>\tfrac{\theta}{2} <span class="pp">|</span>0\rangle + e^{i\varphi} \sin<span class="sc">\!</span>\tfrac{\theta}{2} <span class="pp">|</span>1\rangle, \quad \theta \in <span class="co">[</span><span class="ot">0, \pi</span><span class="co">]</span>,\, \varphi \in [0, 2\pi).</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>The pair $(\theta, \varphi)$ are the usual spherical coordinates of a point on $S^2 \subset \mathbb{R}^3$:</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>\vec r = (\sin\theta \cos\varphi,\, \sin\theta \sin\varphi,\, \cos\theta) \in S^2.</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>The north pole $(\theta = 0)$ is $|0\rangle$, the south pole $(\theta = \pi)$ is $|1\rangle$, and the equator $(\theta = \pi/2)$ carries the six eigenstates of the Pauli operators $X, Y, Z$ at the six cardinal points. **Relative phase lives on the equator.** That's the whole picture: a pure qubit is a point on $S^2$; a mixed qubit, which we'll meet in Lecture 3, is a point in the solid ball $B^3$.</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a><span class="fu">## Pauli operators</span></span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>The three Pauli matrices</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>X = \begin{pmatrix} 0 &amp; 1 <span class="sc">\\</span> 1 &amp; 0 \end{pmatrix}, \quad</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>Y = \begin{pmatrix} 0 &amp; -i <span class="sc">\\</span> i &amp; 0 \end{pmatrix}, \quad</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>Z = \begin{pmatrix} 1 &amp; 0 <span class="sc">\\</span> 0 &amp; -1 \end{pmatrix}</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>together with the identity $I$ form a Hermitian, unitary, traceless (apart from $I$) basis of $2 \times 2$ complex matrices under the Hilbert–Schmidt inner product $\langle A, B \rangle = \tfrac{1}{2}\operatorname{Tr}(A^\dagger B)$. They anticommute pairwise, $<span class="sc">\{</span>X, Y<span class="sc">\}</span> = <span class="sc">\{</span>Y, Z<span class="sc">\}</span> = <span class="sc">\{</span>Z, X<span class="sc">\}</span> = 0$, and satisfy $X^2 = Y^2 = Z^2 = I$, $XY = iZ$ and cyclic permutations.</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>As gates, $X$ is the bit-flip ($X|0\rangle = |1\rangle$, $X|1\rangle = |0\rangle$), $Z$ is the phase-flip ($Z|0\rangle = |0\rangle$, $Z|1\rangle = -|1\rangle$), and $Y = iXZ$ is the combined flip.</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>Geometrically on the Bloch sphere, $X, Y, Z$ are rotations by $\pi$ about the $\hat x, \hat y, \hat z$ axes (times the overall $-i$ phase that distinguishes $SU(2)$ from $SO(3)$).</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a><span class="fu">## Hadamard, phase, and $T$</span></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>Three more gates occupy the single-qubit toolkit:</span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 &amp; 1 <span class="sc">\\</span> 1 &amp; -1 \end{pmatrix}, \quad</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>S = \begin{pmatrix} 1 &amp; 0 <span class="sc">\\</span> 0 &amp; i \end{pmatrix}, \quad</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>T = \begin{pmatrix} 1 &amp; 0 <span class="sc">\\</span> 0 &amp; e^{i\pi/4} \end{pmatrix}.</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>**Hadamard** sends computational-basis to Hadamard-basis: $H|0\rangle = |+\rangle$, $H|1\rangle = |-\rangle$, $H^2 = I$. It is a rotation by $\pi$ about the axis $(\hat x + \hat z)/\sqrt{2}$.</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>**Phase** $S = \sqrt{Z}$ rotates by $\pi/2$ about $\hat z$. **$T = \sqrt{S}$** rotates by $\pi/4$ about $\hat z$.</span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>The set $<span class="sc">\{</span>H, S, \mathrm{CNOT}<span class="sc">\}</span>$ generates the **Clifford group** — the group that normalises the Pauli group. Clifford circuits are efficiently classically simulable (Gottesman–Knill theorem), so by themselves they do not deliver quantum advantage. Adding $T$ breaks that: $<span class="sc">\{</span>H, T, \mathrm{CNOT}<span class="sc">\}</span>$ is universal for quantum computation. See Nielsen &amp; Chuang §4.5.</span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a><span class="fu">## Rotation gates and the Euler decomposition</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>For an angle $\theta$ and unit vector $\hat n \in \mathbb{R}^3$, define</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>R_{\hat n}(\theta) = \exp<span class="sc">\!</span>\left(-i \tfrac{\theta}{2}\, \hat n \cdot \vec\sigma\right)</span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>= \cos<span class="sc">\!</span>\tfrac{\theta}{2}\, I - i \sin<span class="sc">\!</span>\tfrac{\theta}{2}\, (\hat n \cdot \vec\sigma),</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>where $\vec\sigma = (X, Y, Z)$. The three axis rotations are:</span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>R_x(\theta) = \begin{pmatrix} \cos\tfrac{\theta}{2} &amp; -i\sin\tfrac{\theta}{2} <span class="sc">\\</span> -i\sin\tfrac{\theta}{2} &amp; \cos\tfrac{\theta}{2} \end{pmatrix},\quad</span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a>R_y(\theta) = \begin{pmatrix} \cos\tfrac{\theta}{2} &amp; -\sin\tfrac{\theta}{2} <span class="sc">\\</span> \sin\tfrac{\theta}{2} &amp; \cos\tfrac{\theta}{2} \end{pmatrix},\quad</span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>R_z(\theta) = \begin{pmatrix} e^{-i\theta/2} &amp; 0 <span class="sc">\\</span> 0 &amp; e^{i\theta/2} \end{pmatrix}.</span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip icon=false}</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Theorem 1.2 · Euler / ZYZ decomposition</span></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>For every $U \in U(2)$ there exist angles $\alpha, \beta, \gamma, \delta \in \mathbb{R}$ such that</span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>U = e^{i\alpha}\, R_z(\beta)\, R_y(\gamma)\, R_z(\delta).</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>Every single-qubit unitary is three rotations around two axes, up to global phase. (Nielsen &amp; Chuang, Theorem 4.1.)</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>**Resource note.** A single-qubit unitary therefore costs three axis rotations in the analytic picture. On real hardware it costs one *virtual-Z* and two *$\sqrt{X}$ / $X$* pulses (the standard IBM transpilation of $U_3$), with circuit depth 1 in the native basis — virtual-$Z$ is implemented by frame-tracking, not by a physical pulse (McKay et al., *Phys. Rev. A* 96:022330, 2017).</span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a><span class="fu">## In Qiskit 2.x</span></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet. Rigor calibrated accordingly.</span></span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit</span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> Statevector, Operator</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a><span class="co"># (a) State construction from amplitudes</span></span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>psi <span class="op">=</span> Statevector([<span class="dv">1</span><span class="op">/</span>np.sqrt(<span class="dv">2</span>), <span class="ot">1j</span><span class="op">/</span>np.sqrt(<span class="dv">2</span>)])   <span class="co"># |0&gt; + i|1&gt;, normalised</span></span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Norm:"</span>, psi.inner(psi))                      <span class="co"># 1.0</span></span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Bloch probabilities (Z basis):"</span>, psi.probabilities())  <span class="co"># [0.5, 0.5]</span></span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a><span class="co"># (b) Build and simulate a circuit</span></span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(<span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a>qc.h(<span class="dv">0</span>)                 <span class="co"># Hadamard</span></span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a>qc.t(<span class="dv">0</span>)                 <span class="co"># T gate</span></span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a>qc.rz(np.pi <span class="op">/</span> <span class="dv">3</span>, <span class="dv">0</span>)     <span class="co"># R_z(pi/3)</span></span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a>qc.measure(<span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">4096</span>).result().get_counts()</span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(counts)           <span class="co"># distribution over '0' and '1'</span></span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a><span class="co"># (c) Verify ZYZ decomposition numerically</span></span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a><span class="co"># U = H satisfies H = e^{i pi/2} R_z(0) R_y(pi/2) R_z(pi)</span></span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a>alpha, beta, gamma, delta <span class="op">=</span> np.pi<span class="op">/</span><span class="dv">2</span>, <span class="fl">0.0</span>, np.pi<span class="op">/</span><span class="dv">2</span>, np.pi</span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a>U <span class="op">=</span> (np.exp(<span class="ot">1j</span><span class="op">*</span>alpha)</span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a>     <span class="op">*</span> Operator.from_label(<span class="st">"I"</span>).to_matrix()  <span class="co"># identity for shape</span></span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a>     )</span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a><span class="co"># Easier: build and compare</span></span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a>qc_zyz <span class="op">=</span> QuantumCircuit(<span class="dv">1</span>)</span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a>qc_zyz.rz(delta, <span class="dv">0</span>)</span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a>qc_zyz.ry(gamma, <span class="dv">0</span>)</span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a>qc_zyz.rz(beta, <span class="dv">0</span>)</span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a>U_zyz <span class="op">=</span> Operator(qc_zyz).data <span class="op">*</span> np.exp(<span class="ot">1j</span><span class="op">*</span>alpha)</span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a>U_H <span class="op">=</span> Operator.from_label(<span class="st">"H"</span>).data</span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ZYZ reproduces H?"</span>, np.allclose(U_zyz, U_H))</span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a><span class="fu">## Honest caveats</span></span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The Bloch sphere picture is specific to *one* qubit. For $n$ qubits the state space is $\mathbb{CP}^{2^n - 1}$, a complex projective space of dimension $2^n - 1$, which has no low-dimensional visualisation. Do not export Bloch intuition uncritically to multi-qubit systems.</span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Pure states are an idealisation. Real single-qubit states live inside $B^3$ (the Bloch ball) and drift toward the centre under decoherence. Lecture 7 explains how error correction pushes back against this drift.</span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>"$H, T, \mathrm{CNOT}$ is universal" is universal in the sense of approximation: any unitary can be approximated to arbitrary precision $\epsilon$ in operator norm with gate count $O(\log^c(1/\epsilon))$ for some small $c$ (Solovay–Kitaev theorem). Finite gate sets do not realise arbitrary unitaries exactly.</span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Nielsen, Michael A. &amp; Isaac L. Chuang.** *Quantum Computation and Quantum Information* (10th anniv. ed.). Cambridge University Press, 2010. Chapters 1–4 cover qubits, the Bloch sphere, the Pauli / Clifford / $T$ gate set, and the Solovay–Kitaev argument.</span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229 at Caltech. <span class="ot">&lt;http://theory.caltech.edu/~preskill/ph229/&gt;</span>. Chapter 2 on states, measurements, and the density operator formalism.</span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**McKay, D. C. et al.** "Efficient $Z$ gates for quantum computing." *Physical Review A* 96:022330, 2017. The virtual-$Z$ construction behind IBM's native gate set.</span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 2 · Quantum circuits</span><span class="co">](02-circuits.qmd)</span> — multi-qubit tensor products, the two-qubit gates (CNOT, CZ, SWAP), Toffoli, and the universal gate set story at the circuit level.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

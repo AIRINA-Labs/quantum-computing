@@ -92,7 +92,139 @@
     "href": "lectures/06-shor-phase-estimation.html",
     "title": "6 · Shor’s algorithm and quantum phase estimation",
     "section": "",
-    "text": "To be written: period-finding reduction of integer factoring · quantum phase estimation · quantum Fourier transform · the full Shor circuit · error analysis and continued-fractions post-processing · why this breaks RSA when a scalable fault-tolerant QC exists.\n\n\n\n\n\n\nImportantTheorem 6.1 · Shor 1994\n\n\n\nThere is a quantum algorithm that factors a composite integer N in time O((\\log N)^3).\n\n\n→ Lecture 7 · Error correction\n\n\n\n\n\n Back to top",
+    "text": "By the end of this page you’ll be able to:\n\nDerive the quantum phase estimation (QPE) circuit from the inverse QFT and the controlled-U^{2^k} ladder.\nState the precision/success-probability trade-off: m = \\lceil \\log_2(1/\\epsilon)\\rceil + O(\\log(1/\\delta)) ancilla qubits.\nSee how factoring N reduces to finding the order r of a random a mod N, and why QPE on the modular-multiplication unitary U_a returns r.\nUse continued fractions to extract r from an approximate rational returned by QPE.\nSketch the full Shor circuit in Qiskit 2.x (with QFTGate, not the deprecated QFT).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#what-youll-get-from-this-lecture",
+    "href": "lectures/06-shor-phase-estimation.html#what-youll-get-from-this-lecture",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nDerive the quantum phase estimation (QPE) circuit from the inverse QFT and the controlled-U^{2^k} ladder.\nState the precision/success-probability trade-off: m = \\lceil \\log_2(1/\\epsilon)\\rceil + O(\\log(1/\\delta)) ancilla qubits.\nSee how factoring N reduces to finding the order r of a random a mod N, and why QPE on the modular-multiplication unitary U_a returns r.\nUse continued fractions to extract r from an approximate rational returned by QPE.\nSketch the full Shor circuit in Qiskit 2.x (with QFTGate, not the deprecated QFT).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#why-shor-matters",
+    "href": "lectures/06-shor-phase-estimation.html#why-shor-matters",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "Why Shor matters",
+    "text": "Why Shor matters\nFactoring an n-bit integer is believed to require 2^{\\Omega(n^{1/3})} time classically (the General Number Field Sieve). Shor (1994, 1997) shows that a quantum computer factors in O(n^3) time with high probability, breaking the assumed hardness that underlies RSA. The result is the single clearest evidence that quantum computers can be exponentially faster than classical ones on a problem of enormous practical importance — which is why “post-quantum cryptography” is now a standards-track concern (NIST FIPS 203/204/205 in 2024).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#quantum-phase-estimation",
+    "href": "lectures/06-shor-phase-estimation.html#quantum-phase-estimation",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "Quantum phase estimation",
+    "text": "Quantum phase estimation\nThe problem. Let U be a unitary with eigenstate |v\\rangle and eigenvalue e^{2\\pi i \\phi} for some \\phi \\in [0, 1). Given the ability to apply controlled-U^{2^k} and to prepare |v\\rangle, estimate \\phi.\nThe circuit. Use two registers: an m-qubit phase register (initially |0^m\\rangle) and an eigenstate register holding |v\\rangle.\n\nApply H^{\\otimes m} to the phase register. State: \\tfrac{1}{\\sqrt{2^m}} \\sum_{k=0}^{2^m - 1} |k\\rangle |v\\rangle.\nApply controlled-U^{2^j} with the j-th qubit of the phase register as control, for j = 0, 1, \\ldots, m - 1. This produces \n\\tfrac{1}{\\sqrt{2^m}} \\sum_{k=0}^{2^m - 1} e^{2\\pi i \\phi k} |k\\rangle |v\\rangle.\n\nApply the inverse QFT to the phase register and measure. The outcome is an integer y, and \\tilde \\phi = y / 2^m is the estimate.\n\nWhy it works. Step 2 encodes the phase in the amplitudes; the inverse QFT reads it out. When \\phi is exactly y_0/2^m for some integer y_0, the measurement returns y_0 deterministically. Otherwise, the distribution is peaked around the nearest m-bit approximation.\n\n\n\n\n\n\nTipTheorem 6.1 · QPE precision (Nielsen & Chuang §5.2)\n\n\n\nUsing m phase-register qubits, QPE returns \\tilde\\phi with |\\tilde\\phi - \\phi| &lt; 2^{-n} with probability at least 1 - \\delta when \n\\boxed{\\; m \\;=\\; n \\;+\\; \\left\\lceil \\log_2\\!\\big(2 + \\tfrac{1}{2\\delta}\\big)\\right\\rceil. \\;}\n Equivalently, additive precision \\epsilon = 2^{-n} with confidence 1 - \\delta uses m = \\lceil \\log_2(1/\\epsilon) \\rceil + O(\\log(1/\\delta)) phase qubits.\n\n\nOperational rule of thumb. m = \\log_2(1/\\epsilon) + 2 phase qubits give \\ge 3/4 success per shot. Repeat O(\\log(1/\\delta')) times with majority vote to pin down confidence 1 - \\delta'.\nResource cost. m + |v| qubits total, where |v| is the size of the eigenstate register. Circuit depth is dominated by the controlled-U^{2^j} ladder; the inverse QFT is O(m^2) gates (O(m \\log m) depth with pipelined fan-out). Number of oracle calls to the unitary: \\sum_{j=0}^{m-1} 2^j = 2^m - 1 — exponential in m, but this is the cost of achieving 2^{-m} precision. The clever design of U_a for Shor’s algorithm makes controlled-U_a^{2^j} no more expensive than a single modular exponentiation.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#the-quantum-fourier-transform",
+    "href": "lectures/06-shor-phase-estimation.html#the-quantum-fourier-transform",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "The quantum Fourier transform",
+    "text": "The quantum Fourier transform\nThe QFT on N = 2^m-dimensional states is \n\\mathrm{QFT}\\, |x\\rangle = \\tfrac{1}{\\sqrt N} \\sum_{y=0}^{N-1} e^{2\\pi i x y / N}\\, |y\\rangle.\n A standard recursive construction decomposes it into O(m^2) Hadamards and controlled-phase gates (Coppersmith 1994). In Qiskit 2.x, the prebuilt gate is QFTGate (the older QFT library class was deprecated in favor of the gate-based form).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#from-factoring-to-order-finding",
+    "href": "lectures/06-shor-phase-estimation.html#from-factoring-to-order-finding",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "From factoring to order-finding",
+    "text": "From factoring to order-finding\nReduction. To factor N: 1. If N is even, return 2. 2. Check whether N = p^k for k \\ge 1 (classical, O(\\log^3 N)). 3. Pick a \\in \\{2, \\ldots, N - 1\\} uniformly at random. Compute g = \\gcd(a, N). If g &gt; 1, return g. 4. Otherwise a is coprime to N. Compute the order r = \\mathrm{ord}_N(a) — the smallest r \\ge 1 with a^r \\equiv 1 \\pmod N. 5. If r is odd, or a^{r/2} \\equiv -1 \\pmod N, go back to step 3. 6. Compute \\gcd(a^{r/2} - 1, N) and \\gcd(a^{r/2} + 1, N) — at least one is a nontrivial factor of N.\nCorrectness. From a^r \\equiv 1 \\pmod N, \n(a^{r/2} - 1)(a^{r/2} + 1) = a^r - 1 \\equiv 0 \\pmod N,\n so N divides the product. Under the step-5 condition, neither factor is \\equiv 0 \\pmod N, so \\gcd(a^{r/2} \\pm 1, N) gives a proper divisor.\nGood a probability. When N has at least two distinct odd prime factors, a random a coprime to N gives even r with a^{r/2} \\not\\equiv -1 with probability \\ge 1/2 (Miller 1976 / Shor 1994). So O(1) iterations of the outer loop suffice in expectation.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#order-finding-via-qpe",
+    "href": "lectures/06-shor-phase-estimation.html#order-finding-via-qpe",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "Order-finding via QPE",
+    "text": "Order-finding via QPE\nThe order of a mod N is the period of the modular-multiplication map \nU_a\\, |x\\rangle = |ax \\bmod N\\rangle\n for x \\in \\mathbb{Z}/N\\mathbb{Z}. (Embed \\mathbb{Z}/N\\mathbb{Z} in the computational basis of \\lceil \\log_2 N \\rceil qubits.) The eigenvalues of U_a on its invariant subspace of elements coprime to N are e^{2\\pi i s / r} for s = 0, 1, \\ldots, r - 1, with eigenvectors \n|u_s\\rangle = \\tfrac{1}{\\sqrt r} \\sum_{k=0}^{r - 1} e^{-2\\pi i s k / r} |a^k \\bmod N\\rangle.\n\nClean trick. We can’t easily prepare a particular |u_s\\rangle, but \n\\tfrac{1}{\\sqrt r}\\sum_{s=0}^{r-1} |u_s\\rangle = |1\\rangle,\n which is trivial to prepare. Feeding |1\\rangle as the eigenstate register into QPE applied to U_a returns an estimate of a random phase s/r with s uniform on \\{0, 1, \\ldots, r-1\\}.\nSo one run of QPE returns a bitstring \\tilde \\phi approximating s/r for some unknown s uniform in \\{0, \\ldots, r-1\\}. We need to recover r from \\tilde \\phi.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#continued-fractions",
+    "href": "lectures/06-shor-phase-estimation.html#continued-fractions",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "Continued fractions",
+    "text": "Continued fractions\nSetup. Take m \\ge 2 \\log_2 N + 1. Then \\tilde \\phi approximates s/r to precision better than 1/(2 N^2) \\le 1/(2 r^2). A classical theorem in number theory says: given a rational \\tilde \\phi within 1/(2 r^2) of s/r with \\gcd(s, r) = 1, the continued-fraction expansion of \\tilde \\phi uniquely yields s/r in reduced form, in time O(\\log^3 N).\nAlgorithm (classical post-processing). 1. Compute the continued-fraction expansion of \\tilde \\phi by the Euclidean algorithm. 2. For each convergent p_k/q_k with q_k &lt; N, test whether a^{q_k} \\equiv 1 \\pmod N. The smallest such q_k is r (assuming \\gcd(s, r) = 1). 3. If \\gcd(s, r) &gt; 1, we get a divisor of r, not r itself. In this case, repeat QPE: the probability that a random s is coprime to r is \\varphi(r)/r \\ge 1/(2 \\log \\log r) for r large, so O(\\log \\log r) repeats suffice.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#shor-circuit-in-qiskit-2.x-sketch",
+    "href": "lectures/06-shor-phase-estimation.html#shor-circuit-in-qiskit-2.x-sketch",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "Shor circuit in Qiskit 2.x (sketch)",
+    "text": "Shor circuit in Qiskit 2.x (sketch)\nThe full Shor circuit is large: it needs modular exponentiation, controlled modular multiplication, and a sizeable phase register. Qiskit’s library QFTs have moved to the QFTGate form in 2.x.\n# Treating this as: teaching sketch. Rigor calibrated accordingly —\n# modular-arithmetic blocks are referenced symbolically; a full Shor run\n# at nontrivial N is a lab exercise.\nimport numpy as np\nfrom qiskit import QuantumCircuit\nfrom qiskit.circuit.library import QFTGate         # the Qiskit 2.x gate form\nfrom qiskit_aer import AerSimulator\nfrom fractions import Fraction\n\n# --- QPE skeleton ---\ndef qpe_circuit(controlled_U_powers, m: int, eigenstate_prep: QuantumCircuit) -&gt; QuantumCircuit:\n    \"\"\"\n    QPE with an m-qubit phase register.\n      controlled_U_powers: callable j -&gt; controlled-U^(2**j) as a Qiskit instruction.\n      eigenstate_prep:     circuit that prepares |v&gt; on the eigenstate register.\n    \"\"\"\n    n_v = eigenstate_prep.num_qubits\n    qc = QuantumCircuit(m + n_v, m)\n    # (1) Prepare eigenstate\n    qc.compose(eigenstate_prep, qubits=range(m, m + n_v), inplace=True)\n    # (2) Hadamards on phase register\n    for j in range(m):\n        qc.h(j)\n    # (3) Controlled U^(2^j), with j-th phase qubit as control\n    for j in range(m):\n        cU = controlled_U_powers(j)\n        qc.append(cU, [j] + list(range(m, m + n_v)))\n    # (4) Inverse QFT on the phase register\n    qc.append(QFTGate(m).inverse(), range(m))\n    qc.measure(range(m), range(m))\n    return qc\n\n# --- Classical post-processing: continued fractions to recover r ---\ndef recover_order(y: int, m: int, N: int, a: int) -&gt; int | None:\n    \"\"\"Given a QPE measurement y with m phase qubits, recover a candidate order r.\"\"\"\n    phi_tilde = Fraction(y, 2 ** m)\n    # Continued-fraction convergents with denominator &lt; N\n    cf = []\n    f = phi_tilde\n    while f != 0 and len(cf) &lt; 2 * m:\n        a_k = int(f)\n        cf.append(a_k)\n        if f == a_k:\n            break\n        f = 1 / (f - a_k)\n    # Build convergents\n    p_prev, p_curr = 1, cf[0]\n    q_prev, q_curr = 0, 1\n    for a_k in cf[1:]:\n        p_prev, p_curr = p_curr, a_k * p_curr + p_prev\n        q_prev, q_curr = q_curr, a_k * q_curr + q_prev\n        if q_curr &gt;= N:\n            break\n        if pow(a, q_curr, N) == 1:\n            return q_curr\n    return None\n\n# Usage would be:\n#   qc = qpe_circuit(controlled_mod_mult_powers(a, N, nqubits), m, prep_one(nqubits))\n#   result = AerSimulator().run(qc, shots=1).result()\n#   y = int(list(result.get_counts())[0], 2)\n#   r_candidate = recover_order(y, m, N, a)\n#\n# The controlled modular multiplication gadget is the expensive piece; see\n# Beauregard (2003) or Vedral, Barenco & Ekert (1996) for designs.\nSimulating Shor at N &gt; 21 exceeds typical laptop resources because of the eigenstate register width; small simulated examples (N = 15, 21, 33) are standard lab exercises.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#honest-caveats",
+    "href": "lectures/06-shor-phase-estimation.html#honest-caveats",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "Honest caveats",
+    "text": "Honest caveats\n\nNo large-N experimental factoring yet. Published demonstrations of Shor factoring numbers like 15 or 21 on real hardware have been criticised for using circuit compilation that implicitly uses the answer; Smolin, Smith & Vargo (Nature 499:163, 2013) make the case that none of the published hardware demonstrations has factored a semiprime in a cryptanalytically honest way. A genuinely surprise-free hardware Shor run requires fault-tolerant qubits — a ways off as of 2026.\nBreaking RSA-2048 is still far away. Current estimates for the physical qubit count needed to break RSA-2048 under conservative decoherence assumptions are in the range of 10^6 to 10^7 (Gidney & Ekerå, Quantum 5:433, 2021). Headlines about Shor on specific hardware configurations typically concern either toy instances (small N), variational approximations that are not actually Shor, or analyses of what would be possible on a hypothetical future machine.\nQPE precision assumes U is given as a unitary gate. The exponential speedup of Shor depends on implementing controlled-U^{2^j} efficiently — which for modular exponentiation requires careful quantum arithmetic circuits. The “oracle model” presentation can obscure this; the actual depth of a full Shor circuit is O(n^3) on a logical machine, O(n^3 \\log n) or worse with surface-code overhead.\nPost-quantum cryptography (NIST FIPS 203 ML-KEM / FIPS 204 ML-DSA / FIPS 205 SLH-DSA, finalized 2024) is standard-track precisely because the existence of Shor’s algorithm, not its current hardware realisability, suffices to render RSA and ECC obsolete once scalable fault-tolerant machines arrive.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#references",
+    "href": "lectures/06-shor-phase-estimation.html#references",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "References",
+    "text": "References\n\nShor, Peter W. “Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer.” SIAM Journal on Computing 26:1484–1509, 1997. Original: Proc. 35th IEEE FOCS, pp. 124–134, 1994. arXiv:quant-ph/9508027.\nNielsen, Michael A. & Isaac L. Chuang. Quantum Computation and Quantum Information. Cambridge, 2010. §5.2 (QPE), §5.3 (QFT), §5.4 (Shor and continued fractions).\nCoppersmith, Don. “An approximate Fourier transform useful in quantum factoring.” IBM Research Report RC19642, 1994. arXiv:quant-ph/0201067. The circuit for the QFT.\nGidney, Craig & Martin Ekerå. “How to factor 2048-bit RSA integers in 8 hours using 20 million noisy qubits.” Quantum 5:433, 2021. arXiv:1905.09749. Modern surface-code resource estimate.\nSmolin, John A., Graeme Smith & Alex Vargo. “Oversimplifying quantum factoring.” Nature 499:163–165, 2013. Critique of published Shor demonstrations.\nPreskill, John. Lecture Notes on Quantum Computation, Ph229, Chapter 6. http://theory.caltech.edu/~preskill/ph229/.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "6 · Shor's algorithm and quantum phase estimation"
+    ]
+  },
+  {
+    "objectID": "lectures/06-shor-phase-estimation.html#next",
+    "href": "lectures/06-shor-phase-estimation.html#next",
+    "title": "6 · Shor’s algorithm and quantum phase estimation",
+    "section": "Next",
+    "text": "Next\n→ Lecture 7 · Quantum error correction — how you build the fault-tolerant machine that Shor presupposes: the 3-qubit codes, the Shor 9-qubit code, and the stabilizer formalism that scales to the surface code.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -104,7 +236,139 @@
     "href": "lectures/04-teleportation.html",
     "title": "4 · Quantum teleportation and superdense coding",
     "section": "",
-    "text": "To be written: the teleportation protocol with full algebraic derivation; the superdense coding dual; why these do NOT violate relativity; LOCC + the no-signalling theorem.\n→ Lecture 5 · Grover’s search algorithm\n\n\n\n\n\n Back to top",
+    "text": "By the end of this page you’ll be able to:\n\nExecute the teleportation protocol on paper: Alice’s Bell measurement, the two classical bits she sends, Bob’s Pauli correction.\nProve no-cloning in one line and see why teleportation is consistent with it.\nState the resource accounting: 1 ebit + 2 classical bits = 1 qubit (teleportation), and 1 ebit + 1 qubit = 2 classical bits (superdense coding).\nBuild the teleportation circuit in Qiskit 2.x with dynamic (mid-circuit) measurement and classical feedback.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#what-youll-get-from-this-lecture",
+    "href": "lectures/04-teleportation.html#what-youll-get-from-this-lecture",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nExecute the teleportation protocol on paper: Alice’s Bell measurement, the two classical bits she sends, Bob’s Pauli correction.\nProve no-cloning in one line and see why teleportation is consistent with it.\nState the resource accounting: 1 ebit + 2 classical bits = 1 qubit (teleportation), and 1 ebit + 1 qubit = 2 classical bits (superdense coding).\nBuild the teleportation circuit in Qiskit 2.x with dynamic (mid-circuit) measurement and classical feedback.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#setting",
+    "href": "lectures/04-teleportation.html#setting",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "Setting",
+    "text": "Setting\nAlice holds an unknown qubit |\\psi\\rangle_C = \\alpha|0\\rangle + \\beta|1\\rangle (qubit C, for “client”). She wants Bob to end up with the state |\\psi\\rangle on his side without transmitting any qubits down a quantum channel. The resource at their disposal is one pre-shared Bell pair |\\Phi^+\\rangle_{AB} = \\tfrac{1}{\\sqrt{2}}(|00\\rangle + |11\\rangle)_{AB} — Alice holds qubit A, Bob holds qubit B — plus a classical channel for two bits.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#protocol",
+    "href": "lectures/04-teleportation.html#protocol",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "Protocol",
+    "text": "Protocol\nThe three-qubit state at the start is \n|\\psi\\rangle_C \\otimes |\\Phi^+\\rangle_{AB} = \\tfrac{1}{\\sqrt{2}}\\big(\\alpha|000\\rangle + \\alpha|011\\rangle + \\beta|100\\rangle + \\beta|111\\rangle\\big)_{CAB},\n with the convention that the three slots refer to (C, A, B) in that order.\nStep 1 · Alice applies CNOT with C as control and A as target. This takes |c a\\rangle \\mapsto |c, c \\oplus a\\rangle on qubits (C, A): \n\\to \\tfrac{1}{\\sqrt{2}}\\big(\\alpha|000\\rangle + \\alpha|011\\rangle + \\beta|110\\rangle + \\beta|101\\rangle\\big)_{CAB}.\n\nStep 2 · Alice applies H to qubit C. With H|0\\rangle = \\tfrac{1}{\\sqrt{2}}(|0\\rangle + |1\\rangle) and H|1\\rangle = \\tfrac{1}{\\sqrt{2}}(|0\\rangle - |1\\rangle): \n\\to \\tfrac{1}{2}\\Big[\n|00\\rangle(\\alpha|0\\rangle + \\beta|1\\rangle)\n+ |01\\rangle(\\alpha|1\\rangle + \\beta|0\\rangle)\n+ |10\\rangle(\\alpha|0\\rangle - \\beta|1\\rangle)\n+ |11\\rangle(\\alpha|1\\rangle - \\beta|0\\rangle)\n\\Big]_{CA \\cdot B}.\n\nStep 3 · Alice measures qubits C and A in the computational basis. She gets one of the four outcomes (m_C, m_A) \\in \\{(0,0), (0,1), (1,0), (1,1)\\}, each with probability 1/4. Bob’s qubit collapses correspondingly:\n\n\n\n(m_C, m_A)\nBob’s state\n\n\n\n\n(0, 0)\n\\alpha|0\\rangle + \\beta|1\\rangle = |\\psi\\rangle\n\n\n(0, 1)\n\\alpha|1\\rangle + \\beta|0\\rangle = X|\\psi\\rangle\n\n\n(1, 0)\n\\alpha|0\\rangle - \\beta|1\\rangle = Z|\\psi\\rangle\n\n\n(1, 1)\n\\alpha|1\\rangle - \\beta|0\\rangle = ZX|\\psi\\rangle\n\n\n\nStep 4 · Alice sends (m_C, m_A) as two classical bits to Bob.\nStep 5 · Bob applies X^{m_A} Z^{m_C} to his qubit. This recovers |\\psi\\rangle on Bob’s side.\nAt the end Alice’s qubits C and A are in computational-basis product states (whatever she measured); the information originally in |\\psi\\rangle_C now sits on qubit B at Bob’s location.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#why-this-is-consistent-with-no-cloning",
+    "href": "lectures/04-teleportation.html#why-this-is-consistent-with-no-cloning",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "Why this is consistent with no-cloning",
+    "text": "Why this is consistent with no-cloning\nFrom Lecture 3, no-cloning says: there is no unitary U with U(|\\psi\\rangle |0\\rangle) = |\\psi\\rangle |\\psi\\rangle for all |\\psi\\rangle. The one-line proof: \\langle\\phi|\\psi\\rangle = \\langle\\phi, 0|U^\\dagger U|\\psi, 0\\rangle = \\langle\\phi|\\psi\\rangle^2, so \\langle\\phi|\\psi\\rangle \\in \\{0, 1\\}; a cloner that works on every state must fail on any proper superposition.\nTeleportation does not clone. Alice’s measurement in Step 3 destroys the original state on qubit C — after the measurement, qubit C is in an eigenstate of Z, which carries none of the amplitudes \\alpha, \\beta. Only one copy of |\\psi\\rangle exists at any time: on C before the measurement, on B after Bob applies his correction.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#why-this-does-not-violate-relativity",
+    "href": "lectures/04-teleportation.html#why-this-does-not-violate-relativity",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "Why this does not violate relativity",
+    "text": "Why this does not violate relativity\nBob’s qubit before he receives the two classical bits is in a mixed state \\rho_B = \\tfrac{1}{2}I regardless of what |\\psi\\rangle was. This is a direct consequence of the fact that each of Alice’s four outcomes occurs with probability 1/4 and the four post-measurement states on Bob’s side form a Pauli-rotated 2-design that sums to I/2. So Bob’s local statistics are independent of \\psi until the classical bits arrive. The classical bits propagate at \\le c. No information travels faster than light.\nThe resource account: 1 ebit + 2 classical bits = 1 qubit transmitted. Entanglement alone does not transmit; classical communication alone does not transmit arbitrary quantum states; the combination does.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#superdense-coding-the-dual",
+    "href": "lectures/04-teleportation.html#superdense-coding-the-dual",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "Superdense coding — the dual",
+    "text": "Superdense coding — the dual\nRunning the resources in the other direction: 1 ebit + 1 qubit sent = 2 classical bits transmitted.\nAlice and Bob again share |\\Phi^+\\rangle. Alice wants to send Bob two classical bits (b_1, b_2) \\in \\{0, 1\\}^2 by transmitting only her single qubit A.\n\nAlice applies one of four Pauli operations to her qubit A depending on (b_1, b_2): (00) \\to I, (01) \\to X, (10) \\to Z, (11) \\to iY = ZX. The joint state becomes one of the four Bell states: $$\n\n\n|^+,; (01) |^+,; (10) |^-,; (11) |^-. $$\n\n\nAlice ships qubit A to Bob.\nBob performs a Bell-basis measurement on the pair (A, B) and reads off the two classical bits.\n\nThe dual-protocol framing makes it clear that entanglement and classical communication are interchangeable resources in quantum information, with a fixed exchange rate per-protocol. Formalised: the theory of LOCC (Local Operations and Classical Communication) and its sister LQCC.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#resource-summary",
+    "href": "lectures/04-teleportation.html#resource-summary",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "Resource summary",
+    "text": "Resource summary\n\n\n\n\n\n\n\n\nTask\nConsumes\nProduces\n\n\n\n\nTeleportation\n1 ebit + 2 cbits\n1 qubit at Bob\n\n\nSuperdense coding\n1 ebit + 1 qubit\n2 cbits at Bob\n\n\nEntanglement swapping\n2 ebits + 2 cbits\n1 ebit at non-adjacent parties",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#in-qiskit-2.x-dynamic-measurement-with-classical-feedback",
+    "href": "lectures/04-teleportation.html#in-qiskit-2.x-dynamic-measurement-with-classical-feedback",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "In Qiskit 2.x — dynamic measurement with classical feedback",
+    "text": "In Qiskit 2.x — dynamic measurement with classical feedback\nQiskit 2.x supports dynamic circuits: measurement results can conditionally gate later operations via the c_if method or the if_test context. This is the natural way to write teleportation.\n# Treating this as: teaching snippet.\nimport numpy as np\nfrom qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister\nfrom qiskit.quantum_info import Statevector\nfrom qiskit_aer import AerSimulator\n\n# Three qubits: C (client, Alice), A (Alice's half of Bell), B (Bob)\nc = QuantumRegister(1, \"c\")\na = QuantumRegister(1, \"a\")\nb = QuantumRegister(1, \"b\")\nm_c = ClassicalRegister(1, \"mc\")\nm_a = ClassicalRegister(1, \"ma\")\nqc = QuantumCircuit(c, a, b, m_c, m_a)\n\n# (0) Prepare an arbitrary |psi&gt; on qubit c. Here: R_y(theta) R_z(phi) |0&gt;.\ntheta, phi = 0.8, 1.3\nqc.rz(phi, c[0])\nqc.ry(theta, c[0])\n\n# (1) Prepare Bell pair |Phi^+&gt; on (a, b)\nqc.h(a[0])\nqc.cx(a[0], b[0])\n\n# (2) Alice's Bell measurement on (c, a)\nqc.cx(c[0], a[0])\nqc.h(c[0])\nqc.measure(c[0], m_c[0])\nqc.measure(a[0], m_a[0])\n\n# (3) Bob's correction conditioned on the two classical bits\nwith qc.if_test((m_a, 1)):\n    qc.x(b[0])\nwith qc.if_test((m_c, 1)):\n    qc.z(b[0])\n\n# Simulate and read Bob's final state\nsim = AerSimulator(method=\"statevector\")\nqc.save_statevector()\nresult = sim.run(qc, shots=1).result()\nsv = result.get_statevector()\n\n# Trace out qubits c and a (the first two) to get Bob's reduced state\nfrom qiskit.quantum_info import partial_trace\nrho_B = partial_trace(sv, [0, 1])\nprint(\"Bob's state after teleportation:\\n\", rho_B.data.round(4))\n\n# Compare with the original |psi&gt;\ntarget = QuantumCircuit(1)\ntarget.rz(phi, 0); target.ry(theta, 0)\npsi = Statevector(target)\nprint(\"Target |psi&gt;:\", psi.data.round(4))\nprint(\"Fidelity:\", float(abs(psi.data.conj() @ np.linalg.eigh(rho_B.data)[1][:, -1])) ** 2)\nThe reported fidelity should be numerically 1 on the ideal simulator up to floating-point noise.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#honest-caveats",
+    "href": "lectures/04-teleportation.html#honest-caveats",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "Honest caveats",
+    "text": "Honest caveats\n\nTeleportation does not copy a state; it moves it. The qubit on Alice’s side is destroyed by the Bell measurement. If Alice wanted to keep the state and send a copy, no-cloning forbids it.\nThe two classical bits are essential, and they propagate at \\le c. “Instantaneous quantum teleportation” headlines are a misreading of the protocol; the quantum part of teleportation saves on channel bandwidth (an n-qubit arbitrary state is 2^{n+1} - 2 real parameters, but teleporting it needs only 2n classical bits + n ebits), not on latency.\nReal-hardware teleportation fidelities are limited by two-qubit gate errors, mid-circuit measurement readout fidelity, and classical-feedback latency. Cutting-edge superconducting demonstrations report fidelities in the mid-90s; trapped-ion demonstrations are higher. The protocol is useful conceptually (it is the primitive behind measurement-based quantum computing and quantum networks) long before it is competitive with sending a qubit down a short wire.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#references",
+    "href": "lectures/04-teleportation.html#references",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "References",
+    "text": "References\n\nBennett, Charles H., Gilles Brassard, Claude Crépeau, Richard Jozsa, Asher Peres & William K. Wootters. “Teleporting an unknown quantum state via dual classical and Einstein–Podolsky–Rosen channels.” Physical Review Letters 70:1895, 1993. The original protocol.\nBennett, Charles H. & Stephen J. Wiesner. “Communication via one- and two-particle operators on Einstein–Podolsky–Rosen states.” Physical Review Letters 69:2881, 1992. Superdense coding.\nNielsen, Michael A. & Isaac L. Chuang. Quantum Computation and Quantum Information. Cambridge, 2010. §1.3.7 (teleportation), §2.3 (superdense coding), Box 12.7 (resource inequalities).\nWootters, W. K. & W. H. Zurek. “A single quantum cannot be cloned.” Nature 299:802–803, 1982. The no-cloning theorem.\nPreskill, John. Lecture Notes on Quantum Computation, Ph229, Chapter 4. http://theory.caltech.edu/~preskill/ph229/.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Quantum teleportation and superdense coding"
+    ]
+  },
+  {
+    "objectID": "lectures/04-teleportation.html#next",
+    "href": "lectures/04-teleportation.html#next",
+    "title": "4 · Quantum teleportation and superdense coding",
+    "section": "Next",
+    "text": "Next\n→ Lecture 5 · Grover’s algorithm — the first truly quantum algorithm we meet, with its O(\\sqrt N) speedup, geometric picture on a 2D subspace, and tight lower bound.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -116,7 +380,139 @@
     "href": "lectures/02-circuits.html",
     "title": "2 · Quantum circuits and the circuit model",
     "section": "",
-    "text": "A quantum circuit is a diagrammatic shorthand for a unitary operator on (\\mathbb{C}^2)^{\\otimes n}. Wires carry qubits in time; boxes carry gates; measurements collapse the state to a classical outcome.\nTo be written: mathematical precise semantics; the two-qubit CNOT; composition rules; universality of the gate set \\{H, T, \\mathrm{CNOT}\\}; depth vs size; reversibility and why measurements come last.\n\n\n\n\n\n\nNoteDefinition 2.1 · quantum circuit\n\n\n\nA quantum circuit on n qubits is a finite sequence of unitary operators U_1, U_2, \\ldots, U_k \\in U((\\mathbb{C}^2)^{\\otimes n}), each of which acts non-trivially on at most c qubits (typically c = 1 or c = 2), followed by a projective measurement in the computational basis.\n\n\n→ Lecture 3 · Entanglement\n\n\n\n\n\n Back to top",
+    "text": "By the end of this page you’ll be able to:\n\nBuild the state space of n qubits as (\\mathbb{C}^2)^{\\otimes n} and read tensor-product notation fluently.\nApply CNOT, CZ, and SWAP as 4\\times 4 unitaries on two qubits, and Toffoli as an 8 \\times 8 unitary on three qubits.\nDistinguish entangling from non-entangling gates by a quick structural check.\nState what “universal gate set” means and name two universal sets.\nConstruct an arbitrary multi-qubit circuit in Qiskit and inspect its depth.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#what-youll-get-from-this-lecture",
+    "href": "lectures/02-circuits.html#what-youll-get-from-this-lecture",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nBuild the state space of n qubits as (\\mathbb{C}^2)^{\\otimes n} and read tensor-product notation fluently.\nApply CNOT, CZ, and SWAP as 4\\times 4 unitaries on two qubits, and Toffoli as an 8 \\times 8 unitary on three qubits.\nDistinguish entangling from non-entangling gates by a quick structural check.\nState what “universal gate set” means and name two universal sets.\nConstruct an arbitrary multi-qubit circuit in Qiskit and inspect its depth.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#the-state-space-of-n-qubits",
+    "href": "lectures/02-circuits.html#the-state-space-of-n-qubits",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "The state space of n qubits",
+    "text": "The state space of n qubits\n\n\n\n\n\n\nNoteDefinition 2.1 · n-qubit state\n\n\n\nThe state space of n qubits is the tensor product \n\\mathcal{H}_n = (\\mathbb{C}^2)^{\\otimes n} \\;\\cong\\; \\mathbb{C}^{2^n},\n with orthonormal computational basis \\{|x\\rangle : x \\in \\{0,1\\}^n\\} indexed by binary strings. A general n-qubit state is \n|\\psi\\rangle = \\sum_{x \\in \\{0,1\\}^n} \\alpha_x |x\\rangle, \\quad \\sum_x |\\alpha_x|^2 = 1.\n\n\n\nDimension counting: one qubit has dimension 2, two qubits dimension 4, ten qubits dimension 1024, fifty qubits dimension 2^{50} \\approx 10^{15}. The exponential growth of Hilbert-space dimension with qubit count is what a classical simulator has to pay for (a complex amplitude per basis string); it is also, on the computer-science side, where quantum computing looks for leverage.\nConvention. We write |x_1 x_2 \\cdots x_n\\rangle = |x_1\\rangle \\otimes |x_2\\rangle \\otimes \\cdots \\otimes |x_n\\rangle, with qubit 1 on the left. Qiskit, confusingly, uses the opposite bit order in its string outputs — a 2-qubit measurement labelled '10' means qubit 1 = 0 and qubit 0 = 1. Lecture 7 and the labs restate this convention as needed.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#the-circuit-model",
+    "href": "lectures/02-circuits.html#the-circuit-model",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "The circuit model",
+    "text": "The circuit model\n\n\n\n\n\n\nNoteDefinition 2.2 · quantum circuit\n\n\n\nA quantum circuit on n qubits is a finite sequence of unitary operators U_1, U_2, \\ldots, U_k on \\mathcal{H}_n, each of which acts non-trivially on at most c qubits (typically c \\le 3), followed by a projective measurement in the computational basis on a designated subset of the qubits. Its size is k; its depth is the minimum number of time-steps when non-overlapping gates may be applied in parallel.\n\n\nWhen a 1-qubit gate U \\in U(2) acts on qubit j of an n-qubit register, its action on the whole register is I^{\\otimes (j-1)} \\otimes U \\otimes I^{\\otimes (n - j)}. Multi-qubit gates likewise act nontrivially only on their support and as the identity on the complement.\nSemantics. A circuit without measurement realises a unitary U = U_k \\cdots U_2 U_1 \\in U(2^n) on \\mathcal{H}_n. Measurements come at the end because they are non-unitary; mid-circuit measurements are allowed but require an extended formalism (quantum channels, classically-conditioned gates — standard in Qiskit but not in the minimal circuit model).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#two-qubit-gates",
+    "href": "lectures/02-circuits.html#two-qubit-gates",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "Two-qubit gates",
+    "text": "Two-qubit gates\n\nCNOT\nThe controlled-NOT gate has control qubit c and target qubit t. In the ordered basis \\{|00\\rangle, |01\\rangle, |10\\rangle, |11\\rangle\\} with c as the leftmost bit, \n\\mathrm{CNOT} = \\begin{pmatrix}\n1 & 0 & 0 & 0 \\\\\n0 & 1 & 0 & 0 \\\\\n0 & 0 & 0 & 1 \\\\\n0 & 0 & 1 & 0\n\\end{pmatrix}.\n Equivalently \\mathrm{CNOT}|c\\rangle|t\\rangle = |c\\rangle|t \\oplus c\\rangle. The CNOT is self-inverse: \\mathrm{CNOT}^2 = I.\n\n\nCZ\nThe controlled-Z acts as |c\\rangle|t\\rangle \\mapsto (-1)^{ct}|c\\rangle|t\\rangle: \n\\mathrm{CZ} = \\mathrm{diag}(1, 1, 1, -1).\n CZ is symmetric in its two qubits — unlike CNOT, there is no distinguished control vs target. CZ and CNOT are related by Hadamards on the target: \n\\mathrm{CNOT}_{c \\to t} = (I \\otimes H)\\, \\mathrm{CZ}_{c,t} \\,(I \\otimes H).\n On hardware with native CZ (e.g. superconducting-qubit parametric gates), CNOT is compiled as a CZ sandwiched between two single-qubit Hadamards; on hardware with native CNOT (IBM echoed cross-resonance), CZ is compiled the other way.\n\n\nSWAP\nThe SWAP gate exchanges two qubits: |a\\rangle|b\\rangle \\mapsto |b\\rangle|a\\rangle. In matrix form, \n\\mathrm{SWAP} = \\begin{pmatrix}\n1 & 0 & 0 & 0 \\\\\n0 & 0 & 1 & 0 \\\\\n0 & 1 & 0 & 0 \\\\\n0 & 0 & 0 & 1\n\\end{pmatrix}.\n A SWAP decomposes into three CNOTs: \\mathrm{SWAP} = \\mathrm{CNOT}_{1\\to 2}\\, \\mathrm{CNOT}_{2 \\to 1}\\, \\mathrm{CNOT}_{1 \\to 2}. This matters on hardware with limited qubit connectivity: routing a gate between non-adjacent qubits costs a chain of SWAPs, each of which is three CNOTs, each of which contributes error. On a heavy-hex IBM lattice this routing overhead often doubles or triples physical circuit depth.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#entangling-vs-non-entangling-gates",
+    "href": "lectures/02-circuits.html#entangling-vs-non-entangling-gates",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "Entangling vs non-entangling gates",
+    "text": "Entangling vs non-entangling gates\nA two-qubit gate U is entangling if there is a product-state input |\\phi_1\\rangle \\otimes |\\phi_2\\rangle whose image under U is not a product state. Equivalently, U is non-entangling iff U = V_1 \\otimes V_2 for some V_1, V_2 \\in U(2).\nQuick check. Write U as a 4 \\times 4 matrix. If U factors as a tensor product of two 2 \\times 2 unitaries, it is not entangling. CNOT, CZ, SWAP are all entangling. The identity, X \\otimes I, H \\otimes H, and \\mathrm{diag}(1, e^{i\\alpha}, e^{i\\beta}, e^{i(\\alpha+\\beta)}) are not.\nAny entangling two-qubit gate, combined with every single-qubit gate, is universal for quantum computation (Brylinski & Brylinski 2002). This is why hardware designers obsess over implementing one good entangling two-qubit gate.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#toffoli",
+    "href": "lectures/02-circuits.html#toffoli",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "Toffoli",
+    "text": "Toffoli\nThe Toffoli (CCNOT) is a three-qubit gate: two controls, one target, flip target iff both controls are 1. In the basis \\{|c_1 c_2 t\\rangle\\} it is the 8\\times 8 permutation that swaps |110\\rangle \\leftrightarrow |111\\rangle and fixes the other six basis vectors.\nToffoli is classically universal — \\{Toffoli, ancilla |0\\rangle and |1\\rangle\\} realises any Boolean function reversibly. It is also universal for real-valued quantum computation when combined with Hadamard (Aharonov 2003). Decomposition into Clifford+T costs 7 T gates in the standard construction (Nielsen & Chuang Fig. 4.9); recent work has reduced this to 4 T gates with measurement and classical feedback (Jones 2013).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#universal-gate-sets",
+    "href": "lectures/02-circuits.html#universal-gate-sets",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "Universal gate sets",
+    "text": "Universal gate sets\n\n\n\n\n\n\nTipTheorem 2.3 · universality (Nielsen & Chuang §4.5)\n\n\n\nEach of the following gate sets is universal for quantum computation in the sense that any unitary U \\in U(2^n) can be approximated to error \\epsilon in operator norm by a circuit of size \\mathrm{poly}(n, \\log(1/\\epsilon)): 1. \\{H, T, \\mathrm{CNOT}\\} — the standard fault-tolerant set. 2. \\{H, S, \\mathrm{CNOT}, \\mathrm{Toffoli}\\} — Clifford plus a classical-universal gate. 3. Almost any single-qubit gate together with CNOT.\n\n\nThe Solovay–Kitaev theorem (Dawson & Nielsen 2005) gives the quantitative version: once you have a dense gate set, the gate count to reach \\epsilon-precision grows as O(\\log^c(1/\\epsilon)) with c \\approx 3.97 in the original argument, improved to c = 1 for the specific Clifford+T set by Ross & Selinger (2016).\nResource note. For a target single-qubit unitary, the Ross–Selinger synthesizer produces a Clifford+T sequence with T-count \\approx 3 \\log_2(1/\\epsilon) + O(1). In a fault-tolerant architecture the T-count is the dominant resource because T gates typically require costly magic-state distillation; Clifford gates are nearly free.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#circuit-construction-in-qiskit-2.x",
+    "href": "lectures/02-circuits.html#circuit-construction-in-qiskit-2.x",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "Circuit construction in Qiskit 2.x",
+    "text": "Circuit construction in Qiskit 2.x\n# Treating this as: teaching snippet.\nfrom qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Operator\nfrom qiskit_aer import AerSimulator\n\n# A 3-qubit circuit exercising single- and two-qubit gates\nqc = QuantumCircuit(3, 3)\nqc.h(0)                 # Hadamard on qubit 0\nqc.cx(0, 1)             # CNOT 0 -&gt; 1 (creates Bell pair on {0,1})\nqc.cz(1, 2)             # CZ between qubits 1 and 2\nqc.swap(0, 2)           # Swap qubits 0 and 2\nqc.ccx(0, 1, 2)         # Toffoli with controls 0,1 and target 2\nqc.measure([0, 1, 2], [0, 1, 2])\n\nprint(qc.draw(output=\"text\"))\nprint(\"Depth:\", qc.depth())\nprint(\"Size:\", qc.size())\n\nsim = AerSimulator()\ncounts = sim.run(qc, shots=1024).result().get_counts()\nprint(counts)\n\n# Extract the circuit's unitary (without the measurement block)\nqc_u = QuantumCircuit(3)\nqc_u.h(0); qc_u.cx(0, 1); qc_u.cz(1, 2)\nqc_u.swap(0, 2); qc_u.ccx(0, 1, 2)\nU = Operator(qc_u).data              # 8x8 complex matrix\nprint(\"U is unitary?\", (U @ U.conj().T).round(10))\nDepth and size are distinct quantities. A circuit with 1000 single-qubit gates on 1000 separate qubits has size 1000 but depth 1. A circuit with 1000 gates stacked serially on the same qubit has size 1000 and depth 1000. On real hardware, depth drives decoherence budget; size drives total gate-error budget.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#honest-caveats",
+    "href": "lectures/02-circuits.html#honest-caveats",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "Honest caveats",
+    "text": "Honest caveats\n\nThe circuit model abstracts away connectivity. A real device has a native two-qubit graph (linear chain, heavy-hex, square lattice), and compiling a circuit on an all-to-all logical graph onto this hardware inserts SWAPs. Published “circuit depth D” numbers for an abstract algorithm can translate to 3D or worse on hardware without native all-to-all coupling.\nMeasurement is treated here as an end-of-circuit event. Mid-circuit measurement with classical feedback is now standard on IBM and similar platforms, but it widens the formalism to quantum channels (completely positive trace-preserving maps) rather than plain unitaries.\n“Universal” is an approximation statement, not an exact one. Finite gate sets realise a dense subset of U(2^n); they do not realise arbitrary unitaries exactly.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#references",
+    "href": "lectures/02-circuits.html#references",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "References",
+    "text": "References\n\nNielsen, Michael A. & Isaac L. Chuang. Quantum Computation and Quantum Information (10th anniv. ed.). Cambridge University Press, 2010. Chapter 4 covers the circuit model, two-qubit gates, Toffoli, and universality.\nPreskill, John. Lecture Notes on Quantum Computation, Ph229 at Caltech. http://theory.caltech.edu/~preskill/ph229/. Chapter 6 on quantum circuits.\nDawson, Christopher M. & Michael A. Nielsen. “The Solovay–Kitaev algorithm.” Quantum Information & Computation 6:81–95, 2006. arXiv:quant-ph/0505030.\nRoss, Neil J. & Peter Selinger. “Optimal ancilla-free Clifford+T approximation of z-rotations.” Quantum Information & Computation 16:901–953, 2016. arXiv:1403.2975.\nQiskit API reference. https://docs.quantum.ibm.com/api/qiskit. The authoritative gate-by-gate documentation.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Quantum circuits and the circuit model"
+    ]
+  },
+  {
+    "objectID": "lectures/02-circuits.html#next",
+    "href": "lectures/02-circuits.html#next",
+    "title": "2 · Quantum circuits and the circuit model",
+    "section": "Next",
+    "text": "Next\n→ Lecture 3 · Entanglement — Bell states, the Schmidt decomposition, reduced density matrices, and the CHSH inequality.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -170,7 +566,7 @@
     "href": "index.html#lectures",
     "title": "Quantum Computing",
     "section": "Lectures",
-    "text": "Lectures\n\n\n\n\n\n\nTitle\n\n\n\nSubtitle\n\n\n\n\n\n\n\n\n1 · Qubits, states, and the Bloch sphere\n\n\nThe mathematical object called a qubit, before any physics creeps in\n\n\n\n\n\n\n2 · Quantum circuits and the circuit model\n\n\nDiagrams whose semantics is a sequence of unitaries\n\n\n\n\n\n\n3 · Entanglement and the no-cloning theorem\n\n\nTwo qubits that cannot be described one at a time\n\n\n\n\n\n\n4 · Quantum teleportation and superdense coding\n\n\nEntanglement as a resource for information-theoretic protocols\n\n\n\n\n\n\n5 · Grover’s search algorithm\n\n\nQuadratic speed-up for unstructured search\n\n\n\n\n\n\n6 · Shor’s algorithm and quantum phase estimation\n\n\nThe O((\\log N)^3) factoring algorithm, from the top\n\n\n\n\n\n\n7 · Quantum error correction\n\n\nHow a scalable quantum computer survives decoherence\n\n\n\n\n\n\nNo matching items",
+    "text": "Lectures\n\n\n\n\n\n\nTitle\n\n\n\nSubtitle\n\n\n\n\n\n\n\n\n1 · Qubits, states, and single-qubit gates\n\n\nThe mathematical object called a qubit, before any physics creeps in\n\n\n\n\n\n\n2 · Quantum circuits and the circuit model\n\n\nDiagrams whose semantics is a sequence of unitaries\n\n\n\n\n\n\n3 · Entanglement, Schmidt decomposition, and Bell’s theorem\n\n\nTwo qubits that cannot be described one at a time\n\n\n\n\n\n\n4 · Quantum teleportation and superdense coding\n\n\nEntanglement as a resource for information-theoretic protocols\n\n\n\n\n\n\n5 · Grover’s algorithm\n\n\nQuadratic speed-up for unstructured search\n\n\n\n\n\n\n6 · Shor’s algorithm and quantum phase estimation\n\n\nThe O((\\log N)^3) factoring algorithm, from the top\n\n\n\n\n\n\n7 · Quantum error correction\n\n\nHow a scalable quantum computer survives decoherence\n\n\n\n\n\n\nNo matching items",
     "crumbs": [
       "Overview"
     ]
@@ -308,121 +704,445 @@
   {
     "objectID": "lectures/01-qubits-and-gates.html",
     "href": "lectures/01-qubits-and-gates.html",
-    "title": "1 · Qubits, states, and the Bloch sphere",
+    "title": "1 · Qubits, states, and single-qubit gates",
     "section": "",
-    "text": "NoteDefinition 1.1 · qubit\n\n\n\nA qubit is a unit vector in \\mathbb{C}^2: \n|\\psi\\rangle = \\alpha |0\\rangle + \\beta |1\\rangle, \\quad \\alpha, \\beta \\in \\mathbb{C}, \\quad |\\alpha|^2 + |\\beta|^2 = 1,\n where \\{|0\\rangle, |1\\rangle\\} is the computational basis of \\mathbb{C}^2.",
+    "text": "By the end of this page you’ll be able to:\n\nWrite a single-qubit state in the computational basis and in Bloch coordinates, and convert between them.\nState the measurement postulate and compute outcome probabilities for any projective measurement.\nApply the Pauli, Hadamard, phase, T, and rotation gates, and write any single-qubit unitary as an Euler product R_z R_y R_z up to global phase.\nBuild and simulate a single-qubit circuit in Qiskit 2.x.",
     "crumbs": [
       "Overview",
       "Lectures",
-      "1 · Qubits, states, and the Bloch sphere"
+      "1 · Qubits, states, and single-qubit gates"
+    ]
+  },
+  {
+    "objectID": "lectures/01-qubits-and-gates.html#what-youll-get-from-this-lecture",
+    "href": "lectures/01-qubits-and-gates.html#what-youll-get-from-this-lecture",
+    "title": "1 · Qubits, states, and single-qubit gates",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nWrite a single-qubit state in the computational basis and in Bloch coordinates, and convert between them.\nState the measurement postulate and compute outcome probabilities for any projective measurement.\nApply the Pauli, Hadamard, phase, T, and rotation gates, and write any single-qubit unitary as an Euler product R_z R_y R_z up to global phase.\nBuild and simulate a single-qubit circuit in Qiskit 2.x.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Qubits, states, and single-qubit gates"
     ]
   },
   {
     "objectID": "lectures/01-qubits-and-gates.html#the-qubit-as-a-vector-in-mathbbc2",
     "href": "lectures/01-qubits-and-gates.html#the-qubit-as-a-vector-in-mathbbc2",
-    "title": "1 · Qubits, states, and the Bloch sphere",
-    "section": "",
-    "text": "NoteDefinition 1.1 · qubit\n\n\n\nA qubit is a unit vector in \\mathbb{C}^2: \n|\\psi\\rangle = \\alpha |0\\rangle + \\beta |1\\rangle, \\quad \\alpha, \\beta \\in \\mathbb{C}, \\quad |\\alpha|^2 + |\\beta|^2 = 1,\n where \\{|0\\rangle, |1\\rangle\\} is the computational basis of \\mathbb{C}^2.",
+    "title": "1 · Qubits, states, and single-qubit gates",
+    "section": "The qubit as a vector in \\mathbb{C}^2",
+    "text": "The qubit as a vector in \\mathbb{C}^2\n\n\n\n\n\n\nNoteDefinition 1.1 · qubit\n\n\n\nA qubit is a unit vector in \\mathbb{C}^2: \n|\\psi\\rangle = \\alpha |0\\rangle + \\beta |1\\rangle, \\quad \\alpha, \\beta \\in \\mathbb{C}, \\quad |\\alpha|^2 + |\\beta|^2 = 1,\n where \\{|0\\rangle, |1\\rangle\\} is the computational basis of \\mathbb{C}^2. The inner product is the standard Hermitian form \\langle\\phi|\\psi\\rangle = \\phi_0^* \\psi_0 + \\phi_1^* \\psi_1.\n\n\nThe computational basis is just one choice of orthonormal basis. Another standard choice is the Hadamard basis |+\\rangle = \\tfrac{1}{\\sqrt{2}}(|0\\rangle + |1\\rangle), |-\\rangle = \\tfrac{1}{\\sqrt{2}}(|0\\rangle - |1\\rangle). Nothing about the qubit prefers one basis over another; the computational basis is distinguished only by the measurement hardware we eventually build.",
     "crumbs": [
       "Overview",
       "Lectures",
-      "1 · Qubits, states, and the Bloch sphere"
+      "1 · Qubits, states, and single-qubit gates"
+    ]
+  },
+  {
+    "objectID": "lectures/01-qubits-and-gates.html#measurement",
+    "href": "lectures/01-qubits-and-gates.html#measurement",
+    "title": "1 · Qubits, states, and single-qubit gates",
+    "section": "Measurement",
+    "text": "Measurement\n\n\n\n\n\n\nNotePostulate · projective measurement\n\n\n\nLet \\{\\Pi_k\\} be a complete set of orthogonal projectors (\\Pi_k \\Pi_\\ell = \\delta_{k\\ell} \\Pi_k, \\sum_k \\Pi_k = I). Measuring the state |\\psi\\rangle with this instrument returns outcome k with probability \np_k = \\langle\\psi| \\Pi_k |\\psi\\rangle = \\| \\Pi_k |\\psi\\rangle \\|^2,\n and the post-measurement state is \\Pi_k |\\psi\\rangle / \\sqrt{p_k}.\n\n\nFor the computational-basis measurement on a single qubit, \\Pi_0 = |0\\rangle\\langle 0| and \\Pi_1 = |1\\rangle\\langle 1|, giving the familiar Born rule p_0 = |\\alpha|^2, p_1 = |\\beta|^2. The post-measurement state collapses to |0\\rangle or |1\\rangle; any coherence between them is lost.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Qubits, states, and single-qubit gates"
     ]
   },
   {
     "objectID": "lectures/01-qubits-and-gates.html#global-phase-and-the-bloch-sphere",
     "href": "lectures/01-qubits-and-gates.html#global-phase-and-the-bloch-sphere",
-    "title": "1 · Qubits, states, and the Bloch sphere",
+    "title": "1 · Qubits, states, and single-qubit gates",
     "section": "Global phase and the Bloch sphere",
-    "text": "Global phase and the Bloch sphere\nA qubit |\\psi\\rangle and the phase-shifted e^{i\\gamma} |\\psi\\rangle produce identical measurement statistics for every observable. So the physical state space is not S^3 \\subset \\mathbb{C}^2 but S^3 / S^1 \\cong S^2 — the Bloch sphere.\n\n\n\n\n\n\nTipLemma 1.1 · Bloch parametrisation\n\n\n\nEvery qubit, up to global phase, can be written \n|\\psi\\rangle = \\cos\\!\\frac{\\theta}{2} |0\\rangle + e^{i\\varphi} \\sin\\!\\frac{\\theta}{2} |1\\rangle, \\quad \\theta \\in [0, \\pi],\\, \\varphi \\in [0, 2\\pi).",
+    "text": "Global phase and the Bloch sphere\nReplace |\\psi\\rangle by e^{i\\gamma}|\\psi\\rangle. Every projective measurement produces identical statistics: \\langle\\psi|e^{-i\\gamma} \\Pi_k e^{i\\gamma}|\\psi\\rangle = \\langle\\psi|\\Pi_k|\\psi\\rangle. Global phase is physically unobservable, so the state space is S^3 / S^1 \\cong S^2 — the Bloch sphere.\n\n\n\n\n\n\nTipLemma 1.1 · Bloch parametrisation\n\n\n\nEvery qubit, up to global phase, can be written \n|\\psi\\rangle = \\cos\\!\\tfrac{\\theta}{2} |0\\rangle + e^{i\\varphi} \\sin\\!\\tfrac{\\theta}{2} |1\\rangle, \\quad \\theta \\in [0, \\pi],\\, \\varphi \\in [0, 2\\pi).\n The pair (\\theta, \\varphi) are the usual spherical coordinates of a point on S^2 \\subset \\mathbb{R}^3: \n\\vec r = (\\sin\\theta \\cos\\varphi,\\, \\sin\\theta \\sin\\varphi,\\, \\cos\\theta) \\in S^2.\n\n\n\nThe north pole (\\theta = 0) is |0\\rangle, the south pole (\\theta = \\pi) is |1\\rangle, and the equator (\\theta = \\pi/2) carries the six eigenstates of the Pauli operators X, Y, Z at the six cardinal points. Relative phase lives on the equator. That’s the whole picture: a pure qubit is a point on S^2; a mixed qubit, which we’ll meet in Lecture 3, is a point in the solid ball B^3.",
     "crumbs": [
       "Overview",
       "Lectures",
-      "1 · Qubits, states, and the Bloch sphere"
+      "1 · Qubits, states, and single-qubit gates"
     ]
   },
   {
-    "objectID": "lectures/01-qubits-and-gates.html#single-qubit-gates",
-    "href": "lectures/01-qubits-and-gates.html#single-qubit-gates",
-    "title": "1 · Qubits, states, and the Bloch sphere",
-    "section": "Single-qubit gates",
-    "text": "Single-qubit gates\nTo be filled in: Pauli gates X, Y, Z · Hadamard · phase + T · universality of single-qubit rotations via Euler decomposition. Mathematically, single-qubit gates are elements of SU(2).",
+    "objectID": "lectures/01-qubits-and-gates.html#pauli-operators",
+    "href": "lectures/01-qubits-and-gates.html#pauli-operators",
+    "title": "1 · Qubits, states, and single-qubit gates",
+    "section": "Pauli operators",
+    "text": "Pauli operators\nThe three Pauli matrices \nX = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}, \\quad\nY = \\begin{pmatrix} 0 & -i \\\\ i & 0 \\end{pmatrix}, \\quad\nZ = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}\n together with the identity I form a Hermitian, unitary, traceless (apart from I) basis of 2 \\times 2 complex matrices under the Hilbert–Schmidt inner product \\langle A, B \\rangle = \\tfrac{1}{2}\\operatorname{Tr}(A^\\dagger B). They anticommute pairwise, \\{X, Y\\} = \\{Y, Z\\} = \\{Z, X\\} = 0, and satisfy X^2 = Y^2 = Z^2 = I, XY = iZ and cyclic permutations.\nAs gates, X is the bit-flip (X|0\\rangle = |1\\rangle, X|1\\rangle = |0\\rangle), Z is the phase-flip (Z|0\\rangle = |0\\rangle, Z|1\\rangle = -|1\\rangle), and Y = iXZ is the combined flip.\nGeometrically on the Bloch sphere, X, Y, Z are rotations by \\pi about the \\hat x, \\hat y, \\hat z axes (times the overall -i phase that distinguishes SU(2) from SO(3)).",
     "crumbs": [
       "Overview",
       "Lectures",
-      "1 · Qubits, states, and the Bloch sphere"
+      "1 · Qubits, states, and single-qubit gates"
     ]
   },
   {
-    "objectID": "lectures/01-qubits-and-gates.html#exercises",
-    "href": "lectures/01-qubits-and-gates.html#exercises",
-    "title": "1 · Qubits, states, and the Bloch sphere",
-    "section": "Exercises",
-    "text": "Exercises\n\n\n\n\n\n\nImportantExercise 1.1 · check the normalisation\n\n\n\nWhich of the following are valid qubit states? For each invalid one, normalise it.\n\n\\tfrac{1}{\\sqrt{2}}|0\\rangle + \\tfrac{i}{\\sqrt{2}}|1\\rangle · (b) \\tfrac{1}{2}|0\\rangle + \\tfrac{1}{2}|1\\rangle · (c) |0\\rangle + |1\\rangle.\n\n\n\n\n\n\n\n\n\nTipSolution to 1.1\n\n\n\n\n\n\n|\\alpha|^2 + |\\beta|^2 = \\tfrac12 + \\tfrac12 = 1. Valid.\nSum = \\tfrac14 + \\tfrac14 = \\tfrac12 \\neq 1. Normalise: \\tfrac{1}{\\sqrt{2}}(|0\\rangle + |1\\rangle).\nSum = 1 + 1 = 2. Normalise: \\tfrac{1}{\\sqrt{2}}(|0\\rangle + |1\\rangle).",
+    "objectID": "lectures/01-qubits-and-gates.html#hadamard-phase-and-t",
+    "href": "lectures/01-qubits-and-gates.html#hadamard-phase-and-t",
+    "title": "1 · Qubits, states, and single-qubit gates",
+    "section": "Hadamard, phase, and T",
+    "text": "Hadamard, phase, and T\nThree more gates occupy the single-qubit toolkit:\n\nH = \\frac{1}{\\sqrt{2}}\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}, \\quad\nS = \\begin{pmatrix} 1 & 0 \\\\ 0 & i \\end{pmatrix}, \\quad\nT = \\begin{pmatrix} 1 & 0 \\\\ 0 & e^{i\\pi/4} \\end{pmatrix}.\n\nHadamard sends computational-basis to Hadamard-basis: H|0\\rangle = |+\\rangle, H|1\\rangle = |-\\rangle, H^2 = I. It is a rotation by \\pi about the axis (\\hat x + \\hat z)/\\sqrt{2}.\nPhase S = \\sqrt{Z} rotates by \\pi/2 about \\hat z. T = \\sqrt{S} rotates by \\pi/4 about \\hat z.\nThe set \\{H, S, \\mathrm{CNOT}\\} generates the Clifford group — the group that normalises the Pauli group. Clifford circuits are efficiently classically simulable (Gottesman–Knill theorem), so by themselves they do not deliver quantum advantage. Adding T breaks that: \\{H, T, \\mathrm{CNOT}\\} is universal for quantum computation. See Nielsen & Chuang §4.5.",
     "crumbs": [
       "Overview",
       "Lectures",
-      "1 · Qubits, states, and the Bloch sphere"
+      "1 · Qubits, states, and single-qubit gates"
+    ]
+  },
+  {
+    "objectID": "lectures/01-qubits-and-gates.html#rotation-gates-and-the-euler-decomposition",
+    "href": "lectures/01-qubits-and-gates.html#rotation-gates-and-the-euler-decomposition",
+    "title": "1 · Qubits, states, and single-qubit gates",
+    "section": "Rotation gates and the Euler decomposition",
+    "text": "Rotation gates and the Euler decomposition\nFor an angle \\theta and unit vector \\hat n \\in \\mathbb{R}^3, define \nR_{\\hat n}(\\theta) = \\exp\\!\\left(-i \\tfrac{\\theta}{2}\\, \\hat n \\cdot \\vec\\sigma\\right)\n= \\cos\\!\\tfrac{\\theta}{2}\\, I - i \\sin\\!\\tfrac{\\theta}{2}\\, (\\hat n \\cdot \\vec\\sigma),\n where \\vec\\sigma = (X, Y, Z). The three axis rotations are: \nR_x(\\theta) = \\begin{pmatrix} \\cos\\tfrac{\\theta}{2} & -i\\sin\\tfrac{\\theta}{2} \\\\ -i\\sin\\tfrac{\\theta}{2} & \\cos\\tfrac{\\theta}{2} \\end{pmatrix},\\quad\nR_y(\\theta) = \\begin{pmatrix} \\cos\\tfrac{\\theta}{2} & -\\sin\\tfrac{\\theta}{2} \\\\ \\sin\\tfrac{\\theta}{2} & \\cos\\tfrac{\\theta}{2} \\end{pmatrix},\\quad\nR_z(\\theta) = \\begin{pmatrix} e^{-i\\theta/2} & 0 \\\\ 0 & e^{i\\theta/2} \\end{pmatrix}.\n\n\n\n\n\n\n\nTipTheorem 1.2 · Euler / ZYZ decomposition\n\n\n\nFor every U \\in U(2) there exist angles \\alpha, \\beta, \\gamma, \\delta \\in \\mathbb{R} such that \nU = e^{i\\alpha}\\, R_z(\\beta)\\, R_y(\\gamma)\\, R_z(\\delta).\n Every single-qubit unitary is three rotations around two axes, up to global phase. (Nielsen & Chuang, Theorem 4.1.)\n\n\nResource note. A single-qubit unitary therefore costs three axis rotations in the analytic picture. On real hardware it costs one virtual-Z and two \\sqrt{X} / X pulses (the standard IBM transpilation of U_3), with circuit depth 1 in the native basis — virtual-Z is implemented by frame-tracking, not by a physical pulse (McKay et al., Phys. Rev. A 96:022330, 2017).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Qubits, states, and single-qubit gates"
+    ]
+  },
+  {
+    "objectID": "lectures/01-qubits-and-gates.html#in-qiskit-2.x",
+    "href": "lectures/01-qubits-and-gates.html#in-qiskit-2.x",
+    "title": "1 · Qubits, states, and single-qubit gates",
+    "section": "In Qiskit 2.x",
+    "text": "In Qiskit 2.x\n# Treating this as: teaching snippet. Rigor calibrated accordingly.\nimport numpy as np\nfrom qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector, Operator\nfrom qiskit_aer import AerSimulator\n\n# (a) State construction from amplitudes\npsi = Statevector([1/np.sqrt(2), 1j/np.sqrt(2)])   # |0&gt; + i|1&gt;, normalised\nprint(\"Norm:\", psi.inner(psi))                      # 1.0\nprint(\"Bloch probabilities (Z basis):\", psi.probabilities())  # [0.5, 0.5]\n\n# (b) Build and simulate a circuit\nqc = QuantumCircuit(1, 1)\nqc.h(0)                 # Hadamard\nqc.t(0)                 # T gate\nqc.rz(np.pi / 3, 0)     # R_z(pi/3)\nqc.measure(0, 0)\n\nsim = AerSimulator()\ncounts = sim.run(qc, shots=4096).result().get_counts()\nprint(counts)           # distribution over '0' and '1'\n\n# (c) Verify ZYZ decomposition numerically\n# U = H satisfies H = e^{i pi/2} R_z(0) R_y(pi/2) R_z(pi)\nalpha, beta, gamma, delta = np.pi/2, 0.0, np.pi/2, np.pi\nU = (np.exp(1j*alpha)\n     * Operator.from_label(\"I\").to_matrix()  # identity for shape\n     )\n# Easier: build and compare\nqc_zyz = QuantumCircuit(1)\nqc_zyz.rz(delta, 0)\nqc_zyz.ry(gamma, 0)\nqc_zyz.rz(beta, 0)\nU_zyz = Operator(qc_zyz).data * np.exp(1j*alpha)\nU_H = Operator.from_label(\"H\").data\nprint(\"ZYZ reproduces H?\", np.allclose(U_zyz, U_H))",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Qubits, states, and single-qubit gates"
+    ]
+  },
+  {
+    "objectID": "lectures/01-qubits-and-gates.html#honest-caveats",
+    "href": "lectures/01-qubits-and-gates.html#honest-caveats",
+    "title": "1 · Qubits, states, and single-qubit gates",
+    "section": "Honest caveats",
+    "text": "Honest caveats\n\nThe Bloch sphere picture is specific to one qubit. For n qubits the state space is \\mathbb{CP}^{2^n - 1}, a complex projective space of dimension 2^n - 1, which has no low-dimensional visualisation. Do not export Bloch intuition uncritically to multi-qubit systems.\nPure states are an idealisation. Real single-qubit states live inside B^3 (the Bloch ball) and drift toward the centre under decoherence. Lecture 7 explains how error correction pushes back against this drift.\n“H, T, \\mathrm{CNOT} is universal” is universal in the sense of approximation: any unitary can be approximated to arbitrary precision \\epsilon in operator norm with gate count O(\\log^c(1/\\epsilon)) for some small c (Solovay–Kitaev theorem). Finite gate sets do not realise arbitrary unitaries exactly.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Qubits, states, and single-qubit gates"
+    ]
+  },
+  {
+    "objectID": "lectures/01-qubits-and-gates.html#references",
+    "href": "lectures/01-qubits-and-gates.html#references",
+    "title": "1 · Qubits, states, and single-qubit gates",
+    "section": "References",
+    "text": "References\n\nNielsen, Michael A. & Isaac L. Chuang. Quantum Computation and Quantum Information (10th anniv. ed.). Cambridge University Press, 2010. Chapters 1–4 cover qubits, the Bloch sphere, the Pauli / Clifford / T gate set, and the Solovay–Kitaev argument.\nPreskill, John. Lecture Notes on Quantum Computation, Ph229 at Caltech. http://theory.caltech.edu/~preskill/ph229/. Chapter 2 on states, measurements, and the density operator formalism.\nMcKay, D. C. et al. “Efficient Z gates for quantum computing.” Physical Review A 96:022330, 2017. The virtual-Z construction behind IBM’s native gate set.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Qubits, states, and single-qubit gates"
     ]
   },
   {
     "objectID": "lectures/01-qubits-and-gates.html#next",
     "href": "lectures/01-qubits-and-gates.html#next",
-    "title": "1 · Qubits, states, and the Bloch sphere",
+    "title": "1 · Qubits, states, and single-qubit gates",
     "section": "Next",
-    "text": "Next\n→ Lecture 2 · Quantum circuits",
+    "text": "Next\n→ Lecture 2 · Quantum circuits — multi-qubit tensor products, the two-qubit gates (CNOT, CZ, SWAP), Toffoli, and the universal gate set story at the circuit level.",
     "crumbs": [
       "Overview",
       "Lectures",
-      "1 · Qubits, states, and the Bloch sphere"
+      "1 · Qubits, states, and single-qubit gates"
     ]
   },
   {
     "objectID": "lectures/03-entanglement.html",
     "href": "lectures/03-entanglement.html",
-    "title": "3 · Entanglement and the no-cloning theorem",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
     "section": "",
-    "text": "NoteDefinition 3.1 · product state, entangled state\n\n\n\nA pure state |\\psi\\rangle \\in (\\mathbb{C}^2)^{\\otimes n} is a product state iff it can be written |\\psi_1\\rangle \\otimes |\\psi_2\\rangle \\otimes \\cdots \\otimes |\\psi_n\\rangle. Otherwise it is entangled.\n\n\nTo be written: Bell states; Schmidt decomposition; entanglement entropy; the no-cloning theorem and its proof; monogamy of entanglement.\n\n\n\n\n\n\nImportantTheorem 3.1 · no-cloning (Wootters & Zurek 1982)\n\n\n\nThere is no unitary U on \\mathbb{C}^2 \\otimes \\mathbb{C}^2 such that U(|\\psi\\rangle \\otimes |0\\rangle) = |\\psi\\rangle \\otimes |\\psi\\rangle for every |\\psi\\rangle \\in \\mathbb{C}^2.\n\n\n→ Lecture 4 · Teleportation and superdense coding",
+    "text": "By the end of this page you’ll be able to:\n\nState what a product state and an entangled state are, and recognise entanglement by a Schmidt-rank or Schmidt-coefficient argument.\nCompute the reduced density matrix \\rho_A = \\operatorname{Tr}_B |\\psi\\rangle\\langle\\psi| for a two-qubit state and read entanglement off it.\nWrite down the four Bell states and build them from |00\\rangle with H and CNOT.\nState the CHSH inequality and understand why its quantum violation rules out local hidden-variable theories.",
     "crumbs": [
       "Overview",
       "Lectures",
-      "3 · Entanglement and the no-cloning theorem"
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#what-youll-get-from-this-lecture",
+    "href": "lectures/03-entanglement.html#what-youll-get-from-this-lecture",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nState what a product state and an entangled state are, and recognise entanglement by a Schmidt-rank or Schmidt-coefficient argument.\nCompute the reduced density matrix \\rho_A = \\operatorname{Tr}_B |\\psi\\rangle\\langle\\psi| for a two-qubit state and read entanglement off it.\nWrite down the four Bell states and build them from |00\\rangle with H and CNOT.\nState the CHSH inequality and understand why its quantum violation rules out local hidden-variable theories.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
     ]
   },
   {
     "objectID": "lectures/03-entanglement.html#product-states-and-entangled-states",
     "href": "lectures/03-entanglement.html#product-states-and-entangled-states",
-    "title": "3 · Entanglement and the no-cloning theorem",
-    "section": "",
-    "text": "NoteDefinition 3.1 · product state, entangled state\n\n\n\nA pure state |\\psi\\rangle \\in (\\mathbb{C}^2)^{\\otimes n} is a product state iff it can be written |\\psi_1\\rangle \\otimes |\\psi_2\\rangle \\otimes \\cdots \\otimes |\\psi_n\\rangle. Otherwise it is entangled.\n\n\nTo be written: Bell states; Schmidt decomposition; entanglement entropy; the no-cloning theorem and its proof; monogamy of entanglement.\n\n\n\n\n\n\nImportantTheorem 3.1 · no-cloning (Wootters & Zurek 1982)\n\n\n\nThere is no unitary U on \\mathbb{C}^2 \\otimes \\mathbb{C}^2 such that U(|\\psi\\rangle \\otimes |0\\rangle) = |\\psi\\rangle \\otimes |\\psi\\rangle for every |\\psi\\rangle \\in \\mathbb{C}^2.\n\n\n→ Lecture 4 · Teleportation and superdense coding",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "Product states and entangled states",
+    "text": "Product states and entangled states\n\n\n\n\n\n\nNoteDefinition 3.1 · product state, entangled state\n\n\n\nA pure state |\\psi\\rangle \\in \\mathcal{H}_A \\otimes \\mathcal{H}_B is a product state iff there exist |\\psi_A\\rangle \\in \\mathcal{H}_A and |\\psi_B\\rangle \\in \\mathcal{H}_B with |\\psi\\rangle = |\\psi_A\\rangle \\otimes |\\psi_B\\rangle. Otherwise |\\psi\\rangle is entangled.\n\n\nThe two-qubit space \\mathbb{C}^2 \\otimes \\mathbb{C}^2 \\cong \\mathbb{C}^4 has real dimension 8 (minus one for normalisation and one for global phase: real dimension 6 as a pure-state space). Product states form a real 4-dimensional submanifold inside it — the Segre embedding of \\mathbb{CP}^1 \\times \\mathbb{CP}^1 into \\mathbb{CP}^3. Entanglement is the generic case; product states are a thin set.",
     "crumbs": [
       "Overview",
       "Lectures",
-      "3 · Entanglement and the no-cloning theorem"
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#the-bell-states",
+    "href": "lectures/03-entanglement.html#the-bell-states",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "The Bell states",
+    "text": "The Bell states\nThe four Bell states form an orthonormal basis of \\mathbb{C}^2 \\otimes \\mathbb{C}^2: \n|\\Phi^\\pm\\rangle = \\tfrac{1}{\\sqrt{2}}(|00\\rangle \\pm |11\\rangle), \\quad\n|\\Psi^\\pm\\rangle = \\tfrac{1}{\\sqrt{2}}(|01\\rangle \\pm |10\\rangle).\n\nEach of them is maximally entangled: we’ll see in a moment that all four have reduced density matrices \\tfrac{1}{2} I.\nThe standard preparation circuit for |\\Phi^+\\rangle is one Hadamard followed by one CNOT: \n|00\\rangle \\;\\xrightarrow{H \\otimes I}\\; \\tfrac{1}{\\sqrt{2}}(|00\\rangle + |10\\rangle) \\;\\xrightarrow{\\mathrm{CNOT}}\\; \\tfrac{1}{\\sqrt{2}}(|00\\rangle + |11\\rangle) = |\\Phi^+\\rangle.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#schmidt-decomposition",
+    "href": "lectures/03-entanglement.html#schmidt-decomposition",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "Schmidt decomposition",
+    "text": "Schmidt decomposition\n\n\n\n\n\n\nTipTheorem 3.2 · Schmidt decomposition\n\n\n\nLet |\\psi\\rangle \\in \\mathcal{H}_A \\otimes \\mathcal{H}_B with \\dim \\mathcal{H}_A = m, \\dim \\mathcal{H}_B = n. There exist orthonormal \\{|e_i\\rangle\\}_{i=1}^k \\subset \\mathcal{H}_A and \\{|f_i\\rangle\\}_{i=1}^k \\subset \\mathcal{H}_B and non-negative reals \\lambda_1 \\ge \\lambda_2 \\ge \\cdots \\ge \\lambda_k &gt; 0 with \\sum_i \\lambda_i^2 = 1 such that \n|\\psi\\rangle = \\sum_{i=1}^{k} \\lambda_i\\, |e_i\\rangle \\otimes |f_i\\rangle.\n The integer k \\le \\min(m, n) is the Schmidt rank; the \\lambda_i are the Schmidt coefficients.\n\n\nProof sketch. Expand |\\psi\\rangle = \\sum_{ij} c_{ij} |i\\rangle_A \\otimes |j\\rangle_B with C = (c_{ij}). Take the singular value decomposition C = U \\Sigma V^\\top. Define |e_i\\rangle = \\sum_a U_{ai} |a\\rangle_A and |f_i\\rangle = \\sum_b V_{bi} |b\\rangle_B — orthonormal because U, V are. Then |\\psi\\rangle = \\sum_i \\sigma_i |e_i\\rangle \\otimes |f_i\\rangle with \\lambda_i = \\sigma_i. \\square\nTakeaway. The Schmidt decomposition is the SVD of the coefficient tensor in disguise. A pure state is a product state iff its Schmidt rank is 1. Entanglement is captured by the number of nonzero Schmidt coefficients and their spread.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#reduced-density-matrices",
+    "href": "lectures/03-entanglement.html#reduced-density-matrices",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "Reduced density matrices",
+    "text": "Reduced density matrices\nFor a two-qubit pure state |\\psi\\rangle_{AB}, the reduced density matrix on A is \n\\rho_A = \\operatorname{Tr}_B\\! \\big(|\\psi\\rangle\\langle\\psi|_{AB}\\big) = \\sum_b \\langle b|_B\\, |\\psi\\rangle\\langle\\psi|_{AB}\\, |b\\rangle_B.\n It captures everything observable from A alone. In the Schmidt basis, \\rho_A = \\sum_i \\lambda_i^2\\, |e_i\\rangle\\langle e_i| — diagonal, with eigenvalues equal to the squared Schmidt coefficients.\n\n\n\n\n\n\nImportantWorked example 3.3 · reduced state of |\\Phi^+\\rangle\n\n\n\nStart from |\\Phi^+\\rangle = \\tfrac{1}{\\sqrt{2}}(|00\\rangle + |11\\rangle). Then \n|\\Phi^+\\rangle\\langle\\Phi^+| = \\tfrac{1}{2}\\big(|00\\rangle\\langle 00| + |00\\rangle\\langle 11| + |11\\rangle\\langle 00| + |11\\rangle\\langle 11|\\big).\n Trace over B by evaluating \\langle 0|_B\\, (\\cdot)\\, |0\\rangle_B + \\langle 1|_B\\, (\\cdot)\\, |1\\rangle_B: \n\\rho_A = \\tfrac{1}{2}|0\\rangle\\langle 0| + \\tfrac{1}{2}|1\\rangle\\langle 1| = \\tfrac{1}{2} I.\n\n\n\nInterpretation. \\rho_A = \\tfrac{1}{2} I is the maximally mixed state — a local measurement on A in any basis returns 0 or 1 with probability 1/2 each. All the information in the Bell state is in the correlations between A and B; it is invisible from either side alone. That is the sharpest possible contrast with classical correlation.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#entanglement-entropy",
+    "href": "lectures/03-entanglement.html#entanglement-entropy",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "Entanglement entropy",
+    "text": "Entanglement entropy\nFor a bipartite pure state, the entanglement entropy is the von Neumann entropy of the reduced state: \nS(\\rho_A) = -\\operatorname{Tr}(\\rho_A \\log_2 \\rho_A) = -\\sum_i \\lambda_i^2 \\log_2 \\lambda_i^2.\n By symmetry of the Schmidt decomposition, S(\\rho_A) = S(\\rho_B). For product states S = 0; for a two-qubit maximally entangled state S = 1 (one ebit).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#no-cloning",
+    "href": "lectures/03-entanglement.html#no-cloning",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "No-cloning",
+    "text": "No-cloning\n\n\n\n\n\n\nImportantTheorem 3.4 · no-cloning (Wootters & Zurek 1982; Dieks 1982)\n\n\n\nThere is no unitary U on \\mathcal{H} \\otimes \\mathcal{H} such that U(|\\psi\\rangle \\otimes |0\\rangle) = |\\psi\\rangle \\otimes |\\psi\\rangle for every |\\psi\\rangle \\in \\mathcal{H}.\n\n\nProof. Suppose such a U exists. For any two states |\\psi\\rangle, |\\varphi\\rangle, \n\\langle \\psi | \\varphi \\rangle = \\langle \\psi | \\varphi \\rangle \\langle 0 | 0 \\rangle = \\langle \\psi, 0 | U^\\dagger U | \\varphi, 0 \\rangle = \\langle \\psi, \\psi | \\varphi, \\varphi \\rangle = \\langle \\psi | \\varphi \\rangle^2.\n The equation z = z^2 in \\mathbb{C} forces z = 0 or z = 1. So either the two states are orthogonal or they are identical. A cloning unitary cannot copy a superposition of distinguishable basis states; contradiction. \\square\nNo-cloning is the structural reason quantum cryptography and quantum teleportation (Lecture 4) work as they do.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#chsh-and-bells-theorem",
+    "href": "lectures/03-entanglement.html#chsh-and-bells-theorem",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "CHSH and Bell’s theorem",
+    "text": "CHSH and Bell’s theorem\nAlice and Bob each hold one qubit of a shared pair. Alice picks a measurement setting a \\in \\{0, 1\\}, Bob picks b \\in \\{0, 1\\}; each gets an outcome \\pm 1. Over many runs they estimate four correlators E(a, b) = \\mathbb{E}[\\text{Alice}(a) \\cdot \\text{Bob}(b)] and form \nS = E(0, 0) + E(0, 1) + E(1, 0) - E(1, 1).\n\n\n\n\n\n\n\nTipTheorem 3.5 · CHSH inequality (Clauser, Horne, Shimony, Holt 1969)\n\n\n\nIf the pair of qubits is governed by any local hidden-variable theory — correlations explained by shared classical randomness and local measurement rules — then |S| \\le 2.\n\n\nQuantum violation. With the Bell state |\\Phi^+\\rangle and measurements along axes at relative angles 0, \\pi/4, \\pi/2, 3\\pi/4, quantum mechanics predicts S = 2\\sqrt{2} \\approx 2.828 — the Tsirelson bound (Tsirelson 1980). Multiple loophole-free experiments have confirmed S &gt; 2 with statistical significance &gt; 10\\sigma (Hensen et al., Nature 526:682, 2015; Giustino et al., Phys. Rev. Lett. 115:250401, 2015; Shalm et al., Phys. Rev. Lett. 115:250402, 2015). Local hidden-variable theories are empirically falsified.\nWhat Bell’s theorem does not say. It does not say information travels faster than light — the no-signalling theorem rules that out. It does not say measurement outcomes are random in some metaphysical sense; it says the joint statistics across two spatially separated settings cannot be reproduced by any local-realist model.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#in-qiskit-2.x",
+    "href": "lectures/03-entanglement.html#in-qiskit-2.x",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "In Qiskit 2.x",
+    "text": "In Qiskit 2.x\n# Treating this as: teaching snippet.\nimport numpy as np\nfrom qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector, partial_trace, DensityMatrix, entropy\nfrom qiskit_aer import AerSimulator\n\n# (a) Build and inspect the Bell state Phi^+\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)\nphi_plus = Statevector(qc)\nprint(\"Phi^+:\", phi_plus.data)\n\n# (b) Reduced density matrix on qubit 0\nrho_A = partial_trace(phi_plus, [1])   # trace out qubit 1\nprint(\"rho_A =\\n\", rho_A.data.round(4))\n# Expect 0.5 * I\n\n# (c) Entanglement entropy\nS_A = entropy(rho_A, base=2)\nprint(f\"S(rho_A) = {S_A:.3f} ebits\")     # ~1.000\n\n# (d) Schmidt coefficients via SVD on the coefficient matrix\nC = phi_plus.data.reshape(2, 2)\n_, sigmas, _ = np.linalg.svd(C)\nprint(\"Schmidt coefficients:\", sigmas.round(4))   # [0.7071, 0.7071]\n\n# (e) Measurement in the computational basis\nqc_meas = qc.copy()\nqc_meas.measure_all()\nsim = AerSimulator()\ncounts = sim.run(qc_meas, shots=4096).result().get_counts()\nprint(counts)   # roughly {'00': 2048, '11': 2048}",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#honest-caveats",
+    "href": "lectures/03-entanglement.html#honest-caveats",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "Honest caveats",
+    "text": "Honest caveats\n\nEntanglement is well-defined for bipartite pure states via the Schmidt decomposition. For mixed states and for tripartite or larger systems, multiple inequivalent measures exist (entanglement of formation, distillable entanglement, squashed entanglement, GHZ vs W classes), none of which agrees with the others. Horodecki et al. (Rev. Mod. Phys. 81:865, 2009) survey the zoo.\nThe CHSH experiments are compelling but required closing three loopholes (locality, detection, freedom-of-choice) simultaneously; the 2015 experiments did so. Any one loophole alone admits contrived local-realist explanations.\nQuantum correlations violate CHSH but they do not permit signalling. The no-signalling theorem (Ghirardi, Rimini & Weber 1980) ensures that a measurement outcome on A’s side cannot be used to send a message to B’s side; only the correlations detected after exchanging classical outcomes depart from classical bounds.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#references",
+    "href": "lectures/03-entanglement.html#references",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "References",
+    "text": "References\n\nNielsen, Michael A. & Isaac L. Chuang. Quantum Computation and Quantum Information. Cambridge, 2010. §2.5 (Schmidt decomposition), §12.1 (entropy), §2.6 (EPR and Bell).\nPreskill, John. Lecture Notes on Quantum Computation, Ph229. http://theory.caltech.edu/~preskill/ph229/. Chapter 4 on entanglement.\nWootters, W. K. & W. H. Zurek. “A single quantum cannot be cloned.” Nature 299:802–803, 1982.\nClauser, J. F., M. A. Horne, A. Shimony & R. A. Holt. “Proposed experiment to test local hidden-variable theories.” Physical Review Letters 23:880, 1969.\nHensen, B. et al. “Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres.” Nature 526:682–686, 2015.\nHorodecki, R., P. Horodecki, M. Horodecki & K. Horodecki. “Quantum entanglement.” Reviews of Modern Physics 81:865, 2009. The survey of entanglement measures.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
+    ]
+  },
+  {
+    "objectID": "lectures/03-entanglement.html#next",
+    "href": "lectures/03-entanglement.html#next",
+    "title": "3 · Entanglement, Schmidt decomposition, and Bell’s theorem",
+    "section": "Next",
+    "text": "Next\n→ Lecture 4 · Teleportation and superdense coding — entanglement as a resource, the teleportation protocol end-to-end, and the two classical bits that Alice has to send Bob.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Entanglement, Schmidt decomposition, and Bell's theorem"
     ]
   },
   {
     "objectID": "lectures/05-grover.html",
     "href": "lectures/05-grover.html",
-    "title": "5 · Grover’s search algorithm",
+    "title": "5 · Grover’s algorithm",
     "section": "",
-    "text": "Given an oracle f : \\{0, 1\\}^n \\to \\{0, 1\\} promised to have exactly one input x^* \\in \\{0, 1\\}^n with f(x^*) = 1, find x^*.\nClassical lower bound. \\Theta(N) queries where N = 2^n.\nGrover. O(\\sqrt{N}) queries — and this is tight (Bennett, Bernstein, Brassard, Vazirani 1997).\nTo be written: the Grover operator G = (2|\\psi\\rangle\\langle\\psi| - I) \\cdot O_f · geometric picture on the 2D subspace spanned by uniform and marked states · exact iteration count · generalisation to multiple marked items.\n→ Lecture 6 · Shor’s algorithm",
+    "text": "By the end of this page you’ll be able to:\n\nState the unstructured-search problem and name its classical lower bound.\nDerive Grover’s operator as a product of two reflections and interpret it as a rotation by 2\\theta in the 2-D subspace spanned by the marked and unmarked uniform states.\nCompute the optimal iteration count k^* = \\lfloor \\tfrac{\\pi}{4\\theta} \\rfloor, where \\sin \\theta = \\sqrt{M/N}.\nExplain why Grover’s \\Omega(\\sqrt N) query lower bound (BBBV) is tight — no quantum algorithm can do better on this problem.\nImplement Grover on 4 qubits in Qiskit 2.x and read a \\approx 96\\% success rate.",
     "crumbs": [
       "Overview",
       "Lectures",
-      "5 · Grover's search algorithm"
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#what-youll-get-from-this-lecture",
+    "href": "lectures/05-grover.html#what-youll-get-from-this-lecture",
+    "title": "5 · Grover’s algorithm",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nState the unstructured-search problem and name its classical lower bound.\nDerive Grover’s operator as a product of two reflections and interpret it as a rotation by 2\\theta in the 2-D subspace spanned by the marked and unmarked uniform states.\nCompute the optimal iteration count k^* = \\lfloor \\tfrac{\\pi}{4\\theta} \\rfloor, where \\sin \\theta = \\sqrt{M/N}.\nExplain why Grover’s \\Omega(\\sqrt N) query lower bound (BBBV) is tight — no quantum algorithm can do better on this problem.\nImplement Grover on 4 qubits in Qiskit 2.x and read a \\approx 96\\% success rate.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
     ]
   },
   {
     "objectID": "lectures/05-grover.html#the-problem",
     "href": "lectures/05-grover.html#the-problem",
-    "title": "5 · Grover’s search algorithm",
-    "section": "",
-    "text": "Given an oracle f : \\{0, 1\\}^n \\to \\{0, 1\\} promised to have exactly one input x^* \\in \\{0, 1\\}^n with f(x^*) = 1, find x^*.\nClassical lower bound. \\Theta(N) queries where N = 2^n.\nGrover. O(\\sqrt{N}) queries — and this is tight (Bennett, Bernstein, Brassard, Vazirani 1997).\nTo be written: the Grover operator G = (2|\\psi\\rangle\\langle\\psi| - I) \\cdot O_f · geometric picture on the 2D subspace spanned by uniform and marked states · exact iteration count · generalisation to multiple marked items.\n→ Lecture 6 · Shor’s algorithm",
+    "title": "5 · Grover’s algorithm",
+    "section": "The problem",
+    "text": "The problem\nLet f : \\{0, 1\\}^n \\to \\{0, 1\\} be a Boolean function given as an oracle — a black box we can query. Assume exactly M out of N = 2^n inputs satisfy f(x) = 1; call these the marked inputs. The task is to find any marked input.\nClassical. With no structure to exploit, randomised classical search needs \\Theta(N/M) queries in expectation — just probe random inputs until one hits.\nGrover. O(\\sqrt{N/M}) oracle queries suffice with bounded error (Grover 1996). We’ll show this and show it is tight.",
     "crumbs": [
       "Overview",
       "Lectures",
-      "5 · Grover's search algorithm"
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#the-oracle",
+    "href": "lectures/05-grover.html#the-oracle",
+    "title": "5 · Grover’s algorithm",
+    "section": "The oracle",
+    "text": "The oracle\nModel the oracle as the unitary \nO_f\\, |x\\rangle = (-1)^{f(x)} |x\\rangle,\n i.e., O_f = I - 2 \\Pi_M where \\Pi_M = \\sum_{x : f(x) = 1} |x\\rangle\\langle x| is the projector onto the marked subspace. O_f is a reflection through the unmarked subspace.\nThis “phase oracle” formulation is equivalent to the bit-flip oracle |x\\rangle|b\\rangle \\mapsto |x\\rangle|b \\oplus f(x)\\rangle by the standard phase-kickback trick: initialise the extra register in |-\\rangle = \\tfrac{1}{\\sqrt{2}}(|0\\rangle - |1\\rangle), and the bit-flip oracle acts as (-1)^{f(x)} on |x\\rangle leaving |-\\rangle unchanged.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#the-grover-operator",
+    "href": "lectures/05-grover.html#the-grover-operator",
+    "title": "5 · Grover’s algorithm",
+    "section": "The Grover operator",
+    "text": "The Grover operator\nDefine the uniform superposition |s\\rangle = \\tfrac{1}{\\sqrt N} \\sum_{x} |x\\rangle = H^{\\otimes n} |0^n\\rangle. The diffusion operator is the reflection through |s\\rangle: \nD = 2|s\\rangle\\langle s| - I.\n The Grover operator is \nG = D \\cdot O_f = (2|s\\rangle\\langle s| - I)(I - 2\\Pi_M).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#geometric-picture",
+    "href": "lectures/05-grover.html#geometric-picture",
+    "title": "5 · Grover’s algorithm",
+    "section": "Geometric picture",
+    "text": "Geometric picture\nSplit the Hilbert space in two: \n|\\mu\\rangle = \\tfrac{1}{\\sqrt M}\\sum_{x: f(x) = 1} |x\\rangle \\quad\\text{(uniform over marked)}, \\qquad\n|\\mu^\\perp\\rangle = \\tfrac{1}{\\sqrt{N - M}}\\sum_{x: f(x) = 0} |x\\rangle \\quad\\text{(uniform over unmarked)}.\n These are orthonormal; call their span V. The uniform state decomposes as \n|s\\rangle = \\sqrt{\\tfrac{M}{N}}\\, |\\mu\\rangle + \\sqrt{\\tfrac{N - M}{N}}\\, |\\mu^\\perp\\rangle = \\sin\\theta\\, |\\mu\\rangle + \\cos\\theta\\, |\\mu^\\perp\\rangle, \\quad \\sin\\theta = \\sqrt{M/N}.\n\nIn the orthonormal basis (|\\mu^\\perp\\rangle, |\\mu\\rangle) of V: - O_f acts as \\mathrm{diag}(1, -1) — reflection across the |\\mu^\\perp\\rangle axis. - D acts as reflection across |s\\rangle.\nThe composition of two reflections is a rotation (a standard fact in Euclidean geometry: rotations by 2\\alpha, where \\alpha is the angle between the two mirror lines). The angle between the |\\mu^\\perp\\rangle axis and |s\\rangle is exactly \\theta, so G rotates V by 2\\theta.\nAfter k iterations: starting from |s\\rangle at angle \\theta from |\\mu^\\perp\\rangle, \nG^k |s\\rangle = \\sin\\big((2k + 1)\\theta\\big)\\, |\\mu\\rangle + \\cos\\big((2k + 1)\\theta\\big)\\, |\\mu^\\perp\\rangle.\n Measurement in the computational basis returns a marked input with probability \\sin^2((2k+1)\\theta).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#optimal-iteration-count",
+    "href": "lectures/05-grover.html#optimal-iteration-count",
+    "title": "5 · Grover’s algorithm",
+    "section": "Optimal iteration count",
+    "text": "Optimal iteration count\nWe want (2k^* + 1)\\theta \\approx \\pi/2 to maximise \\sin^2((2k^* + 1)\\theta), giving \n\\boxed{k^* = \\left\\lfloor \\frac{\\pi}{4\\theta} \\right\\rfloor \\approx \\frac{\\pi}{4}\\sqrt{\\frac{N}{M}}.}\n\nFor M = 1: k^* \\approx \\tfrac{\\pi}{4}\\sqrt{N}. The success probability at k^* is at least 1 - M/N (exactly 1 when (2k^*+1)\\theta hits \\pi/2). Running one more iteration overshoots and reduces the success probability — this is the classic “turning too far” failure mode.\nFor M unknown, Grover-with-amplitude-amplification doubles the iteration count progressively until a marked input is observed; expected query count stays O(\\sqrt{N/M}) (Boyer, Brassard, Høyer, Tapp 1998).\nResource cost of a Grover run. On n qubits (N = 2^n): k^* = O(\\sqrt{N}) oracle calls; each oracle call has whatever depth implementing O_f requires (problem-specific — O(n) for a simple comparison oracle, more for a complex predicate); diffusion is H^{\\otimes n}, \\text{multi-controlled-}Z, H^{\\otimes n} — O(n) depth with O(1) ancillas, or O(1) depth with O(n) ancillas. Total circuit depth is O(\\sqrt{N} \\cdot (\\mathrm{depth}(O_f) + n)); one run of the circuit yields one measurement sample.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#the-bbbv-lower-bound",
+    "href": "lectures/05-grover.html#the-bbbv-lower-bound",
+    "title": "5 · Grover’s algorithm",
+    "section": "The BBBV lower bound",
+    "text": "The BBBV lower bound\n\n\n\n\n\n\nImportantTheorem 5.1 · BBBV (Bennett, Bernstein, Brassard, Vazirani 1997)\n\n\n\nAny quantum algorithm that distinguishes “marked input exists” from “no marked input” with bounded error using an N-input oracle must make \\Omega(\\sqrt N) oracle queries in the worst case.\n\n\nHybrid-method sketch. Fix two oracles: O_0 returns 0 always, O_x returns 1 only at input x. Any quantum algorithm’s state after T queries of O_x differs from its state after T queries of O_0 by an L^2 amount at most O(T^2 / N) on average over x. For reliable distinction we need \\Omega(1) difference, hence T = \\Omega(\\sqrt N). The full argument is in BBBV; a cleaner version via the adversary method is in Ambainis (2002).\nPunchline. Grover saturates BBBV; the quadratic speed-up is optimal for unstructured search. Beating \\sqrt N requires structure — Shor exploits the group (\\mathbb{Z}/N)^\\times’s cyclic subgroup structure via QPE; HHL exploits matrix sparsity and condition number; QAOA exploits problem-Hamiltonian structure. Grover is what remains when structure is absent.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#in-qiskit-2.x-a-worked-example-on-n-4",
+    "href": "lectures/05-grover.html#in-qiskit-2.x-a-worked-example-on-n-4",
+    "title": "5 · Grover’s algorithm",
+    "section": "In Qiskit 2.x — a worked example on n = 4",
+    "text": "In Qiskit 2.x — a worked example on n = 4\nLet’s solve: find the input x^* = 1011_2 = 11 in \\{0, \\ldots, 15\\}. The oracle inverts the phase of exactly |1011\\rangle. We expect \\theta = \\arcsin(1/4) \\approx 0.2527 and k^* = \\lfloor \\pi / (4 \\cdot 0.2527) \\rfloor = 3.\n# Treating this as: teaching snippet.\nimport numpy as np\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nn = 4\nN = 2 ** n\nmarked = 0b1011   # the hidden input\n\n# --- Oracle: flip the phase of |1011&gt; ---\ndef phase_oracle(marked_bits: int, n: int) -&gt; QuantumCircuit:\n    \"\"\"O_f |x&gt; = (-1)^[x == marked] |x&gt;.  Marks exactly one computational-basis state.\"\"\"\n    qc = QuantumCircuit(n, name=\"O_f\")\n    # Put NOTs on the qubits that are 0 in `marked_bits`, so the marked state becomes |1...1&gt;\n    zero_positions = [i for i in range(n) if ((marked_bits &gt;&gt; i) & 1) == 0]\n    for i in zero_positions:\n        qc.x(i)\n    # Multi-controlled Z on |1...1&gt;  (phase-flip only when all qubits are 1)\n    qc.h(n - 1)\n    qc.mcx(list(range(n - 1)), n - 1)\n    qc.h(n - 1)\n    # Undo the X's\n    for i in zero_positions:\n        qc.x(i)\n    return qc\n\n# --- Diffusion operator D = H^n (2|0&gt;&lt;0| - I) H^n ---\ndef diffusion(n: int) -&gt; QuantumCircuit:\n    qc = QuantumCircuit(n, name=\"D\")\n    qc.h(range(n))\n    qc.x(range(n))\n    qc.h(n - 1)\n    qc.mcx(list(range(n - 1)), n - 1)\n    qc.h(n - 1)\n    qc.x(range(n))\n    qc.h(range(n))\n    return qc\n\n# --- Full Grover circuit ---\ntheta = np.arcsin(np.sqrt(1 / N))\nk_star = int(np.floor(np.pi / (4 * theta)))      # 3 iterations for N=16, M=1\nprint(f\"theta = {theta:.4f} rad, optimal iterations k* = {k_star}\")\n\nqc = QuantumCircuit(n, n)\nqc.h(range(n))                                    # uniform superposition |s&gt;\nfor _ in range(k_star):\n    qc.compose(phase_oracle(marked, n), range(n), inplace=True)\n    qc.compose(diffusion(n), range(n), inplace=True)\nqc.measure(range(n), range(n))\n\nsim = AerSimulator()\ncounts = sim.run(qc, shots=4096).result().get_counts()\n\n# Qiskit prints bitstrings with qubit 0 on the RIGHT. Convert to little-endian int.\ncounts_decimal = {int(bits, 2): v for bits, v in counts.items()}\nbest = max(counts_decimal.items(), key=lambda kv: kv[1])\nprint(f\"Most frequent outcome: {best[0]} (binary {best[0]:0{n}b}), count {best[1]} / 4096\")\nprint(f\"Marked input was:      {marked} (binary {marked:0{n}b})\")\nExpected output: the marked state 1011 = 11 wins with roughly \\sin^2(7\\theta) \\approx 0.961 probability, i.e., around 3930 counts out of 4096.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#honest-caveats",
+    "href": "lectures/05-grover.html#honest-caveats",
+    "title": "5 · Grover’s algorithm",
+    "section": "Honest caveats",
+    "text": "Honest caveats\n\nGrover’s O(\\sqrt N) speed-up is quadratic, not exponential. Over structured problems (factoring, discrete log, HHL-style linear systems) quantum algorithms give exponential speedups by exploiting structure; Grover’s advantage is strictly smaller.\nIn NISQ-era hardware, the overhead of implementing the oracle and the multi-controlled-Z in the diffusion operator often eats the quadratic saving. A fair comparison counts gate operations, not oracle queries, and at small N the classical random search typically wins on wallclock time. Grover becomes advantageous only when the oracle is cheap to implement unitarily and N is large enough that \\sqrt{N} oracle calls beats N/2 classical calls after accounting for constants.\nThe optimal iteration count is sharp. Running Grover for more iterations than k^* actively hurts: at 2 k^* iterations the success probability is \\sin^2(\\pi) = 0. If M is unknown, use the BBHT variant (Boyer et al. 1998), not a fixed large iteration count.\nGrover does not give quadratic speed-up for NP-complete problems in general. It gives quadratic speed-up for the oracle-model restriction of an NP problem. Whether NP-complete problems admit better-than-quadratic quantum speed-ups (or any super-polynomial quantum speed-up at all) is the open BQP-vs-NP question.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#references",
+    "href": "lectures/05-grover.html#references",
+    "title": "5 · Grover’s algorithm",
+    "section": "References",
+    "text": "References\n\nGrover, Lov K. “A fast quantum mechanical algorithm for database search.” Proc. 28th Symposium on the Theory of Computing (STOC), pp. 212–219, 1996. arXiv:quant-ph/9605043.\nBennett, C. H., E. Bernstein, G. Brassard & U. V. Vazirani. “Strengths and weaknesses of quantum computing.” SIAM Journal on Computing 26:1510–1523, 1997. The \\Omega(\\sqrt N) lower bound.\nBoyer, M., G. Brassard, P. Høyer & A. Tapp. “Tight bounds on quantum searching.” Fortschritte der Physik 46:493–505, 1998. Exact iteration counts and the unknown-M case.\nAmbainis, Andris. “Quantum lower bounds by quantum arguments.” Journal of Computer and System Sciences 64:750–767, 2002. The adversary-method lower bound.\nNielsen, Michael A. & Isaac L. Chuang. Quantum Computation and Quantum Information. Cambridge, 2010. §6.1 (Grover geometric picture), §6.5 (BBBV lower bound).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
+    ]
+  },
+  {
+    "objectID": "lectures/05-grover.html#next",
+    "href": "lectures/05-grover.html#next",
+    "title": "5 · Grover’s algorithm",
+    "section": "Next",
+    "text": "Next\n→ Lecture 6 · Shor’s algorithm and quantum phase estimation — the exponential speed-up story: QPE as the central subroutine, the reduction of factoring to order-finding, continued fractions to recover the period.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Grover's algorithm"
     ]
   },
   {
@@ -430,7 +1150,127 @@
     "href": "lectures/07-error-correction.html",
     "title": "7 · Quantum error correction",
     "section": "",
-    "text": "To be written: the bit-flip, phase-flip, and Shor nine-qubit codes · stabilizer formalism · the surface code · threshold theorem (Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek) · fault-tolerant universal gate sets · logical vs physical qubits.\nReturn to the course home · or go to Lab 1 · Qiskit first contact.\n\n\n\n\n\n Back to top",
+    "text": "By the end of this page you’ll be able to:\n\nExplain why classical error-correction intuition (triple each bit, majority-vote) does not transfer naively to qubits, and what gets added to make it work.\nEncode / detect / correct in the 3-qubit bit-flip and phase-flip codes, and explain why the phase-flip code is the bit-flip code conjugated by Hadamards.\nState the Shor 9-qubit code as a concatenation of the two and argue it corrects arbitrary single-qubit errors.\nWrite down the stabilizer generators of each of these codes, and interpret the syndrome of a generator measurement.\nSimulate the 3-qubit bit-flip code in Qiskit 2.x.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#what-youll-get-from-this-lecture",
+    "href": "lectures/07-error-correction.html#what-youll-get-from-this-lecture",
+    "title": "7 · Quantum error correction",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nExplain why classical error-correction intuition (triple each bit, majority-vote) does not transfer naively to qubits, and what gets added to make it work.\nEncode / detect / correct in the 3-qubit bit-flip and phase-flip codes, and explain why the phase-flip code is the bit-flip code conjugated by Hadamards.\nState the Shor 9-qubit code as a concatenation of the two and argue it corrects arbitrary single-qubit errors.\nWrite down the stabilizer generators of each of these codes, and interpret the syndrome of a generator measurement.\nSimulate the 3-qubit bit-flip code in Qiskit 2.x.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#why-qubits-need-more-than-majority-vote",
+    "href": "lectures/07-error-correction.html#why-qubits-need-more-than-majority-vote",
+    "title": "7 · Quantum error correction",
+    "section": "Why qubits need more than majority vote",
+    "text": "Why qubits need more than majority vote\nClassically, the natural code against noisy bits is repetition: encode 0 \\mapsto 000 and 1 \\mapsto 111; after transmission, majority-vote. This resists a single bit-flip.\nThree complications hit when we try this on qubits:\n\nNo-cloning. We cannot copy |\\psi\\rangle into three identical qubits. The encoding map must be a unitary that takes |\\psi\\rangle \\otimes |00\\rangle into an entangled state carrying |\\psi\\rangle on the codespace.\nContinuous error space. A noisy qubit does not experience a single discrete bit-flip; it experiences an arbitrary unitary rotation (coherent noise) or a mixing by the environment (incoherent noise). The error set is continuous, and we have to hope that detecting discrete errors suffices.\nMeasurement disturbs. We cannot directly measure a qubit to decide whether to flip it back — that destroys the superposition. Error detection must proceed through syndrome measurements that extract the error, not the logical state.\n\nThe theory of quantum error correction solves all three. The mechanisms you’ll see below are: - Encoding into a subspace rather than copies. - The digitisation of errors: arbitrary errors on a protected qubit are linear combinations of Pauli errors; if the code corrects each Pauli, it corrects their superpositions. - Syndrome measurement via ancilla qubits that only see what error happened, not what state was encoded.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#qubit-bit-flip-code",
+    "href": "lectures/07-error-correction.html#qubit-bit-flip-code",
+    "title": "7 · Quantum error correction",
+    "section": "3-qubit bit-flip code",
+    "text": "3-qubit bit-flip code\nEncoding. \n|0\\rangle_L = |000\\rangle, \\qquad |1\\rangle_L = |111\\rangle, \\qquad \\alpha|0\\rangle + \\beta|1\\rangle \\;\\mapsto\\; \\alpha|000\\rangle + \\beta|111\\rangle.\n The encoding circuit is two CNOTs from the data qubit to two fresh |0\\rangle ancillas.\nError model. Suppose exactly one of the three physical qubits undergoes X_i (bit-flip) for some i \\in \\{1, 2, 3\\}, or no error occurs.\nSyndrome measurement. Measure the two parity operators \nS_1 = Z_1 Z_2, \\qquad S_2 = Z_2 Z_3.\n These commute with each other and with the encoding (Z_i Z_j has eigenvalue +1 on |000\\rangle and |111\\rangle), so measuring them does not disturb the codespace. Their outcomes locate the error:\n\n\n\n(S_1, S_2)\nError\n\n\n\n\n(+1, +1)\nno error\n\n\n(-1, +1)\nX_1\n\n\n(-1, -1)\nX_2\n\n\n(+1, -1)\nX_3\n\n\n\nApply X_i to the identified qubit to restore the encoded state.\nWhat it misses. A phase-flip Z_i leaves the codespace invariant: Z_1 (\\alpha |000\\rangle + \\beta|111\\rangle) = \\alpha|000\\rangle - \\beta|111\\rangle — same subspace, different logical state. The syndrome measurements return (+1, +1) and the error goes undetected.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#qubit-phase-flip-code",
+    "href": "lectures/07-error-correction.html#qubit-phase-flip-code",
+    "title": "7 · Quantum error correction",
+    "section": "3-qubit phase-flip code",
+    "text": "3-qubit phase-flip code\nEncoding. \n|0\\rangle_L = |+++\\rangle, \\qquad |1\\rangle_L = |---\\rangle,\n where |\\pm\\rangle = \\tfrac{1}{\\sqrt 2}(|0\\rangle \\pm |1\\rangle). Equivalently, apply H^{\\otimes 3} after the bit-flip encoder — the phase-flip code is the Hadamard-conjugate of the bit-flip code.\nWhy. Hadamard swaps X \\leftrightarrow Z: H X H = Z and H Z H = X. So an error X_i in the bit-flip picture is an error Z_i in the phase-flip picture. Each side corrects the other side’s blind spot.\nStabilizers. \nS_1 = X_1 X_2, \\qquad S_2 = X_2 X_3.\n Syndrome measurement is the Hadamard-conjugate of the bit-flip case.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#shor-9-qubit-code",
+    "href": "lectures/07-error-correction.html#shor-9-qubit-code",
+    "title": "7 · Quantum error correction",
+    "section": "Shor 9-qubit code",
+    "text": "Shor 9-qubit code\nConcatenate: encode one logical qubit into three “outer” qubits via the phase-flip code, then encode each of those three into three “inner” qubits via the bit-flip code. Result: 9 physical qubits per logical qubit.\nLogical basis. \n|0\\rangle_L = \\tfrac{1}{2 \\sqrt 2}\\big(|000\\rangle + |111\\rangle\\big)\\big(|000\\rangle + |111\\rangle\\big)\\big(|000\\rangle + |111\\rangle\\big),\n \n|1\\rangle_L = \\tfrac{1}{2\\sqrt 2}\\big(|000\\rangle - |111\\rangle\\big)\\big(|000\\rangle - |111\\rangle\\big)\\big(|000\\rangle - |111\\rangle\\big).\n\nWhat it corrects. Any single-qubit Pauli error \\{I, X_i, Y_i, Z_i\\} on any one of the 9 qubits. Since Y = iXZ and the inner codes correct X while the outer code corrects Z, both pieces of Y are caught.\nDigitisation of errors. A general single-qubit error — any trace-preserving quantum operation acting on one of the 9 qubits — is a linear combination of Pauli errors. Linearity plus the fact that Shor’s code distinguishes the four Pauli-syndrome subspaces means that measuring the syndrome projects the error onto a discrete Pauli, which the code then corrects. This is why discrete Pauli-error correction suffices for continuous noise — the single deep observation at the heart of Knill–Laflamme (1997).\nResource cost. 9 physical qubits per logical qubit; 8 stabilizer generators (so 8 syndrome bits per round of error detection); encoding circuit depth O(1); stabilizer-measurement circuit depth per round is a handful of CNOTs plus an ancilla readout, with total overhead per protected logical gate running to tens of physical operations on current experimental codes. Shor’s code is useful pedagogically; on real hardware the surface code (distance-d variant uses \\approx 2d^2 physical qubits and tolerates d/2 errors) is the standard because of its 2D-local structure and \\approx 1\\% error threshold.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#stabilizer-formalism",
+    "href": "lectures/07-error-correction.html#stabilizer-formalism",
+    "title": "7 · Quantum error correction",
+    "section": "Stabilizer formalism",
+    "text": "Stabilizer formalism\nDefinition. A stabilizer code on n qubits is specified by an abelian subgroup \\mathcal S of the Pauli group \\mathcal P_n that does not contain -I. The codespace is the joint +1-eigenspace of all elements of \\mathcal S: \n\\mathcal C = \\{\\, |\\psi\\rangle : S|\\psi\\rangle = |\\psi\\rangle \\text{ for all } S \\in \\mathcal S \\,\\}.\n\nGenerators. \\mathcal S is specified by k independent generators g_1, \\ldots, g_k with g_i g_j = g_j g_i. The codespace has dimension 2^{n - k} — encoding n - k logical qubits.\nSyndrome measurement. For each generator g_i, measure it (via a standard ancilla-and-CNOT gadget). The k-bit outcome is the syndrome. A Pauli error E not in \\mathcal S anticommutes with at least one g_i; the syndrome bits where E anticommutes flip. Different error classes give different syndromes.\nThe three codes above as stabilizer codes.\n\n\n\n\n\n\n\n\n\nCode\nn\nk\nGenerators\n\n\n\n\nBit-flip\n3\n2\nZ_1 Z_2,\\ Z_2 Z_3\n\n\nPhase-flip\n3\n2\nX_1 X_2,\\ X_2 X_3\n\n\nShor 9\n9\n8\nZ_1 Z_2,\\ Z_2 Z_3,\\ Z_4 Z_5,\\ Z_5 Z_6,\\ Z_7 Z_8,\\ Z_8 Z_9,\\ X_1 X_2 X_3 X_4 X_5 X_6,\\ X_4 X_5 X_6 X_7 X_8 X_9\n\n\n\nShor 9 encodes 9 - 8 = 1 logical qubit, as expected.\nWhy stabilizers? The formalism scales. The Gottesman–Knill theorem (Gottesman 1998) says that Clifford circuits on stabilizer states are efficiently classically simulable by tracking the stabilizer group rather than the exponentially-large state vector; the same tracking powers large-scale fault-tolerant-qubit designs. Every known practical code — surface code, colour codes, Bacon–Shor, Steane 7-qubit — is a stabilizer code.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#in-qiskit-2.x-the-bit-flip-code",
+    "href": "lectures/07-error-correction.html#in-qiskit-2.x-the-bit-flip-code",
+    "title": "7 · Quantum error correction",
+    "section": "In Qiskit 2.x — the bit-flip code",
+    "text": "In Qiskit 2.x — the bit-flip code\n# Treating this as: teaching snippet.\nimport numpy as np\nfrom qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister\nfrom qiskit_aer import AerSimulator\n\n# 3 data qubits + 2 syndrome ancillas\ndata = QuantumRegister(3, \"d\")\nsynd = QuantumRegister(2, \"s\")\nc_synd = ClassicalRegister(2, \"cs\")\nc_out  = ClassicalRegister(1, \"co\")\nqc = QuantumCircuit(data, synd, c_synd, c_out)\n\n# (1) Prepare arbitrary |psi&gt; on data[0]: R_y(theta) |0&gt;\ntheta = 0.7\nqc.ry(theta, data[0])\n\n# (2) Encode via two CNOTs: |psi&gt;|00&gt; -&gt; alpha|000&gt; + beta|111&gt;\nqc.cx(data[0], data[1])\nqc.cx(data[0], data[2])\n\n# (3) Inject a single bit-flip error on data[1] (for the demo)\nqc.x(data[1])\n\n# (4) Measure stabilizers Z1Z2 and Z2Z3 via ancillas\n#     Standard gadget: ancilla in |0&gt;, two CNOTs from data onto ancilla, measure ancilla.\nqc.cx(data[0], synd[0]); qc.cx(data[1], synd[0])   # parity of (d0, d1) -&gt; synd[0]\nqc.cx(data[1], synd[1]); qc.cx(data[2], synd[1])   # parity of (d1, d2) -&gt; synd[1]\nqc.measure(synd[0], c_synd[0])\nqc.measure(synd[1], c_synd[1])\n\n# (5) Classically-conditioned correction\n# Syndrome (c_synd[1], c_synd[0]) = (0, 0): no error\n#                                   (0, 1): X on data[0]   -- apply X_0\n#                                   (1, 1): X on data[1]   -- apply X_1\n#                                   (1, 0): X on data[2]   -- apply X_2\nwith qc.if_test((c_synd, 0b01)):\n    qc.x(data[0])\nwith qc.if_test((c_synd, 0b11)):\n    qc.x(data[1])\nwith qc.if_test((c_synd, 0b10)):\n    qc.x(data[2])\n\n# (6) Decode (inverse of the encoder) and read data[0] back\nqc.cx(data[0], data[2])\nqc.cx(data[0], data[1])\nqc.measure(data[0], c_out[0])\n\nsim = AerSimulator()\n# Run many shots: decoded output should match the measurement distribution\n# of the un-encoded |psi&gt; = R_y(theta)|0&gt;, i.e. P(1) = sin^2(theta/2).\ncounts = sim.run(qc, shots=8192).result().get_counts()\n\n# Marginalise over syndrome bits\np1 = sum(v for k, v in counts.items() if k.startswith(\"1\")) / 8192\nprint(f\"P(1) after error-correct + decode: {p1:.3f}\")\nprint(f\"P(1) expected (no error):          {np.sin(theta/2)**2:.3f}\")\nWith the single injected X_1 error, the syndrome identifies the location, the conditional correction undoes the flip, and the decoded qubit reproduces the original P(1) = \\sin^2(\\theta/2) statistics. Change the injected error to Z_1 and the code fails silently — the phase flip goes undetected, as advertised.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#honest-caveats",
+    "href": "lectures/07-error-correction.html#honest-caveats",
+    "title": "7 · Quantum error correction",
+    "section": "Honest caveats",
+    "text": "Honest caveats\n\nThe codes in this lecture tolerate one error on one qubit. Real hardware experiences correlated errors, measurement errors, and higher-weight errors at nonzero rates. The practically relevant codes — surface code (Kitaev 2003), colour codes, Bacon–Shor (Bacon 2006) — are stabilizer codes tolerating (d - 1)/2 errors at code distance d, with d scalable at the cost of more physical qubits.\nThe threshold theorem (Aharonov & Ben-Or 1997; Kitaev 1997; Knill, Laflamme & Zurek 1998) says that below some physical error rate p_{\\text{th}}, logical error can be suppressed to any desired level by scaling code distance. For the surface code p_{\\text{th}} \\approx 1\\%; superconducting and trapped-ion platforms are now operating around this threshold on demonstration-scale experiments (Google’s Willow 2024 reports distance-5 and distance-7 surface codes operating below threshold, with logical error rates halving as distance increases — see Acharya et al., Google Quantum AI, arXiv:2408.13687).\nUniversal fault-tolerant computation needs a non-Clifford gate (e.g., T) alongside the Cliffords. T is typically implemented via magic state distillation — an expensive overhead, often the dominant cost of a fault-tolerant Shor-scale computation.\nAncilla reuse, mid-circuit measurement latency, and classical-control wiring all complicate the clean textbook story above. The gap between “code works in theory” and “code suppresses errors on this physical device” closed only recently, and remains hardware-stack specific.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#references",
+    "href": "lectures/07-error-correction.html#references",
+    "title": "7 · Quantum error correction",
+    "section": "References",
+    "text": "References\n\nShor, Peter W. “Scheme for reducing decoherence in quantum computer memory.” Physical Review A 52:R2493, 1995. The 9-qubit code.\nSteane, Andrew. “Multiple particle interference and quantum error correction.” Proceedings of the Royal Society A 452:2551–2577, 1996. The 7-qubit code and the CSS construction.\nGottesman, Daniel. Stabilizer Codes and Quantum Error Correction. PhD thesis, Caltech, 1997. arXiv:quant-ph/9705052. The canonical reference for the stabilizer formalism.\nKnill, Emanuel & Raymond Laflamme. “Theory of quantum error-correcting codes.” Physical Review A 55:900, 1997. The general existence / recovery theorem.\nAharonov, Dorit & Michael Ben-Or. “Fault-tolerant quantum computation with constant error.” Proc. 29th ACM STOC, pp. 176–188, 1997. arXiv:quant-ph/9906129. The threshold theorem.\nKitaev, Alexei Yu. “Fault-tolerant quantum computation by anyons.” Annals of Physics 303:2–30, 2003. The surface code.\nNielsen, Michael A. & Isaac L. Chuang. Quantum Computation and Quantum Information. Cambridge, 2010. Chapter 10 (quantum error correction), including the 3-qubit codes, Shor 9, stabilizer formalism, and CSS codes.\nPreskill, John. Lecture Notes on Quantum Computation, Ph229, Chapter 7. http://theory.caltech.edu/~preskill/ph229/.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "7 · Quantum error correction"
+    ]
+  },
+  {
+    "objectID": "lectures/07-error-correction.html#next",
+    "href": "lectures/07-error-correction.html#next",
+    "title": "7 · Quantum error correction",
+    "section": "Next",
+    "text": "Next\nReturn to the course home, work through Lab 1 · Qiskit first contact, or browse the 12-exercise bank.",
     "crumbs": [
       "Overview",
       "Lectures",

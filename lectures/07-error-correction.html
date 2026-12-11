@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="AIRINA Labs">
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-11">
+<meta name="description" content="The 3-qubit bit-flip and phase-flip codes, the Shor 9-qubit code, and the stabilizer formalism — codespaces, generators, syndrome measurement, and a Qiskit demonstration on the bit-flip code.">
 
 <title>7 · Quantum error correction – Quantum Computing — AIRINA Labs</title>
 <style>
@@ -119,6 +120,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
 
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
@@ -320,7 +364,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
         <li>
     <a class="dropdown-item" href="../lectures/01-qubits-and-gates.html">
- <span class="dropdown-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="dropdown-text">1 · Qubits, states, and single-qubit gates</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/02-circuits.html">
@@ -328,7 +372,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/03-entanglement.html">
- <span class="dropdown-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="dropdown-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/04-teleportation.html">
@@ -336,7 +380,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/05-grover.html">
- <span class="dropdown-text">5 · Grover’s search algorithm</span></a>
+ <span class="dropdown-text">5 · Grover’s algorithm</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/06-shor-phase-estimation.html">
@@ -435,7 +479,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/01-qubits-and-gates.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="menu-text">1 · Qubits, states, and single-qubit gates</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -447,7 +491,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/03-entanglement.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="menu-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -459,7 +503,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/05-grover.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5 · Grover’s search algorithm</span></a>
+ <span class="menu-text">5 · Grover’s algorithm</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -519,8 +563,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#why-qubits-need-more-than-majority-vote" id="toc-why-qubits-need-more-than-majority-vote" class="nav-link" data-scroll-target="#why-qubits-need-more-than-majority-vote">Why qubits need more than majority vote</a></li>
+  <li><a href="#qubit-bit-flip-code" id="toc-qubit-bit-flip-code" class="nav-link" data-scroll-target="#qubit-bit-flip-code">3-qubit bit-flip code</a></li>
+  <li><a href="#qubit-phase-flip-code" id="toc-qubit-phase-flip-code" class="nav-link" data-scroll-target="#qubit-phase-flip-code">3-qubit phase-flip code</a></li>
+  <li><a href="#shor-9-qubit-code" id="toc-shor-9-qubit-code" class="nav-link" data-scroll-target="#shor-9-qubit-code">Shor 9-qubit code</a></li>
+  <li><a href="#stabilizer-formalism" id="toc-stabilizer-formalism" class="nav-link" data-scroll-target="#stabilizer-formalism">Stabilizer formalism</a></li>
+  <li><a href="#in-qiskit-2.x-the-bit-flip-code" id="toc-in-qiskit-2.x-the-bit-flip-code" class="nav-link" data-scroll-target="#in-qiskit-2.x-the-bit-flip-code">In Qiskit 2.x — the bit-flip code</a></li>
+  <li><a href="#honest-caveats" id="toc-honest-caveats" class="nav-link" data-scroll-target="#honest-caveats">Honest caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/07-error-correction.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -532,6 +591,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p class="subtitle lead">How a scalable quantum computer survives decoherence</p>
 </div>
 
+<div>
+  <div class="description">
+    The 3-qubit bit-flip and phase-flip codes, the Shor 9-qubit code, and the stabilizer formalism — codespaces, generators, syndrome measurement, and a Qiskit demonstration on the bit-flip code.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -546,7 +610,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -558,12 +622,225 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><em>To be written: the bit-flip, phase-flip, and Shor nine-qubit codes · stabilizer formalism · the surface code · threshold theorem (Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek) · fault-tolerant universal gate sets · logical vs physical qubits.</em></p>
-<p>Return to the <a href="../index.html">course home</a> · or go to <a href="../labs/01-qiskit-first-contact.html">Lab 1 · Qiskit first contact</a>.</p>
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>Explain why classical error-correction intuition (triple each bit, majority-vote) does not transfer naively to qubits, and what gets added to make it work.</li>
+<li>Encode / detect / correct in the 3-qubit bit-flip and phase-flip codes, and explain why the phase-flip code is the bit-flip code conjugated by Hadamards.</li>
+<li>State the Shor 9-qubit code as a concatenation of the two and argue it corrects arbitrary single-qubit errors.</li>
+<li>Write down the stabilizer generators of each of these codes, and interpret the syndrome of a generator measurement.</li>
+<li>Simulate the 3-qubit bit-flip code in Qiskit 2.x.</li>
+</ul>
+</section>
+<section id="why-qubits-need-more-than-majority-vote" class="level2">
+<h2 class="anchored" data-anchor-id="why-qubits-need-more-than-majority-vote">Why qubits need more than majority vote</h2>
+<p>Classically, the natural code against noisy bits is repetition: encode <span class="math inline">0 \mapsto 000</span> and <span class="math inline">1 \mapsto 111</span>; after transmission, majority-vote. This resists a single bit-flip.</p>
+<p>Three complications hit when we try this on qubits:</p>
+<ol type="1">
+<li><strong>No-cloning.</strong> We cannot <em>copy</em> <span class="math inline">|\psi\rangle</span> into three identical qubits. The encoding map must be a unitary that takes <span class="math inline">|\psi\rangle \otimes |00\rangle</span> into an entangled state carrying <span class="math inline">|\psi\rangle</span> on the codespace.</li>
+<li><strong>Continuous error space.</strong> A noisy qubit does not experience a single discrete bit-flip; it experiences an arbitrary unitary rotation (coherent noise) or a mixing by the environment (incoherent noise). The error set is continuous, and we have to hope that detecting discrete errors suffices.</li>
+<li><strong>Measurement disturbs.</strong> We cannot directly measure a qubit to decide whether to flip it back — that destroys the superposition. Error detection must proceed through syndrome measurements that extract the error, not the logical state.</li>
+</ol>
+<p>The theory of quantum error correction solves all three. The mechanisms you’ll see below are: - Encoding into a <em>subspace</em> rather than copies. - The <strong>digitisation of errors</strong>: arbitrary errors on a protected qubit are linear combinations of Pauli errors; if the code corrects each Pauli, it corrects their superpositions. - <strong>Syndrome measurement</strong> via ancilla qubits that only see what error happened, not what state was encoded.</p>
+</section>
+<section id="qubit-bit-flip-code" class="level2">
+<h2 class="anchored" data-anchor-id="qubit-bit-flip-code">3-qubit bit-flip code</h2>
+<p><strong>Encoding.</strong> <span class="math display">
+|0\rangle_L = |000\rangle, \qquad |1\rangle_L = |111\rangle, \qquad \alpha|0\rangle + \beta|1\rangle \;\mapsto\; \alpha|000\rangle + \beta|111\rangle.
+</span> The encoding circuit is two CNOTs from the data qubit to two fresh <span class="math inline">|0\rangle</span> ancillas.</p>
+<p><strong>Error model.</strong> Suppose exactly one of the three physical qubits undergoes <span class="math inline">X_i</span> (bit-flip) for some <span class="math inline">i \in \{1, 2, 3\}</span>, or no error occurs.</p>
+<p><strong>Syndrome measurement.</strong> Measure the two parity operators <span class="math display">
+S_1 = Z_1 Z_2, \qquad S_2 = Z_2 Z_3.
+</span> These commute with each other and with the encoding (<span class="math inline">Z_i Z_j</span> has eigenvalue <span class="math inline">+1</span> on <span class="math inline">|000\rangle</span> and <span class="math inline">|111\rangle</span>), so measuring them does not disturb the codespace. Their outcomes locate the error:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">(S_1, S_2)</span></th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">(+1, +1)</span></td>
+<td>no error</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">(-1, +1)</span></td>
+<td><span class="math inline">X_1</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">(-1, -1)</span></td>
+<td><span class="math inline">X_2</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">(+1, -1)</span></td>
+<td><span class="math inline">X_3</span></td>
+</tr>
+</tbody>
+</table>
+<p>Apply <span class="math inline">X_i</span> to the identified qubit to restore the encoded state.</p>
+<p><strong>What it misses.</strong> A phase-flip <span class="math inline">Z_i</span> leaves the codespace invariant: <span class="math inline">Z_1 (\alpha |000\rangle + \beta|111\rangle) = \alpha|000\rangle - \beta|111\rangle</span> — same subspace, different logical state. The syndrome measurements return <span class="math inline">(+1, +1)</span> and the error goes undetected.</p>
+</section>
+<section id="qubit-phase-flip-code" class="level2">
+<h2 class="anchored" data-anchor-id="qubit-phase-flip-code">3-qubit phase-flip code</h2>
+<p><strong>Encoding.</strong> <span class="math display">
+|0\rangle_L = |+++\rangle, \qquad |1\rangle_L = |---\rangle,
+</span> where <span class="math inline">|\pm\rangle = \tfrac{1}{\sqrt 2}(|0\rangle \pm |1\rangle)</span>. Equivalently, apply <span class="math inline">H^{\otimes 3}</span> after the bit-flip encoder — the phase-flip code is the <strong>Hadamard-conjugate</strong> of the bit-flip code.</p>
+<p><strong>Why.</strong> Hadamard swaps <span class="math inline">X \leftrightarrow Z</span>: <span class="math inline">H X H = Z</span> and <span class="math inline">H Z H = X</span>. So an error <span class="math inline">X_i</span> in the bit-flip picture is an error <span class="math inline">Z_i</span> in the phase-flip picture. Each side corrects the other side’s blind spot.</p>
+<p><strong>Stabilizers.</strong> <span class="math display">
+S_1 = X_1 X_2, \qquad S_2 = X_2 X_3.
+</span> Syndrome measurement is the Hadamard-conjugate of the bit-flip case.</p>
+</section>
+<section id="shor-9-qubit-code" class="level2">
+<h2 class="anchored" data-anchor-id="shor-9-qubit-code">Shor 9-qubit code</h2>
+<p>Concatenate: encode one logical qubit into three “outer” qubits via the phase-flip code, then encode each of those three into three “inner” qubits via the bit-flip code. Result: 9 physical qubits per logical qubit.</p>
+<p><strong>Logical basis.</strong> <span class="math display">
+|0\rangle_L = \tfrac{1}{2 \sqrt 2}\big(|000\rangle + |111\rangle\big)\big(|000\rangle + |111\rangle\big)\big(|000\rangle + |111\rangle\big),
+</span> <span class="math display">
+|1\rangle_L = \tfrac{1}{2\sqrt 2}\big(|000\rangle - |111\rangle\big)\big(|000\rangle - |111\rangle\big)\big(|000\rangle - |111\rangle\big).
+</span></p>
+<p><strong>What it corrects.</strong> Any <strong>single-qubit</strong> Pauli error <span class="math inline">\{I, X_i, Y_i, Z_i\}</span> on any one of the 9 qubits. Since <span class="math inline">Y = iXZ</span> and the inner codes correct <span class="math inline">X</span> while the outer code corrects <span class="math inline">Z</span>, both pieces of <span class="math inline">Y</span> are caught.</p>
+<p><strong>Digitisation of errors.</strong> A general single-qubit error — any trace-preserving quantum operation acting on one of the 9 qubits — is a linear combination of Pauli errors. Linearity plus the fact that Shor’s code distinguishes the four Pauli-syndrome subspaces means that measuring the syndrome <em>projects</em> the error onto a discrete Pauli, which the code then corrects. This is why discrete Pauli-error correction suffices for continuous noise — the single deep observation at the heart of Knill–Laflamme (1997).</p>
+<p><strong>Resource cost.</strong> 9 physical qubits per logical qubit; 8 stabilizer generators (so 8 syndrome bits per round of error detection); encoding circuit depth <span class="math inline">O(1)</span>; stabilizer-measurement circuit depth per round is a handful of CNOTs plus an ancilla readout, with total overhead per protected logical gate running to tens of physical operations on current experimental codes. Shor’s code is useful pedagogically; on real hardware the <strong>surface code</strong> (distance-<span class="math inline">d</span> variant uses <span class="math inline">\approx 2d^2</span> physical qubits and tolerates <span class="math inline">d/2</span> errors) is the standard because of its 2D-local structure and <span class="math inline">\approx 1\%</span> error threshold.</p>
+</section>
+<section id="stabilizer-formalism" class="level2">
+<h2 class="anchored" data-anchor-id="stabilizer-formalism">Stabilizer formalism</h2>
+<p><strong>Definition.</strong> A <strong>stabilizer code</strong> on <span class="math inline">n</span> qubits is specified by an abelian subgroup <span class="math inline">\mathcal S</span> of the Pauli group <span class="math inline">\mathcal P_n</span> that does <em>not</em> contain <span class="math inline">-I</span>. The <strong>codespace</strong> is the joint <span class="math inline">+1</span>-eigenspace of all elements of <span class="math inline">\mathcal S</span>: <span class="math display">
+\mathcal C = \{\, |\psi\rangle : S|\psi\rangle = |\psi\rangle \text{ for all } S \in \mathcal S \,\}.
+</span></p>
+<p><strong>Generators.</strong> <span class="math inline">\mathcal S</span> is specified by <span class="math inline">k</span> independent generators <span class="math inline">g_1, \ldots, g_k</span> with <span class="math inline">g_i g_j = g_j g_i</span>. The codespace has dimension <span class="math inline">2^{n - k}</span> — encoding <span class="math inline">n - k</span> logical qubits.</p>
+<p><strong>Syndrome measurement.</strong> For each generator <span class="math inline">g_i</span>, measure it (via a standard ancilla-and-CNOT gadget). The <span class="math inline">k</span>-bit outcome is the <strong>syndrome</strong>. A Pauli error <span class="math inline">E</span> not in <span class="math inline">\mathcal S</span> anticommutes with at least one <span class="math inline">g_i</span>; the syndrome bits where <span class="math inline">E</span> anticommutes flip. Different error classes give different syndromes.</p>
+<p><strong>The three codes above as stabilizer codes.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Code</th>
+<th><span class="math inline">n</span></th>
+<th><span class="math inline">k</span></th>
+<th>Generators</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bit-flip</td>
+<td>3</td>
+<td>2</td>
+<td><span class="math inline">Z_1 Z_2,\ Z_2 Z_3</span></td>
+</tr>
+<tr class="even">
+<td>Phase-flip</td>
+<td>3</td>
+<td>2</td>
+<td><span class="math inline">X_1 X_2,\ X_2 X_3</span></td>
+</tr>
+<tr class="odd">
+<td>Shor 9</td>
+<td>9</td>
+<td>8</td>
+<td><span class="math inline">Z_1 Z_2,\ Z_2 Z_3,\ Z_4 Z_5,\ Z_5 Z_6,\ Z_7 Z_8,\ Z_8 Z_9,\ X_1 X_2 X_3 X_4 X_5 X_6,\ X_4 X_5 X_6 X_7 X_8 X_9</span></td>
+</tr>
+</tbody>
+</table>
+<p>Shor 9 encodes <span class="math inline">9 - 8 = 1</span> logical qubit, as expected.</p>
+<p><strong>Why stabilizers?</strong> The formalism scales. The Gottesman–Knill theorem (Gottesman 1998) says that Clifford circuits on stabilizer states are efficiently classically simulable by tracking the stabilizer group rather than the exponentially-large state vector; the same tracking powers large-scale fault-tolerant-qubit designs. Every known practical code — surface code, colour codes, Bacon–Shor, Steane 7-qubit — is a stabilizer code.</p>
+</section>
+<section id="in-qiskit-2.x-the-bit-flip-code" class="level2">
+<h2 class="anchored" data-anchor-id="in-qiskit-2.x-the-bit-flip-code">In Qiskit 2.x — the bit-flip code</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit, QuantumRegister, ClassicalRegister</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 3 data qubits + 2 syndrome ancillas</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> QuantumRegister(<span class="dv">3</span>, <span class="st">"d"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>synd <span class="op">=</span> QuantumRegister(<span class="dv">2</span>, <span class="st">"s"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>c_synd <span class="op">=</span> ClassicalRegister(<span class="dv">2</span>, <span class="st">"cs"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>c_out  <span class="op">=</span> ClassicalRegister(<span class="dv">1</span>, <span class="st">"co"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(data, synd, c_synd, c_out)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># (1) Prepare arbitrary |psi&gt; on data[0]: R_y(theta) |0&gt;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> <span class="fl">0.7</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>qc.ry(theta, data[<span class="dv">0</span>])</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># (2) Encode via two CNOTs: |psi&gt;|00&gt; -&gt; alpha|000&gt; + beta|111&gt;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], data[<span class="dv">1</span>])</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], data[<span class="dv">2</span>])</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co"># (3) Inject a single bit-flip error on data[1] (for the demo)</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>qc.x(data[<span class="dv">1</span>])</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># (4) Measure stabilizers Z1Z2 and Z2Z3 via ancillas</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co">#     Standard gadget: ancilla in |0&gt;, two CNOTs from data onto ancilla, measure ancilla.</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], synd[<span class="dv">0</span>])<span class="op">;</span> qc.cx(data[<span class="dv">1</span>], synd[<span class="dv">0</span>])   <span class="co"># parity of (d0, d1) -&gt; synd[0]</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">1</span>], synd[<span class="dv">1</span>])<span class="op">;</span> qc.cx(data[<span class="dv">2</span>], synd[<span class="dv">1</span>])   <span class="co"># parity of (d1, d2) -&gt; synd[1]</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>qc.measure(synd[<span class="dv">0</span>], c_synd[<span class="dv">0</span>])</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>qc.measure(synd[<span class="dv">1</span>], c_synd[<span class="dv">1</span>])</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="co"># (5) Classically-conditioned correction</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Syndrome (c_synd[1], c_synd[0]) = (0, 0): no error</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co">#                                   (0, 1): X on data[0]   -- apply X_0</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co">#                                   (1, 1): X on data[1]   -- apply X_1</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="co">#                                   (1, 0): X on data[2]   -- apply X_2</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((c_synd, <span class="bn">0b01</span>)):</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    qc.x(data[<span class="dv">0</span>])</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((c_synd, <span class="bn">0b11</span>)):</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    qc.x(data[<span class="dv">1</span>])</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((c_synd, <span class="bn">0b10</span>)):</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    qc.x(data[<span class="dv">2</span>])</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="co"># (6) Decode (inverse of the encoder) and read data[0] back</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], data[<span class="dv">2</span>])</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], data[<span class="dv">1</span>])</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>qc.measure(data[<span class="dv">0</span>], c_out[<span class="dv">0</span>])</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="co"># Run many shots: decoded output should match the measurement distribution</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="co"># of the un-encoded |psi&gt; = R_y(theta)|0&gt;, i.e. P(1) = sin^2(theta/2).</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">8192</span>).result().get_counts()</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="co"># Marginalise over syndrome bits</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>p1 <span class="op">=</span> <span class="bu">sum</span>(v <span class="cf">for</span> k, v <span class="kw">in</span> counts.items() <span class="cf">if</span> k.startswith(<span class="st">"1"</span>)) <span class="op">/</span> <span class="dv">8192</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"P(1) after error-correct + decode: </span><span class="sc">{</span>p1<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"P(1) expected (no error):          </span><span class="sc">{</span>np<span class="sc">.</span>sin(theta<span class="op">/</span><span class="dv">2</span>)<span class="op">**</span><span class="dv">2</span><span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>With the single injected <span class="math inline">X_1</span> error, the syndrome identifies the location, the conditional correction undoes the flip, and the decoded qubit reproduces the original <span class="math inline">P(1) = \sin^2(\theta/2)</span> statistics. Change the injected error to <span class="math inline">Z_1</span> and the code fails silently — the phase flip goes undetected, as advertised.</p>
+</section>
+<section id="honest-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="honest-caveats">Honest caveats</h2>
+<ul>
+<li>The codes in this lecture tolerate <strong>one</strong> error on <strong>one</strong> qubit. Real hardware experiences correlated errors, measurement errors, and higher-weight errors at nonzero rates. The practically relevant codes — surface code (Kitaev 2003), colour codes, Bacon–Shor (Bacon 2006) — are stabilizer codes tolerating <span class="math inline">(d - 1)/2</span> errors at code distance <span class="math inline">d</span>, with <span class="math inline">d</span> scalable at the cost of more physical qubits.</li>
+<li>The <strong>threshold theorem</strong> (Aharonov &amp; Ben-Or 1997; Kitaev 1997; Knill, Laflamme &amp; Zurek 1998) says that <em>below</em> some physical error rate <span class="math inline">p_{\text{th}}</span>, logical error can be suppressed to any desired level by scaling code distance. For the surface code <span class="math inline">p_{\text{th}} \approx 1\%</span>; superconducting and trapped-ion platforms are now operating around this threshold on demonstration-scale experiments (Google’s Willow 2024 reports distance-5 and distance-7 surface codes operating below threshold, with logical error rates halving as distance increases — see Acharya et al., Google Quantum AI, arXiv:2408.13687).</li>
+<li>Universal fault-tolerant computation needs a non-Clifford gate (e.g., <span class="math inline">T</span>) alongside the Cliffords. <span class="math inline">T</span> is typically implemented via <strong>magic state distillation</strong> — an expensive overhead, often the dominant cost of a fault-tolerant Shor-scale computation.</li>
+<li>Ancilla reuse, mid-circuit measurement latency, and classical-control wiring all complicate the clean textbook story above. The gap between “code works in theory” and “code suppresses errors on this physical device” closed only recently, and remains hardware-stack specific.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Shor, Peter W.</strong> “Scheme for reducing decoherence in quantum computer memory.” <em>Physical Review A</em> 52:R2493, 1995. The 9-qubit code.</li>
+<li><strong>Steane, Andrew.</strong> “Multiple particle interference and quantum error correction.” <em>Proceedings of the Royal Society A</em> 452:2551–2577, 1996. The 7-qubit code and the CSS construction.</li>
+<li><strong>Gottesman, Daniel.</strong> <em>Stabilizer Codes and Quantum Error Correction</em>. PhD thesis, Caltech, 1997. arXiv:quant-ph/9705052. The canonical reference for the stabilizer formalism.</li>
+<li><strong>Knill, Emanuel &amp; Raymond Laflamme.</strong> “Theory of quantum error-correcting codes.” <em>Physical Review A</em> 55:900, 1997. The general existence / recovery theorem.</li>
+<li><strong>Aharonov, Dorit &amp; Michael Ben-Or.</strong> “Fault-tolerant quantum computation with constant error.” <em>Proc. 29th ACM STOC</em>, pp.&nbsp;176–188, 1997. arXiv:quant-ph/9906129. The threshold theorem.</li>
+<li><strong>Kitaev, Alexei Yu.</strong> “Fault-tolerant quantum computation by anyons.” <em>Annals of Physics</em> 303:2–30, 2003. The surface code.</li>
+<li><strong>Nielsen, Michael A. &amp; Isaac L. Chuang.</strong> <em>Quantum Computation and Quantum Information</em>. Cambridge, 2010. Chapter 10 (quantum error correction), including the 3-qubit codes, Shor 9, stabilizer formalism, and CSS codes.</li>
+<li><strong>Preskill, John.</strong> <em>Lecture Notes on Quantum Computation</em>, Ph229, Chapter 7. <a href="http://theory.caltech.edu/~preskill/ph229/" class="uri">http://theory.caltech.edu/~preskill/ph229/</a>.</li>
+</ul>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p>Return to the <a href="../index.html">course home</a>, work through <a href="../labs/01-qiskit-first-contact.html">Lab 1 · Qiskit first contact</a>, or browse the <a href="../exercises.html">12-exercise bank</a>.</p>
 
 
 <!-- -->
 
+</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1153,16 +1430,207 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "7 · Quantum error correction"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "How a scalable quantum computer survives decoherence"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>*To be written: the bit-flip, phase-flip, and Shor nine-qubit codes · stabilizer formalism · the surface code · threshold theorem (Aharonov–Ben-Or, Kitaev, Knill–Laflamme–Zurek) · fault-tolerant universal gate sets · logical vs physical qubits.*</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>Return to the <span class="co">[</span><span class="ot">course home</span><span class="co">](../index.qmd)</span> · or go to <span class="co">[</span><span class="ot">Lab 1 · Qiskit first contact</span><span class="co">](../labs/01-qiskit-first-contact.qmd)</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "7 · Quantum error correction"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "How a scalable quantum computer survives decoherence"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "The 3-qubit bit-flip and phase-flip codes, the Shor 9-qubit code, and the stabilizer formalism — codespaces, generators, syndrome measurement, and a Qiskit demonstration on the bit-flip code."</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Explain why classical error-correction intuition (triple each bit, majority-vote) does not transfer naively to qubits, and what gets added to make it work.</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Encode / detect / correct in the 3-qubit bit-flip and phase-flip codes, and explain why the phase-flip code is the bit-flip code conjugated by Hadamards.</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State the Shor 9-qubit code as a concatenation of the two and argue it corrects arbitrary single-qubit errors.</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Write down the stabilizer generators of each of these codes, and interpret the syndrome of a generator measurement.</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Simulate the 3-qubit bit-flip code in Qiskit 2.x.</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## Why qubits need more than majority vote</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>Classically, the natural code against noisy bits is repetition: encode $0 \mapsto 000$ and $1 \mapsto 111$; after transmission, majority-vote. This resists a single bit-flip.</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>Three complications hit when we try this on qubits:</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**No-cloning.** We cannot *copy* $|\psi\rangle$ into three identical qubits. The encoding map must be a unitary that takes $|\psi\rangle \otimes |00\rangle$ into an entangled state carrying $|\psi\rangle$ on the codespace.</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Continuous error space.** A noisy qubit does not experience a single discrete bit-flip; it experiences an arbitrary unitary rotation (coherent noise) or a mixing by the environment (incoherent noise). The error set is continuous, and we have to hope that detecting discrete errors suffices.</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Measurement disturbs.** We cannot directly measure a qubit to decide whether to flip it back — that destroys the superposition. Error detection must proceed through syndrome measurements that extract the error, not the logical state.</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>The theory of quantum error correction solves all three. The mechanisms you'll see below are:</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Encoding into a *subspace* rather than copies.</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The **digitisation of errors**: arbitrary errors on a protected qubit are linear combinations of Pauli errors; if the code corrects each Pauli, it corrects their superpositions.</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Syndrome measurement** via ancilla qubits that only see what error happened, not what state was encoded.</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3-qubit bit-flip code</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>**Encoding.**</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>0\rangle_L = <span class="pp">|</span>000\rangle, \qquad <span class="pp">|</span>1\rangle_L = <span class="pp">|</span>111\rangle, \qquad \alpha<span class="pp">|</span>0\rangle + \beta<span class="pp">|</span>1\rangle \;\mapsto\; \alpha<span class="pp">|</span>000\rangle + \beta<span class="pp">|</span>111\rangle.</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>The encoding circuit is two CNOTs from the data qubit to two fresh $|0\rangle$ ancillas.</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>**Error model.** Suppose exactly one of the three physical qubits undergoes $X_i$ (bit-flip) for some $i \in <span class="sc">\{</span>1, 2, 3<span class="sc">\}</span>$, or no error occurs.</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>**Syndrome measurement.** Measure the two parity operators</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>S_1 = Z_1 Z_2, \qquad S_2 = Z_2 Z_3.</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>These commute with each other and with the encoding ($Z_i Z_j$ has eigenvalue $+1$ on $|000\rangle$ and $|111\rangle$), so measuring them does not disturb the codespace. Their outcomes locate the error:</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(S_1, S_2)$ <span class="pp">|</span> Error <span class="pp">|</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(+1, +1)$ <span class="pp">|</span> no error <span class="pp">|</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(-1, +1)$ <span class="pp">|</span> $X_1$ <span class="pp">|</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(-1, -1)$ <span class="pp">|</span> $X_2$ <span class="pp">|</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(+1, -1)$ <span class="pp">|</span> $X_3$ <span class="pp">|</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>Apply $X_i$ to the identified qubit to restore the encoded state.</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>**What it misses.** A phase-flip $Z_i$ leaves the codespace invariant: $Z_1 (\alpha |000\rangle + \beta|111\rangle) = \alpha|000\rangle - \beta|111\rangle$ — same subspace, different logical state. The syndrome measurements return $(+1, +1)$ and the error goes undetected.</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3-qubit phase-flip code</span></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>**Encoding.**</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>0\rangle_L = <span class="pp">|</span>+++\rangle, \qquad <span class="pp">|</span>1\rangle_L = <span class="pp">|---</span>\rangle,</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>where $|\pm\rangle = \tfrac{1}{\sqrt 2}(|0\rangle \pm |1\rangle)$. Equivalently, apply $H^{\otimes 3}$ after the bit-flip encoder — the phase-flip code is the **Hadamard-conjugate** of the bit-flip code.</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>**Why.** Hadamard swaps $X \leftrightarrow Z$: $H X H = Z$ and $H Z H = X$. So an error $X_i$ in the bit-flip picture is an error $Z_i$ in the phase-flip picture. Each side corrects the other side's blind spot.</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>**Stabilizers.**</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>S_1 = X_1 X_2, \qquad S_2 = X_2 X_3.</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>Syndrome measurement is the Hadamard-conjugate of the bit-flip case.</span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a><span class="fu">## Shor 9-qubit code</span></span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>Concatenate: encode one logical qubit into three "outer" qubits via the phase-flip code, then encode each of those three into three "inner" qubits via the bit-flip code. Result: 9 physical qubits per logical qubit.</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>**Logical basis.**</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>0\rangle_L = \tfrac{1}{2 \sqrt 2}\big(<span class="pp">|</span>000\rangle + <span class="pp">|</span>111\rangle\big)\big(<span class="pp">|</span>000\rangle + <span class="pp">|</span>111\rangle\big)\big(<span class="pp">|</span>000\rangle + <span class="pp">|</span>111\rangle\big),</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>1\rangle_L = \tfrac{1}{2\sqrt 2}\big(<span class="pp">|</span>000\rangle - <span class="pp">|</span>111\rangle\big)\big(<span class="pp">|</span>000\rangle - <span class="pp">|</span>111\rangle\big)\big(<span class="pp">|</span>000\rangle - <span class="pp">|</span>111\rangle\big).</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>**What it corrects.** Any **single-qubit** Pauli error $<span class="sc">\{</span>I, X_i, Y_i, Z_i<span class="sc">\}</span>$ on any one of the 9 qubits. Since $Y = iXZ$ and the inner codes correct $X$ while the outer code corrects $Z$, both pieces of $Y$ are caught.</span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>**Digitisation of errors.** A general single-qubit error — any trace-preserving quantum operation acting on one of the 9 qubits — is a linear combination of Pauli errors. Linearity plus the fact that Shor's code distinguishes the four Pauli-syndrome subspaces means that measuring the syndrome *projects* the error onto a discrete Pauli, which the code then corrects. This is why discrete Pauli-error correction suffices for continuous noise — the single deep observation at the heart of Knill–Laflamme (1997).</span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>**Resource cost.** 9 physical qubits per logical qubit; 8 stabilizer generators (so 8 syndrome bits per round of error detection); encoding circuit depth $O(1)$; stabilizer-measurement circuit depth per round is a handful of CNOTs plus an ancilla readout, with total overhead per protected logical gate running to tens of physical operations on current experimental codes. Shor's code is useful pedagogically; on real hardware the **surface code** (distance-$d$ variant uses $\approx 2d^2$ physical qubits and tolerates $d/2$ errors) is the standard because of its 2D-local structure and $\approx 1\%$ error threshold.</span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a><span class="fu">## Stabilizer formalism</span></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>**Definition.** A **stabilizer code** on $n$ qubits is specified by an abelian subgroup $\mathcal S$ of the Pauli group $\mathcal P_n$ that does *not* contain $-I$. The **codespace** is the joint $+1$-eigenspace of all elements of $\mathcal S$:</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>\mathcal C = <span class="sc">\{</span>\, |\psi\rangle : S|\psi\rangle = |\psi\rangle \text{ for all } S \in \mathcal S \,<span class="sc">\}</span>.</span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a>**Generators.** $\mathcal S$ is specified by $k$ independent generators $g_1, \ldots, g_k$ with $g_i g_j = g_j g_i$. The codespace has dimension $2^{n - k}$ — encoding $n - k$ logical qubits.</span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>**Syndrome measurement.** For each generator $g_i$, measure it (via a standard ancilla-and-CNOT gadget). The $k$-bit outcome is the **syndrome**. A Pauli error $E$ not in $\mathcal S$ anticommutes with at least one $g_i$; the syndrome bits where $E$ anticommutes flip. Different error classes give different syndromes.</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>**The three codes above as stabilizer codes.**</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Code <span class="pp">|</span> $n$ <span class="pp">|</span> $k$ <span class="pp">|</span> Generators <span class="pp">|</span></span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Bit-flip <span class="pp">|</span> 3 <span class="pp">|</span> 2 <span class="pp">|</span> $Z_1 Z_2,\ Z_2 Z_3$ <span class="pp">|</span></span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Phase-flip <span class="pp">|</span> 3 <span class="pp">|</span> 2 <span class="pp">|</span> $X_1 X_2,\ X_2 X_3$ <span class="pp">|</span></span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Shor 9 <span class="pp">|</span> 9 <span class="pp">|</span> 8 <span class="pp">|</span> $Z_1 Z_2,\ Z_2 Z_3,\ Z_4 Z_5,\ Z_5 Z_6,\ Z_7 Z_8,\ Z_8 Z_9,\ X_1 X_2 X_3 X_4 X_5 X_6,\ X_4 X_5 X_6 X_7 X_8 X_9$ <span class="pp">|</span></span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>Shor 9 encodes $9 - 8 = 1$ logical qubit, as expected.</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>**Why stabilizers?** The formalism scales. The Gottesman–Knill theorem (Gottesman 1998) says that Clifford circuits on stabilizer states are efficiently classically simulable by tracking the stabilizer group rather than the exponentially-large state vector; the same tracking powers large-scale fault-tolerant-qubit designs. Every known practical code — surface code, colour codes, Bacon–Shor, Steane 7-qubit — is a stabilizer code.</span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a><span class="fu">## In Qiskit 2.x — the bit-flip code</span></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit, QuantumRegister, ClassicalRegister</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a><span class="co"># 3 data qubits + 2 syndrome ancillas</span></span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> QuantumRegister(<span class="dv">3</span>, <span class="st">"d"</span>)</span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a>synd <span class="op">=</span> QuantumRegister(<span class="dv">2</span>, <span class="st">"s"</span>)</span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a>c_synd <span class="op">=</span> ClassicalRegister(<span class="dv">2</span>, <span class="st">"cs"</span>)</span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>c_out  <span class="op">=</span> ClassicalRegister(<span class="dv">1</span>, <span class="st">"co"</span>)</span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(data, synd, c_synd, c_out)</span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a><span class="co"># (1) Prepare arbitrary |psi&gt; on data[0]: R_y(theta) |0&gt;</span></span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> <span class="fl">0.7</span></span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a>qc.ry(theta, data[<span class="dv">0</span>])</span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a><span class="co"># (2) Encode via two CNOTs: |psi&gt;|00&gt; -&gt; alpha|000&gt; + beta|111&gt;</span></span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], data[<span class="dv">1</span>])</span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], data[<span class="dv">2</span>])</span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a><span class="co"># (3) Inject a single bit-flip error on data[1] (for the demo)</span></span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a>qc.x(data[<span class="dv">1</span>])</span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a><span class="co"># (4) Measure stabilizers Z1Z2 and Z2Z3 via ancillas</span></span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a><span class="co">#     Standard gadget: ancilla in |0&gt;, two CNOTs from data onto ancilla, measure ancilla.</span></span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], synd[<span class="dv">0</span>])<span class="op">;</span> qc.cx(data[<span class="dv">1</span>], synd[<span class="dv">0</span>])   <span class="co"># parity of (d0, d1) -&gt; synd[0]</span></span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">1</span>], synd[<span class="dv">1</span>])<span class="op">;</span> qc.cx(data[<span class="dv">2</span>], synd[<span class="dv">1</span>])   <span class="co"># parity of (d1, d2) -&gt; synd[1]</span></span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a>qc.measure(synd[<span class="dv">0</span>], c_synd[<span class="dv">0</span>])</span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a>qc.measure(synd[<span class="dv">1</span>], c_synd[<span class="dv">1</span>])</span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a><span class="co"># (5) Classically-conditioned correction</span></span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a><span class="co"># Syndrome (c_synd[1], c_synd[0]) = (0, 0): no error</span></span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a><span class="co">#                                   (0, 1): X on data[0]   -- apply X_0</span></span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a><span class="co">#                                   (1, 1): X on data[1]   -- apply X_1</span></span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a><span class="co">#                                   (1, 0): X on data[2]   -- apply X_2</span></span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((c_synd, <span class="bn">0b01</span>)):</span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a>    qc.x(data[<span class="dv">0</span>])</span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((c_synd, <span class="bn">0b11</span>)):</span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a>    qc.x(data[<span class="dv">1</span>])</span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((c_synd, <span class="bn">0b10</span>)):</span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a>    qc.x(data[<span class="dv">2</span>])</span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a><span class="co"># (6) Decode (inverse of the encoder) and read data[0] back</span></span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], data[<span class="dv">2</span>])</span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a>qc.cx(data[<span class="dv">0</span>], data[<span class="dv">1</span>])</span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a>qc.measure(data[<span class="dv">0</span>], c_out[<span class="dv">0</span>])</span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a><span class="co"># Run many shots: decoded output should match the measurement distribution</span></span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a><span class="co"># of the un-encoded |psi&gt; = R_y(theta)|0&gt;, i.e. P(1) = sin^2(theta/2).</span></span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">8192</span>).result().get_counts()</span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-173"><a href="#cb2-173" aria-hidden="true" tabindex="-1"></a><span class="co"># Marginalise over syndrome bits</span></span>
+<span id="cb2-174"><a href="#cb2-174" aria-hidden="true" tabindex="-1"></a>p1 <span class="op">=</span> <span class="bu">sum</span>(v <span class="cf">for</span> k, v <span class="kw">in</span> counts.items() <span class="cf">if</span> k.startswith(<span class="st">"1"</span>)) <span class="op">/</span> <span class="dv">8192</span></span>
+<span id="cb2-175"><a href="#cb2-175" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"P(1) after error-correct + decode: </span><span class="sc">{</span>p1<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb2-176"><a href="#cb2-176" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"P(1) expected (no error):          </span><span class="sc">{</span>np<span class="sc">.</span>sin(theta<span class="op">/</span><span class="dv">2</span>)<span class="op">**</span><span class="dv">2</span><span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb2-177"><a href="#cb2-177" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-178"><a href="#cb2-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-179"><a href="#cb2-179" aria-hidden="true" tabindex="-1"></a>With the single injected $X_1$ error, the syndrome identifies the location, the conditional correction undoes the flip, and the decoded qubit reproduces the original $P(1) = \sin^2(\theta/2)$ statistics. Change the injected error to $Z_1$ and the code fails silently — the phase flip goes undetected, as advertised.</span>
+<span id="cb2-180"><a href="#cb2-180" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-181"><a href="#cb2-181" aria-hidden="true" tabindex="-1"></a><span class="fu">## Honest caveats</span></span>
+<span id="cb2-182"><a href="#cb2-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-183"><a href="#cb2-183" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The codes in this lecture tolerate **one** error on **one** qubit. Real hardware experiences correlated errors, measurement errors, and higher-weight errors at nonzero rates. The practically relevant codes — surface code (Kitaev 2003), colour codes, Bacon–Shor (Bacon 2006) — are stabilizer codes tolerating $(d - 1)/2$ errors at code distance $d$, with $d$ scalable at the cost of more physical qubits.</span>
+<span id="cb2-184"><a href="#cb2-184" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The **threshold theorem** (Aharonov &amp; Ben-Or 1997; Kitaev 1997; Knill, Laflamme &amp; Zurek 1998) says that *below* some physical error rate $p_{\text{th}}$, logical error can be suppressed to any desired level by scaling code distance. For the surface code $p_{\text{th}} \approx 1\%$; superconducting and trapped-ion platforms are now operating around this threshold on demonstration-scale experiments (Google's Willow 2024 reports distance-5 and distance-7 surface codes operating below threshold, with logical error rates halving as distance increases — see Acharya et al., Google Quantum AI, arXiv:2408.13687).</span>
+<span id="cb2-185"><a href="#cb2-185" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Universal fault-tolerant computation needs a non-Clifford gate (e.g., $T$) alongside the Cliffords. $T$ is typically implemented via **magic state distillation** — an expensive overhead, often the dominant cost of a fault-tolerant Shor-scale computation.</span>
+<span id="cb2-186"><a href="#cb2-186" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Ancilla reuse, mid-circuit measurement latency, and classical-control wiring all complicate the clean textbook story above. The gap between "code works in theory" and "code suppresses errors on this physical device" closed only recently, and remains hardware-stack specific.</span>
+<span id="cb2-187"><a href="#cb2-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-188"><a href="#cb2-188" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb2-189"><a href="#cb2-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-190"><a href="#cb2-190" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Shor, Peter W.** "Scheme for reducing decoherence in quantum computer memory." *Physical Review A* 52:R2493, 1995. The 9-qubit code.</span>
+<span id="cb2-191"><a href="#cb2-191" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Steane, Andrew.** "Multiple particle interference and quantum error correction." *Proceedings of the Royal Society A* 452:2551–2577, 1996. The 7-qubit code and the CSS construction.</span>
+<span id="cb2-192"><a href="#cb2-192" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Gottesman, Daniel.** *Stabilizer Codes and Quantum Error Correction*. PhD thesis, Caltech, 1997. arXiv:quant-ph/9705052. The canonical reference for the stabilizer formalism.</span>
+<span id="cb2-193"><a href="#cb2-193" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Knill, Emanuel &amp; Raymond Laflamme.** "Theory of quantum error-correcting codes." *Physical Review A* 55:900, 1997. The general existence / recovery theorem.</span>
+<span id="cb2-194"><a href="#cb2-194" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Aharonov, Dorit &amp; Michael Ben-Or.** "Fault-tolerant quantum computation with constant error." *Proc. 29th ACM STOC*, pp. 176–188, 1997. arXiv:quant-ph/9906129. The threshold theorem.</span>
+<span id="cb2-195"><a href="#cb2-195" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Kitaev, Alexei Yu.** "Fault-tolerant quantum computation by anyons." *Annals of Physics* 303:2–30, 2003. The surface code.</span>
+<span id="cb2-196"><a href="#cb2-196" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Nielsen, Michael A. &amp; Isaac L. Chuang.** *Quantum Computation and Quantum Information*. Cambridge, 2010. Chapter 10 (quantum error correction), including the 3-qubit codes, Shor 9, stabilizer formalism, and CSS codes.</span>
+<span id="cb2-197"><a href="#cb2-197" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229, Chapter 7. <span class="ot">&lt;http://theory.caltech.edu/~preskill/ph229/&gt;</span>.</span>
+<span id="cb2-198"><a href="#cb2-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-199"><a href="#cb2-199" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb2-200"><a href="#cb2-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-201"><a href="#cb2-201" aria-hidden="true" tabindex="-1"></a>Return to the <span class="co">[</span><span class="ot">course home</span><span class="co">](../index.qmd)</span>, work through <span class="co">[</span><span class="ot">Lab 1 · Qiskit first contact</span><span class="co">](../labs/01-qiskit-first-contact.qmd)</span>, or browse the <span class="co">[</span><span class="ot">12-exercise bank</span><span class="co">](../exercises.qmd)</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
@@ -1172,7 +1640,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/07-error-correction.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/07-error-correction.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item">

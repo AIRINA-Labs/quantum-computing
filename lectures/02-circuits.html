@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="AIRINA Labs">
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-11">
+<meta name="description" content="Multi-qubit states via tensor product, two-qubit entangling gates (CNOT, CZ, SWAP), the Toffoli gate, universal gate sets, and circuit construction in Qiskit.">
 
 <title>2 · Quantum circuits and the circuit model – Quantum Computing — AIRINA Labs</title>
 <style>
@@ -363,7 +364,7 @@ window.Quarto = {
     <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
         <li>
     <a class="dropdown-item" href="../lectures/01-qubits-and-gates.html">
- <span class="dropdown-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="dropdown-text">1 · Qubits, states, and single-qubit gates</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/02-circuits.html">
@@ -371,7 +372,7 @@ window.Quarto = {
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/03-entanglement.html">
- <span class="dropdown-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="dropdown-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/04-teleportation.html">
@@ -379,7 +380,7 @@ window.Quarto = {
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/05-grover.html">
- <span class="dropdown-text">5 · Grover’s search algorithm</span></a>
+ <span class="dropdown-text">5 · Grover’s algorithm</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/06-shor-phase-estimation.html">
@@ -478,7 +479,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/01-qubits-and-gates.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="menu-text">1 · Qubits, states, and single-qubit gates</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -490,7 +491,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/03-entanglement.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="menu-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -502,7 +503,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/05-grover.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5 · Grover’s search algorithm</span></a>
+ <span class="menu-text">5 · Grover’s algorithm</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -562,8 +563,29 @@ window.Quarto = {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#the-state-space-of-n-qubits" id="toc-the-state-space-of-n-qubits" class="nav-link" data-scroll-target="#the-state-space-of-n-qubits">The state space of <span class="math inline">n</span> qubits</a></li>
+  <li><a href="#the-circuit-model" id="toc-the-circuit-model" class="nav-link" data-scroll-target="#the-circuit-model">The circuit model</a></li>
+  <li><a href="#two-qubit-gates" id="toc-two-qubit-gates" class="nav-link" data-scroll-target="#two-qubit-gates">Two-qubit gates</a>
+  <ul class="collapse">
+  <li><a href="#cnot" id="toc-cnot" class="nav-link" data-scroll-target="#cnot">CNOT</a></li>
+  <li><a href="#cz" id="toc-cz" class="nav-link" data-scroll-target="#cz">CZ</a></li>
+  <li><a href="#swap" id="toc-swap" class="nav-link" data-scroll-target="#swap">SWAP</a></li>
+  </ul></li>
+  <li><a href="#entangling-vs-non-entangling-gates" id="toc-entangling-vs-non-entangling-gates" class="nav-link" data-scroll-target="#entangling-vs-non-entangling-gates">Entangling vs non-entangling gates</a></li>
+  <li><a href="#toffoli" id="toc-toffoli" class="nav-link" data-scroll-target="#toffoli">Toffoli</a></li>
+  <li><a href="#universal-gate-sets" id="toc-universal-gate-sets" class="nav-link" data-scroll-target="#universal-gate-sets">Universal gate sets</a></li>
+  <li><a href="#circuit-construction-in-qiskit-2.x" id="toc-circuit-construction-in-qiskit-2.x" class="nav-link" data-scroll-target="#circuit-construction-in-qiskit-2.x">Circuit construction in Qiskit 2.x</a></li>
+  <li><a href="#honest-caveats" id="toc-honest-caveats" class="nav-link" data-scroll-target="#honest-caveats">Honest caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/02-circuits.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -575,6 +597,11 @@ window.Quarto = {
 <p class="subtitle lead">Diagrams whose semantics is a sequence of unitaries</p>
 </div>
 
+<div>
+  <div class="description">
+    Multi-qubit states via tensor product, two-qubit entangling gates (CNOT, CZ, SWAP), the Toffoli gate, universal gate sets, and circuit construction in Qiskit.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -589,7 +616,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -601,26 +628,177 @@ window.Quarto = {
 </header>
 
 
-<p>A <strong>quantum circuit</strong> is a diagrammatic shorthand for a unitary operator on <span class="math inline">(\mathbb{C}^2)^{\otimes n}</span>. Wires carry qubits in time; boxes carry gates; measurements collapse the state to a classical outcome.</p>
-<p><em>To be written: mathematical precise semantics; the two-qubit CNOT; composition rules; universality of the gate set <span class="math inline">\{H, T, \mathrm{CNOT}\}</span>; depth vs size; reversibility and why measurements come last.</em></p>
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>Build the state space of <span class="math inline">n</span> qubits as <span class="math inline">(\mathbb{C}^2)^{\otimes n}</span> and read tensor-product notation fluently.</li>
+<li>Apply CNOT, CZ, and SWAP as <span class="math inline">4\times 4</span> unitaries on two qubits, and Toffoli as an <span class="math inline">8 \times 8</span> unitary on three qubits.</li>
+<li>Distinguish entangling from non-entangling gates by a quick structural check.</li>
+<li>State what “universal gate set” means and name two universal sets.</li>
+<li>Construct an arbitrary multi-qubit circuit in Qiskit and inspect its depth.</li>
+</ul>
+</section>
+<section id="the-state-space-of-n-qubits" class="level2">
+<h2 class="anchored" data-anchor-id="the-state-space-of-n-qubits">The state space of <span class="math inline">n</span> qubits</h2>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Definition 2.1 · quantum circuit
+<span class="screen-reader-only">Note</span>Definition 2.1 · <span class="math inline">n</span>-qubit state
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>A <strong>quantum circuit</strong> on <span class="math inline">n</span> qubits is a finite sequence of unitary operators <span class="math inline">U_1, U_2, \ldots, U_k \in U((\mathbb{C}^2)^{\otimes n})</span>, each of which acts non-trivially on at most <span class="math inline">c</span> qubits (typically <span class="math inline">c = 1</span> or <span class="math inline">c = 2</span>), followed by a projective measurement in the computational basis.</p>
+<p>The state space of <span class="math inline">n</span> qubits is the tensor product <span class="math display">
+\mathcal{H}_n = (\mathbb{C}^2)^{\otimes n} \;\cong\; \mathbb{C}^{2^n},
+</span> with orthonormal computational basis <span class="math inline">\{|x\rangle : x \in \{0,1\}^n\}</span> indexed by binary strings. A general <span class="math inline">n</span>-qubit state is <span class="math display">
+|\psi\rangle = \sum_{x \in \{0,1\}^n} \alpha_x |x\rangle, \quad \sum_x |\alpha_x|^2 = 1.
+</span></p>
 </div>
 </div>
-<p>→ <a href="../lectures/03-entanglement.html">Lecture 3 · Entanglement</a></p>
+<p>Dimension counting: one qubit has dimension 2, two qubits dimension <span class="math inline">4</span>, ten qubits dimension <span class="math inline">1024</span>, fifty qubits dimension <span class="math inline">2^{50} \approx 10^{15}</span>. The <em>exponential</em> growth of Hilbert-space dimension with qubit count is what a classical simulator has to pay for (a complex amplitude per basis string); it is also, on the computer-science side, where quantum computing looks for leverage.</p>
+<p><strong>Convention.</strong> We write <span class="math inline">|x_1 x_2 \cdots x_n\rangle = |x_1\rangle \otimes |x_2\rangle \otimes \cdots \otimes |x_n\rangle</span>, with qubit 1 on the left. Qiskit, confusingly, uses the <em>opposite</em> bit order in its string outputs — a 2-qubit measurement labelled <code>'10'</code> means qubit 1 = 0 and qubit 0 = 1. Lecture 7 and the labs restate this convention as needed.</p>
+</section>
+<section id="the-circuit-model" class="level2">
+<h2 class="anchored" data-anchor-id="the-circuit-model">The circuit model</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition 2.2 · quantum circuit
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A <strong>quantum circuit</strong> on <span class="math inline">n</span> qubits is a finite sequence of unitary operators <span class="math inline">U_1, U_2, \ldots, U_k</span> on <span class="math inline">\mathcal{H}_n</span>, each of which acts non-trivially on at most <span class="math inline">c</span> qubits (typically <span class="math inline">c \le 3</span>), followed by a projective measurement in the computational basis on a designated subset of the qubits. Its <strong>size</strong> is <span class="math inline">k</span>; its <strong>depth</strong> is the minimum number of time-steps when non-overlapping gates may be applied in parallel.</p>
+</div>
+</div>
+<p>When a 1-qubit gate <span class="math inline">U \in U(2)</span> acts on qubit <span class="math inline">j</span> of an <span class="math inline">n</span>-qubit register, its action on the whole register is <span class="math inline">I^{\otimes (j-1)} \otimes U \otimes I^{\otimes (n - j)}</span>. Multi-qubit gates likewise act nontrivially only on their support and as the identity on the complement.</p>
+<p><strong>Semantics.</strong> A circuit without measurement realises a unitary <span class="math inline">U = U_k \cdots U_2 U_1 \in U(2^n)</span> on <span class="math inline">\mathcal{H}_n</span>. Measurements come at the end because they are non-unitary; mid-circuit measurements are allowed but require an extended formalism (quantum channels, classically-conditioned gates — standard in Qiskit but not in the minimal circuit model).</p>
+</section>
+<section id="two-qubit-gates" class="level2">
+<h2 class="anchored" data-anchor-id="two-qubit-gates">Two-qubit gates</h2>
+<section id="cnot" class="level3">
+<h3 class="anchored" data-anchor-id="cnot">CNOT</h3>
+<p>The <strong>controlled-NOT</strong> gate has control qubit <span class="math inline">c</span> and target qubit <span class="math inline">t</span>. In the ordered basis <span class="math inline">\{|00\rangle, |01\rangle, |10\rangle, |11\rangle\}</span> with <span class="math inline">c</span> as the leftmost bit, <span class="math display">
+\mathrm{CNOT} = \begin{pmatrix}
+1 &amp; 0 &amp; 0 &amp; 0 \\
+0 &amp; 1 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 1 \\
+0 &amp; 0 &amp; 1 &amp; 0
+\end{pmatrix}.
+</span> Equivalently <span class="math inline">\mathrm{CNOT}|c\rangle|t\rangle = |c\rangle|t \oplus c\rangle</span>. The CNOT is self-inverse: <span class="math inline">\mathrm{CNOT}^2 = I</span>.</p>
+</section>
+<section id="cz" class="level3">
+<h3 class="anchored" data-anchor-id="cz">CZ</h3>
+<p>The <strong>controlled-<span class="math inline">Z</span></strong> acts as <span class="math inline">|c\rangle|t\rangle \mapsto (-1)^{ct}|c\rangle|t\rangle</span>: <span class="math display">
+\mathrm{CZ} = \mathrm{diag}(1, 1, 1, -1).
+</span> CZ is symmetric in its two qubits — unlike CNOT, there is no distinguished control vs target. CZ and CNOT are related by Hadamards on the target: <span class="math display">
+\mathrm{CNOT}_{c \to t} = (I \otimes H)\, \mathrm{CZ}_{c,t} \,(I \otimes H).
+</span> On hardware with native CZ (e.g.&nbsp;superconducting-qubit parametric gates), CNOT is compiled as a CZ sandwiched between two single-qubit Hadamards; on hardware with native CNOT (IBM echoed cross-resonance), CZ is compiled the other way.</p>
+</section>
+<section id="swap" class="level3">
+<h3 class="anchored" data-anchor-id="swap">SWAP</h3>
+<p>The SWAP gate exchanges two qubits: <span class="math inline">|a\rangle|b\rangle \mapsto |b\rangle|a\rangle</span>. In matrix form, <span class="math display">
+\mathrm{SWAP} = \begin{pmatrix}
+1 &amp; 0 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 1 &amp; 0 \\
+0 &amp; 1 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 1
+\end{pmatrix}.
+</span> A SWAP decomposes into three CNOTs: <span class="math inline">\mathrm{SWAP} = \mathrm{CNOT}_{1\to 2}\, \mathrm{CNOT}_{2 \to 1}\, \mathrm{CNOT}_{1 \to 2}</span>. This matters on hardware with limited qubit connectivity: routing a gate between non-adjacent qubits costs a chain of SWAPs, each of which is three CNOTs, each of which contributes error. On a heavy-hex IBM lattice this routing overhead often doubles or triples physical circuit depth.</p>
+</section>
+</section>
+<section id="entangling-vs-non-entangling-gates" class="level2">
+<h2 class="anchored" data-anchor-id="entangling-vs-non-entangling-gates">Entangling vs non-entangling gates</h2>
+<p>A two-qubit gate <span class="math inline">U</span> is <strong>entangling</strong> if there is a product-state input <span class="math inline">|\phi_1\rangle \otimes |\phi_2\rangle</span> whose image under <span class="math inline">U</span> is not a product state. Equivalently, <span class="math inline">U</span> is non-entangling iff <span class="math inline">U = V_1 \otimes V_2</span> for some <span class="math inline">V_1, V_2 \in U(2)</span>.</p>
+<p><strong>Quick check.</strong> Write <span class="math inline">U</span> as a <span class="math inline">4 \times 4</span> matrix. If <span class="math inline">U</span> factors as a tensor product of two <span class="math inline">2 \times 2</span> unitaries, it is not entangling. CNOT, CZ, SWAP are all entangling. The identity, <span class="math inline">X \otimes I</span>, <span class="math inline">H \otimes H</span>, and <span class="math inline">\mathrm{diag}(1, e^{i\alpha}, e^{i\beta}, e^{i(\alpha+\beta)})</span> are not.</p>
+<p>Any entangling two-qubit gate, combined with <em>every</em> single-qubit gate, is universal for quantum computation (Brylinski &amp; Brylinski 2002). This is why hardware designers obsess over implementing <em>one</em> good entangling two-qubit gate.</p>
+</section>
+<section id="toffoli" class="level2">
+<h2 class="anchored" data-anchor-id="toffoli">Toffoli</h2>
+<p>The <strong>Toffoli</strong> (CCNOT) is a three-qubit gate: two controls, one target, flip target iff both controls are 1. In the basis <span class="math inline">\{|c_1 c_2 t\rangle\}</span> it is the <span class="math inline">8\times 8</span> permutation that swaps <span class="math inline">|110\rangle \leftrightarrow |111\rangle</span> and fixes the other six basis vectors.</p>
+<p>Toffoli is <strong>classically universal</strong> — <span class="math inline">\{</span>Toffoli, ancilla <span class="math inline">|0\rangle</span> and <span class="math inline">|1\rangle\}</span> realises any Boolean function reversibly. It is also universal for real-valued quantum computation when combined with Hadamard (Aharonov 2003). Decomposition into Clifford+<span class="math inline">T</span> costs 7 <span class="math inline">T</span> gates in the standard construction (Nielsen &amp; Chuang Fig. 4.9); recent work has reduced this to 4 <span class="math inline">T</span> gates with measurement and classical feedback (Jones 2013).</p>
+</section>
+<section id="universal-gate-sets" class="level2">
+<h2 class="anchored" data-anchor-id="universal-gate-sets">Universal gate sets</h2>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Theorem 2.3 · universality (Nielsen &amp; Chuang §4.5)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Each of the following gate sets is universal for quantum computation in the sense that any unitary <span class="math inline">U \in U(2^n)</span> can be approximated to error <span class="math inline">\epsilon</span> in operator norm by a circuit of size <span class="math inline">\mathrm{poly}(n, \log(1/\epsilon))</span>: 1. <span class="math inline">\{H, T, \mathrm{CNOT}\}</span> — the standard fault-tolerant set. 2. <span class="math inline">\{H, S, \mathrm{CNOT}, \mathrm{Toffoli}\}</span> — Clifford plus a classical-universal gate. 3. Almost any single-qubit gate together with CNOT.</p>
+</div>
+</div>
+<p>The Solovay–Kitaev theorem (Dawson &amp; Nielsen 2005) gives the quantitative version: once you have a dense gate set, the gate count to reach <span class="math inline">\epsilon</span>-precision grows as <span class="math inline">O(\log^c(1/\epsilon))</span> with <span class="math inline">c \approx 3.97</span> in the original argument, improved to <span class="math inline">c = 1</span> for the specific Clifford+<span class="math inline">T</span> set by Ross &amp; Selinger (2016).</p>
+<p><strong>Resource note.</strong> For a target single-qubit unitary, the Ross–Selinger synthesizer produces a Clifford+<span class="math inline">T</span> sequence with <span class="math inline">T</span>-count <span class="math inline">\approx 3 \log_2(1/\epsilon) + O(1)</span>. In a fault-tolerant architecture the <span class="math inline">T</span>-count is the dominant resource because <span class="math inline">T</span> gates typically require costly magic-state distillation; Clifford gates are nearly free.</p>
+</section>
+<section id="circuit-construction-in-qiskit-2.x" class="level2">
+<h2 class="anchored" data-anchor-id="circuit-construction-in-qiskit-2.x">Circuit construction in Qiskit 2.x</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> Operator</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># A 3-qubit circuit exercising single- and two-qubit gates</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(<span class="dv">3</span>, <span class="dv">3</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>qc.h(<span class="dv">0</span>)                 <span class="co"># Hadamard on qubit 0</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>qc.cx(<span class="dv">0</span>, <span class="dv">1</span>)             <span class="co"># CNOT 0 -&gt; 1 (creates Bell pair on {0,1})</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>qc.cz(<span class="dv">1</span>, <span class="dv">2</span>)             <span class="co"># CZ between qubits 1 and 2</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>qc.swap(<span class="dv">0</span>, <span class="dv">2</span>)           <span class="co"># Swap qubits 0 and 2</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>qc.ccx(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>)         <span class="co"># Toffoli with controls 0,1 and target 2</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>qc.measure([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>], [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>])</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(qc.draw(output<span class="op">=</span><span class="st">"text"</span>))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Depth:"</span>, qc.depth())</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Size:"</span>, qc.size())</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">1024</span>).result().get_counts()</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(counts)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract the circuit's unitary (without the measurement block)</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>qc_u <span class="op">=</span> QuantumCircuit(<span class="dv">3</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>qc_u.h(<span class="dv">0</span>)<span class="op">;</span> qc_u.cx(<span class="dv">0</span>, <span class="dv">1</span>)<span class="op">;</span> qc_u.cz(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>qc_u.swap(<span class="dv">0</span>, <span class="dv">2</span>)<span class="op">;</span> qc_u.ccx(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>U <span class="op">=</span> Operator(qc_u).data              <span class="co"># 8x8 complex matrix</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"U is unitary?"</span>, (U <span class="op">@</span> U.conj().T).<span class="bu">round</span>(<span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Depth and size are distinct quantities. A circuit with 1000 single-qubit gates on 1000 separate qubits has size 1000 but depth 1. A circuit with 1000 gates stacked serially on the same qubit has size 1000 and depth 1000. On real hardware, depth drives decoherence budget; size drives total gate-error budget.</p>
+</section>
+<section id="honest-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="honest-caveats">Honest caveats</h2>
+<ul>
+<li>The circuit model abstracts away <em>connectivity</em>. A real device has a native two-qubit graph (linear chain, heavy-hex, square lattice), and compiling a circuit on an all-to-all logical graph onto this hardware inserts SWAPs. Published “circuit depth <span class="math inline">D</span>” numbers for an abstract algorithm can translate to <span class="math inline">3D</span> or worse on hardware without native all-to-all coupling.</li>
+<li>Measurement is treated here as an end-of-circuit event. Mid-circuit measurement with classical feedback is now standard on IBM and similar platforms, but it widens the formalism to <em>quantum channels</em> (completely positive trace-preserving maps) rather than plain unitaries.</li>
+<li>“Universal” is an approximation statement, not an exact one. Finite gate sets realise a dense subset of <span class="math inline">U(2^n)</span>; they do not realise arbitrary unitaries exactly.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Nielsen, Michael A. &amp; Isaac L. Chuang.</strong> <em>Quantum Computation and Quantum Information</em> (10th anniv. ed.). Cambridge University Press, 2010. Chapter 4 covers the circuit model, two-qubit gates, Toffoli, and universality.</li>
+<li><strong>Preskill, John.</strong> <em>Lecture Notes on Quantum Computation</em>, Ph229 at Caltech. <a href="http://theory.caltech.edu/~preskill/ph229/" class="uri">http://theory.caltech.edu/~preskill/ph229/</a>. Chapter 6 on quantum circuits.</li>
+<li><strong>Dawson, Christopher M. &amp; Michael A. Nielsen.</strong> “The Solovay–Kitaev algorithm.” <em>Quantum Information &amp; Computation</em> 6:81–95, 2006. arXiv:quant-ph/0505030.</li>
+<li><strong>Ross, Neil J. &amp; Peter Selinger.</strong> “Optimal ancilla-free Clifford+<span class="math inline">T</span> approximation of <span class="math inline">z</span>-rotations.” <em>Quantum Information &amp; Computation</em> 16:901–953, 2016. arXiv:1403.2975.</li>
+<li><strong>Qiskit API reference.</strong> <a href="https://docs.quantum.ibm.com/api/qiskit" class="uri">https://docs.quantum.ibm.com/api/qiskit</a>. The authoritative gate-by-gate documentation.</li>
+</ul>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p>→ <a href="../lectures/03-entanglement.html">Lecture 3 · Entanglement</a> — Bell states, the Schmidt decomposition, reduced density matrices, and the CHSH inequality.</p>
 
 
 <!-- -->
 
+</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1200,33 +1378,183 @@ window.Quarto = {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../lectures/01-qubits-and-gates.html" class="pagination-link" aria-label="1 · Qubits, states, and the Bloch sphere">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">1 · Qubits, states, and the Bloch sphere</span>
+      <a href="../lectures/01-qubits-and-gates.html" class="pagination-link" aria-label="1 · Qubits, states, and single-qubit gates">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">1 · Qubits, states, and single-qubit gates</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../lectures/03-entanglement.html" class="pagination-link" aria-label="3 · Entanglement and the no-cloning theorem">
-        <span class="nav-page-text">3 · Entanglement and the no-cloning theorem</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../lectures/03-entanglement.html" class="pagination-link" aria-label="3 · Entanglement, Schmidt decomposition, and Bell's theorem">
+        <span class="nav-page-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "2 · Quantum circuits and the circuit model"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Diagrams whose semantics is a sequence of unitaries"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>A **quantum circuit** is a diagrammatic shorthand for a unitary operator on $(\mathbb{C}^2)^{\otimes n}$. Wires carry qubits in time; boxes carry gates; measurements collapse the state to a classical outcome.</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>*To be written: mathematical precise semantics; the two-qubit CNOT; composition rules; universality of the gate set $\{H, T, \mathrm{CNOT}\}$; depth vs size; reversibility and why measurements come last.*</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon=false}</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Definition 2.1 · quantum circuit</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>A **quantum circuit** on $n$ qubits is a finite sequence of unitary operators $U_1, U_2, \ldots, U_k \in U((\mathbb{C}^2)^{\otimes n})$, each of which acts non-trivially on at most $c$ qubits (typically $c = 1$ or $c = 2$), followed by a projective measurement in the computational basis.</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 3 · Entanglement</span><span class="co">](03-entanglement.qmd)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "2 · Quantum circuits and the circuit model"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Diagrams whose semantics is a sequence of unitaries"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Multi-qubit states via tensor product, two-qubit entangling gates (CNOT, CZ, SWAP), the Toffoli gate, universal gate sets, and circuit construction in Qiskit."</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Build the state space of $n$ qubits as $(\mathbb{C}^2)^{\otimes n}$ and read tensor-product notation fluently.</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Apply CNOT, CZ, and SWAP as $4\times 4$ unitaries on two qubits, and Toffoli as an $8 \times 8$ unitary on three qubits.</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Distinguish entangling from non-entangling gates by a quick structural check.</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State what "universal gate set" means and name two universal sets.</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Construct an arbitrary multi-qubit circuit in Qiskit and inspect its depth.</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## The state space of $n$ qubits</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon=false}</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Definition 2.1 · $n$-qubit state</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>The state space of $n$ qubits is the tensor product</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>\mathcal{H}_n = (\mathbb{C}^2)^{\otimes n} \;\cong\; \mathbb{C}^{2^n},</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>with orthonormal computational basis $<span class="sc">\{</span>|x\rangle : x \in <span class="sc">\{</span>0,1<span class="sc">\}</span>^n<span class="sc">\}</span>$ indexed by binary strings. A general $n$-qubit state is</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\psi\rangle = \sum_{x \in <span class="sc">\{</span>0,1<span class="sc">\}</span>^n} \alpha_x <span class="pp">|</span>x\rangle, \quad \sum_x <span class="pp">|</span>\alpha_x<span class="pp">|</span>^2 = 1.</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>Dimension counting: one qubit has dimension 2, two qubits dimension $4$, ten qubits dimension $1024$, fifty qubits dimension $2^{50} \approx 10^{15}$. The *exponential* growth of Hilbert-space dimension with qubit count is what a classical simulator has to pay for (a complex amplitude per basis string); it is also, on the computer-science side, where quantum computing looks for leverage.</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>**Convention.** We write $|x_1 x_2 \cdots x_n\rangle = |x_1\rangle \otimes |x_2\rangle \otimes \cdots \otimes |x_n\rangle$, with qubit 1 on the left. Qiskit, confusingly, uses the *opposite* bit order in its string outputs — a 2-qubit measurement labelled <span class="in">`'10'`</span> means qubit 1 = 0 and qubit 0 = 1. Lecture 7 and the labs restate this convention as needed.</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="fu">## The circuit model</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon=false}</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Definition 2.2 · quantum circuit</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>A **quantum circuit** on $n$ qubits is a finite sequence of unitary operators $U_1, U_2, \ldots, U_k$ on $\mathcal{H}_n$, each of which acts non-trivially on at most $c$ qubits (typically $c \le 3$), followed by a projective measurement in the computational basis on a designated subset of the qubits. Its **size** is $k$; its **depth** is the minimum number of time-steps when non-overlapping gates may be applied in parallel.</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>When a 1-qubit gate $U \in U(2)$ acts on qubit $j$ of an $n$-qubit register, its action on the whole register is $I^{\otimes (j-1)} \otimes U \otimes I^{\otimes (n - j)}$. Multi-qubit gates likewise act nontrivially only on their support and as the identity on the complement.</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>**Semantics.** A circuit without measurement realises a unitary $U = U_k \cdots U_2 U_1 \in U(2^n)$ on $\mathcal{H}_n$. Measurements come at the end because they are non-unitary; mid-circuit measurements are allowed but require an extended formalism (quantum channels, classically-conditioned gates — standard in Qiskit but not in the minimal circuit model).</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="fu">## Two-qubit gates</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="fu">### CNOT</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>The **controlled-NOT** gate has control qubit $c$ and target qubit $t$. In the ordered basis $<span class="sc">\{</span>|00\rangle, |01\rangle, |10\rangle, |11\rangle<span class="sc">\}</span>$ with $c$ as the leftmost bit,</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>\mathrm{CNOT} = \begin{pmatrix}</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>1 &amp; 0 &amp; 0 &amp; 0 <span class="sc">\\</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>0 &amp; 1 &amp; 0 &amp; 0 <span class="sc">\\</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>0 &amp; 0 &amp; 0 &amp; 1 <span class="sc">\\</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>0 &amp; 0 &amp; 1 &amp; 0</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>\end{pmatrix}.</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>Equivalently $\mathrm{CNOT}|c\rangle|t\rangle = |c\rangle|t \oplus c\rangle$. The CNOT is self-inverse: $\mathrm{CNOT}^2 = I$.</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a><span class="fu">### CZ</span></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>The **controlled-$Z$** acts as $|c\rangle|t\rangle \mapsto (-1)^{ct}|c\rangle|t\rangle$:</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>\mathrm{CZ} = \mathrm{diag}(1, 1, 1, -1).</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>CZ is symmetric in its two qubits — unlike CNOT, there is no distinguished control vs target. CZ and CNOT are related by Hadamards on the target:</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>\mathrm{CNOT}_{c \to t} = (I \otimes H)\, \mathrm{CZ}_{c,t} \,(I \otimes H).</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>On hardware with native CZ (e.g. superconducting-qubit parametric gates), CNOT is compiled as a CZ sandwiched between two single-qubit Hadamards; on hardware with native CNOT (IBM echoed cross-resonance), CZ is compiled the other way.</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a><span class="fu">### SWAP</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>The SWAP gate exchanges two qubits: $|a\rangle|b\rangle \mapsto |b\rangle|a\rangle$. In matrix form,</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>\mathrm{SWAP} = \begin{pmatrix}</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>1 &amp; 0 &amp; 0 &amp; 0 <span class="sc">\\</span></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>0 &amp; 0 &amp; 1 &amp; 0 <span class="sc">\\</span></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>0 &amp; 1 &amp; 0 &amp; 0 <span class="sc">\\</span></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>0 &amp; 0 &amp; 0 &amp; 1</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>\end{pmatrix}.</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>A SWAP decomposes into three CNOTs: $\mathrm{SWAP} = \mathrm{CNOT}_{1\to 2}\, \mathrm{CNOT}_{2 \to 1}\, \mathrm{CNOT}_{1 \to 2}$. This matters on hardware with limited qubit connectivity: routing a gate between non-adjacent qubits costs a chain of SWAPs, each of which is three CNOTs, each of which contributes error. On a heavy-hex IBM lattice this routing overhead often doubles or triples physical circuit depth.</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a><span class="fu">## Entangling vs non-entangling gates</span></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>A two-qubit gate $U$ is **entangling** if there is a product-state input $|\phi_1\rangle \otimes |\phi_2\rangle$ whose image under $U$ is not a product state. Equivalently, $U$ is non-entangling iff $U = V_1 \otimes V_2$ for some $V_1, V_2 \in U(2)$.</span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>**Quick check.** Write $U$ as a $4 \times 4$ matrix. If $U$ factors as a tensor product of two $2 \times 2$ unitaries, it is not entangling. CNOT, CZ, SWAP are all entangling. The identity, $X \otimes I$, $H \otimes H$, and $\mathrm{diag}(1, e^{i\alpha}, e^{i\beta}, e^{i(\alpha+\beta)})$ are not.</span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>Any entangling two-qubit gate, combined with *every* single-qubit gate, is universal for quantum computation (Brylinski &amp; Brylinski 2002). This is why hardware designers obsess over implementing *one* good entangling two-qubit gate.</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a><span class="fu">## Toffoli</span></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>The **Toffoli** (CCNOT) is a three-qubit gate: two controls, one target, flip target iff both controls are 1. In the basis $<span class="sc">\{</span>|c_1 c_2 t\rangle<span class="sc">\}</span>$ it is the $8\times 8$ permutation that swaps $|110\rangle \leftrightarrow |111\rangle$ and fixes the other six basis vectors.</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>Toffoli is **classically universal** — $<span class="sc">\{</span>$Toffoli, ancilla $|0\rangle$ and $|1\rangle<span class="sc">\}</span>$ realises any Boolean function reversibly. It is also universal for real-valued quantum computation when combined with Hadamard (Aharonov 2003). Decomposition into Clifford+$T$ costs 7 $T$ gates in the standard construction (Nielsen &amp; Chuang Fig. 4.9); recent work has reduced this to 4 $T$ gates with measurement and classical feedback (Jones 2013).</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a><span class="fu">## Universal gate sets</span></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip icon=false}</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Theorem 2.3 · universality (Nielsen &amp; Chuang §4.5)</span></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>Each of the following gate sets is universal for quantum computation in the sense that any unitary $U \in U(2^n)$ can be approximated to error $\epsilon$ in operator norm by a circuit of size $\mathrm{poly}(n, \log(1/\epsilon))$:</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>$<span class="sc">\{</span>H, T, \mathrm{CNOT}<span class="sc">\}</span>$ — the standard fault-tolerant set.</span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>$<span class="sc">\{</span>H, S, \mathrm{CNOT}, \mathrm{Toffoli}<span class="sc">\}</span>$ — Clifford plus a classical-universal gate.</span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Almost any single-qubit gate together with CNOT.</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>The Solovay–Kitaev theorem (Dawson &amp; Nielsen 2005) gives the quantitative version: once you have a dense gate set, the gate count to reach $\epsilon$-precision grows as $O(\log^c(1/\epsilon))$ with $c \approx 3.97$ in the original argument, improved to $c = 1$ for the specific Clifford+$T$ set by Ross &amp; Selinger (2016).</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>**Resource note.** For a target single-qubit unitary, the Ross–Selinger synthesizer produces a Clifford+$T$ sequence with $T$-count $\approx 3 \log_2(1/\epsilon) + O(1)$. In a fault-tolerant architecture the $T$-count is the dominant resource because $T$ gates typically require costly magic-state distillation; Clifford gates are nearly free.</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a><span class="fu">## Circuit construction in Qiskit 2.x</span></span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit</span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> Operator</span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a><span class="co"># A 3-qubit circuit exercising single- and two-qubit gates</span></span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(<span class="dv">3</span>, <span class="dv">3</span>)</span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a>qc.h(<span class="dv">0</span>)                 <span class="co"># Hadamard on qubit 0</span></span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>qc.cx(<span class="dv">0</span>, <span class="dv">1</span>)             <span class="co"># CNOT 0 -&gt; 1 (creates Bell pair on {0,1})</span></span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a>qc.cz(<span class="dv">1</span>, <span class="dv">2</span>)             <span class="co"># CZ between qubits 1 and 2</span></span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a>qc.swap(<span class="dv">0</span>, <span class="dv">2</span>)           <span class="co"># Swap qubits 0 and 2</span></span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>qc.ccx(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>)         <span class="co"># Toffoli with controls 0,1 and target 2</span></span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>qc.measure([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>], [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>])</span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(qc.draw(output<span class="op">=</span><span class="st">"text"</span>))</span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Depth:"</span>, qc.depth())</span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Size:"</span>, qc.size())</span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">1024</span>).result().get_counts()</span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(counts)</span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract the circuit's unitary (without the measurement block)</span></span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a>qc_u <span class="op">=</span> QuantumCircuit(<span class="dv">3</span>)</span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a>qc_u.h(<span class="dv">0</span>)<span class="op">;</span> qc_u.cx(<span class="dv">0</span>, <span class="dv">1</span>)<span class="op">;</span> qc_u.cz(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a>qc_u.swap(<span class="dv">0</span>, <span class="dv">2</span>)<span class="op">;</span> qc_u.ccx(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a>U <span class="op">=</span> Operator(qc_u).data              <span class="co"># 8x8 complex matrix</span></span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"U is unitary?"</span>, (U <span class="op">@</span> U.conj().T).<span class="bu">round</span>(<span class="dv">10</span>))</span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a>Depth and size are distinct quantities. A circuit with 1000 single-qubit gates on 1000 separate qubits has size 1000 but depth 1. A circuit with 1000 gates stacked serially on the same qubit has size 1000 and depth 1000. On real hardware, depth drives decoherence budget; size drives total gate-error budget.</span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a><span class="fu">## Honest caveats</span></span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The circuit model abstracts away *connectivity*. A real device has a native two-qubit graph (linear chain, heavy-hex, square lattice), and compiling a circuit on an all-to-all logical graph onto this hardware inserts SWAPs. Published "circuit depth $D$" numbers for an abstract algorithm can translate to $3D$ or worse on hardware without native all-to-all coupling.</span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Measurement is treated here as an end-of-circuit event. Mid-circuit measurement with classical feedback is now standard on IBM and similar platforms, but it widens the formalism to *quantum channels* (completely positive trace-preserving maps) rather than plain unitaries.</span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>"Universal" is an approximation statement, not an exact one. Finite gate sets realise a dense subset of $U(2^n)$; they do not realise arbitrary unitaries exactly.</span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Nielsen, Michael A. &amp; Isaac L. Chuang.** *Quantum Computation and Quantum Information* (10th anniv. ed.). Cambridge University Press, 2010. Chapter 4 covers the circuit model, two-qubit gates, Toffoli, and universality.</span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229 at Caltech. <span class="ot">&lt;http://theory.caltech.edu/~preskill/ph229/&gt;</span>. Chapter 6 on quantum circuits.</span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Dawson, Christopher M. &amp; Michael A. Nielsen.** "The Solovay–Kitaev algorithm." *Quantum Information &amp; Computation* 6:81–95, 2006. arXiv:quant-ph/0505030.</span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Ross, Neil J. &amp; Peter Selinger.** "Optimal ancilla-free Clifford+$T$ approximation of $z$-rotations." *Quantum Information &amp; Computation* 16:901–953, 2016. arXiv:1403.2975.</span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Qiskit API reference.** <span class="ot">&lt;https://docs.quantum.ibm.com/api/qiskit&gt;</span>. The authoritative gate-by-gate documentation.</span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 3 · Entanglement</span><span class="co">](03-entanglement.qmd)</span> — Bell states, the Schmidt decomposition, reduced density matrices, and the CHSH inequality.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
@@ -1236,7 +1564,7 @@ window.Quarto = {
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/02-circuits.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/02-circuits.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item">

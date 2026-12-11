@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="AIRINA Labs">
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-11">
+<meta name="description" content="The teleportation protocol end-to-end, the no-cloning theorem it rests on, its superdense-coding dual, and why neither protocol lets anyone signal faster than light.">
 
 <title>4 · Quantum teleportation and superdense coding – Quantum Computing — AIRINA Labs</title>
 <style>
@@ -119,6 +120,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
 
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
@@ -320,7 +364,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
         <li>
     <a class="dropdown-item" href="../lectures/01-qubits-and-gates.html">
- <span class="dropdown-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="dropdown-text">1 · Qubits, states, and single-qubit gates</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/02-circuits.html">
@@ -328,7 +372,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/03-entanglement.html">
- <span class="dropdown-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="dropdown-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/04-teleportation.html">
@@ -336,7 +380,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/05-grover.html">
- <span class="dropdown-text">5 · Grover’s search algorithm</span></a>
+ <span class="dropdown-text">5 · Grover’s algorithm</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/06-shor-phase-estimation.html">
@@ -435,7 +479,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/01-qubits-and-gates.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="menu-text">1 · Qubits, states, and single-qubit gates</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -447,7 +491,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/03-entanglement.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="menu-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -459,7 +503,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/05-grover.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5 · Grover’s search algorithm</span></a>
+ <span class="menu-text">5 · Grover’s algorithm</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -519,8 +563,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#setting" id="toc-setting" class="nav-link" data-scroll-target="#setting">Setting</a></li>
+  <li><a href="#protocol" id="toc-protocol" class="nav-link" data-scroll-target="#protocol">Protocol</a></li>
+  <li><a href="#why-this-is-consistent-with-no-cloning" id="toc-why-this-is-consistent-with-no-cloning" class="nav-link" data-scroll-target="#why-this-is-consistent-with-no-cloning">Why this is consistent with no-cloning</a></li>
+  <li><a href="#why-this-does-not-violate-relativity" id="toc-why-this-does-not-violate-relativity" class="nav-link" data-scroll-target="#why-this-does-not-violate-relativity">Why this does not violate relativity</a></li>
+  <li><a href="#superdense-coding-the-dual" id="toc-superdense-coding-the-dual" class="nav-link" data-scroll-target="#superdense-coding-the-dual">Superdense coding — the dual</a></li>
+  <li><a href="#resource-summary" id="toc-resource-summary" class="nav-link" data-scroll-target="#resource-summary">Resource summary</a></li>
+  <li><a href="#in-qiskit-2.x-dynamic-measurement-with-classical-feedback" id="toc-in-qiskit-2.x-dynamic-measurement-with-classical-feedback" class="nav-link" data-scroll-target="#in-qiskit-2.x-dynamic-measurement-with-classical-feedback">In Qiskit 2.x — dynamic measurement with classical feedback</a></li>
+  <li><a href="#honest-caveats" id="toc-honest-caveats" class="nav-link" data-scroll-target="#honest-caveats">Honest caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/04-teleportation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -532,6 +592,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p class="subtitle lead">Entanglement as a resource for information-theoretic protocols</p>
 </div>
 
+<div>
+  <div class="description">
+    The teleportation protocol end-to-end, the no-cloning theorem it rests on, its superdense-coding dual, and why neither protocol lets anyone signal faster than light.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -546,7 +611,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -558,12 +623,210 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><em>To be written: the teleportation protocol with full algebraic derivation; the superdense coding dual; why these do NOT violate relativity; LOCC + the no-signalling theorem.</em></p>
-<p>→ <a href="../lectures/05-grover.html">Lecture 5 · Grover’s search algorithm</a></p>
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>Execute the teleportation protocol on paper: Alice’s Bell measurement, the two classical bits she sends, Bob’s Pauli correction.</li>
+<li>Prove no-cloning in one line and see why teleportation is consistent with it.</li>
+<li>State the resource accounting: <strong>1 ebit + 2 classical bits = 1 qubit</strong> (teleportation), and <strong>1 ebit + 1 qubit = 2 classical bits</strong> (superdense coding).</li>
+<li>Build the teleportation circuit in Qiskit 2.x with dynamic (mid-circuit) measurement and classical feedback.</li>
+</ul>
+</section>
+<section id="setting" class="level2">
+<h2 class="anchored" data-anchor-id="setting">Setting</h2>
+<p>Alice holds an unknown qubit <span class="math inline">|\psi\rangle_C = \alpha|0\rangle + \beta|1\rangle</span> (qubit <span class="math inline">C</span>, for “client”). She wants Bob to end up with the state <span class="math inline">|\psi\rangle</span> on his side without transmitting any qubits down a quantum channel. The resource at their disposal is one pre-shared Bell pair <span class="math inline">|\Phi^+\rangle_{AB} = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)_{AB}</span> — Alice holds qubit <span class="math inline">A</span>, Bob holds qubit <span class="math inline">B</span> — plus a classical channel for two bits.</p>
+</section>
+<section id="protocol" class="level2">
+<h2 class="anchored" data-anchor-id="protocol">Protocol</h2>
+<p>The three-qubit state at the start is <span class="math display">
+|\psi\rangle_C \otimes |\Phi^+\rangle_{AB} = \tfrac{1}{\sqrt{2}}\big(\alpha|000\rangle + \alpha|011\rangle + \beta|100\rangle + \beta|111\rangle\big)_{CAB},
+</span> with the convention that the three slots refer to <span class="math inline">(C, A, B)</span> in that order.</p>
+<p><strong>Step 1 · Alice applies CNOT with <span class="math inline">C</span> as control and <span class="math inline">A</span> as target.</strong> This takes <span class="math inline">|c a\rangle \mapsto |c, c \oplus a\rangle</span> on qubits <span class="math inline">(C, A)</span>: <span class="math display">
+\to \tfrac{1}{\sqrt{2}}\big(\alpha|000\rangle + \alpha|011\rangle + \beta|110\rangle + \beta|101\rangle\big)_{CAB}.
+</span></p>
+<p><strong>Step 2 · Alice applies <span class="math inline">H</span> to qubit <span class="math inline">C</span>.</strong> With <span class="math inline">H|0\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)</span> and <span class="math inline">H|1\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle - |1\rangle)</span>: <span class="math display">
+\to \tfrac{1}{2}\Big[
+|00\rangle(\alpha|0\rangle + \beta|1\rangle)
++ |01\rangle(\alpha|1\rangle + \beta|0\rangle)
++ |10\rangle(\alpha|0\rangle - \beta|1\rangle)
++ |11\rangle(\alpha|1\rangle - \beta|0\rangle)
+\Big]_{CA \cdot B}.
+</span></p>
+<p><strong>Step 3 · Alice measures qubits <span class="math inline">C</span> and <span class="math inline">A</span> in the computational basis.</strong> She gets one of the four outcomes <span class="math inline">(m_C, m_A) \in \{(0,0), (0,1), (1,0), (1,1)\}</span>, each with probability <span class="math inline">1/4</span>. Bob’s qubit collapses correspondingly:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">(m_C, m_A)</span></th>
+<th>Bob’s state</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">(0, 0)</span></td>
+<td><span class="math inline">\alpha|0\rangle + \beta|1\rangle = |\psi\rangle</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">(0, 1)</span></td>
+<td><span class="math inline">\alpha|1\rangle + \beta|0\rangle = X|\psi\rangle</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">(1, 0)</span></td>
+<td><span class="math inline">\alpha|0\rangle - \beta|1\rangle = Z|\psi\rangle</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">(1, 1)</span></td>
+<td><span class="math inline">\alpha|1\rangle - \beta|0\rangle = ZX|\psi\rangle</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 4 · Alice sends <span class="math inline">(m_C, m_A)</span> as two classical bits to Bob.</strong></p>
+<p><strong>Step 5 · Bob applies <span class="math inline">X^{m_A} Z^{m_C}</span> to his qubit.</strong> This recovers <span class="math inline">|\psi\rangle</span> on Bob’s side.</p>
+<p>At the end Alice’s qubits <span class="math inline">C</span> and <span class="math inline">A</span> are in computational-basis product states (whatever she measured); the information originally in <span class="math inline">|\psi\rangle_C</span> now sits on qubit <span class="math inline">B</span> at Bob’s location.</p>
+</section>
+<section id="why-this-is-consistent-with-no-cloning" class="level2">
+<h2 class="anchored" data-anchor-id="why-this-is-consistent-with-no-cloning">Why this is consistent with no-cloning</h2>
+<p>From <a href="../lectures/03-entanglement.html">Lecture 3</a>, no-cloning says: there is no unitary <span class="math inline">U</span> with <span class="math inline">U(|\psi\rangle |0\rangle) = |\psi\rangle |\psi\rangle</span> for all <span class="math inline">|\psi\rangle</span>. The one-line proof: <span class="math inline">\langle\phi|\psi\rangle = \langle\phi, 0|U^\dagger U|\psi, 0\rangle = \langle\phi|\psi\rangle^2</span>, so <span class="math inline">\langle\phi|\psi\rangle \in \{0, 1\}</span>; a cloner that works on every state must fail on any proper superposition.</p>
+<p>Teleportation does not clone. Alice’s measurement in Step 3 <strong>destroys</strong> the original state on qubit <span class="math inline">C</span> — after the measurement, qubit <span class="math inline">C</span> is in an eigenstate of <span class="math inline">Z</span>, which carries none of the amplitudes <span class="math inline">\alpha, \beta</span>. Only one copy of <span class="math inline">|\psi\rangle</span> exists at any time: on <span class="math inline">C</span> before the measurement, on <span class="math inline">B</span> after Bob applies his correction.</p>
+</section>
+<section id="why-this-does-not-violate-relativity" class="level2">
+<h2 class="anchored" data-anchor-id="why-this-does-not-violate-relativity">Why this does not violate relativity</h2>
+<p>Bob’s qubit <em>before</em> he receives the two classical bits is in a mixed state <span class="math inline">\rho_B = \tfrac{1}{2}I</span> regardless of what <span class="math inline">|\psi\rangle</span> was. This is a direct consequence of the fact that each of Alice’s four outcomes occurs with probability <span class="math inline">1/4</span> and the four post-measurement states on Bob’s side form a Pauli-rotated 2-design that sums to <span class="math inline">I/2</span>. So Bob’s <em>local</em> statistics are independent of <span class="math inline">\psi</span> until the classical bits arrive. The classical bits propagate at <span class="math inline">\le c</span>. No information travels faster than light.</p>
+<p>The resource account: <strong>1 ebit + 2 classical bits = 1 qubit transmitted</strong>. Entanglement alone does not transmit; classical communication alone does not transmit arbitrary quantum states; the combination does.</p>
+</section>
+<section id="superdense-coding-the-dual" class="level2">
+<h2 class="anchored" data-anchor-id="superdense-coding-the-dual">Superdense coding — the dual</h2>
+<p>Running the resources in the other direction: <strong>1 ebit + 1 qubit sent = 2 classical bits transmitted</strong>.</p>
+<p>Alice and Bob again share <span class="math inline">|\Phi^+\rangle</span>. Alice wants to send Bob two classical bits <span class="math inline">(b_1, b_2) \in \{0, 1\}^2</span> by transmitting only her single qubit <span class="math inline">A</span>.</p>
+<ol type="1">
+<li>Alice applies one of four Pauli operations to her qubit <span class="math inline">A</span> depending on <span class="math inline">(b_1, b_2)</span>: <span class="math inline">(00) \to I</span>, <span class="math inline">(01) \to X</span>, <span class="math inline">(10) \to Z</span>, <span class="math inline">(11) \to iY = ZX</span>. The joint state becomes one of the four Bell states: $$</li>
+</ol>
+<ol start="0" type="1">
+<li>|^+,; (01) |^+,; (10) |^-,; (11) |^-. $$</li>
+</ol>
+<ol start="2" type="1">
+<li>Alice ships qubit <span class="math inline">A</span> to Bob.</li>
+<li>Bob performs a <strong>Bell-basis measurement</strong> on the pair <span class="math inline">(A, B)</span> and reads off the two classical bits.</li>
+</ol>
+<p>The dual-protocol framing makes it clear that entanglement and classical communication are <em>interchangeable</em> resources in quantum information, with a fixed exchange rate per-protocol. Formalised: the theory of <strong>LOCC</strong> (Local Operations and Classical Communication) and its sister <strong>LQCC</strong>.</p>
+</section>
+<section id="resource-summary" class="level2">
+<h2 class="anchored" data-anchor-id="resource-summary">Resource summary</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Consumes</th>
+<th>Produces</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Teleportation</td>
+<td>1 ebit + 2 cbits</td>
+<td>1 qubit at Bob</td>
+</tr>
+<tr class="even">
+<td>Superdense coding</td>
+<td>1 ebit + 1 qubit</td>
+<td>2 cbits at Bob</td>
+</tr>
+<tr class="odd">
+<td>Entanglement swapping</td>
+<td>2 ebits + 2 cbits</td>
+<td>1 ebit at non-adjacent parties</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="in-qiskit-2.x-dynamic-measurement-with-classical-feedback" class="level2">
+<h2 class="anchored" data-anchor-id="in-qiskit-2.x-dynamic-measurement-with-classical-feedback">In Qiskit 2.x — dynamic measurement with classical feedback</h2>
+<p>Qiskit 2.x supports <strong>dynamic circuits</strong>: measurement results can conditionally gate later operations via the <code>c_if</code> method or the <code>if_test</code> context. This is the natural way to write teleportation.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit, QuantumRegister, ClassicalRegister</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> Statevector</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Three qubits: C (client, Alice), A (Alice's half of Bell), B (Bob)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> QuantumRegister(<span class="dv">1</span>, <span class="st">"c"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> QuantumRegister(<span class="dv">1</span>, <span class="st">"a"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> QuantumRegister(<span class="dv">1</span>, <span class="st">"b"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>m_c <span class="op">=</span> ClassicalRegister(<span class="dv">1</span>, <span class="st">"mc"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>m_a <span class="op">=</span> ClassicalRegister(<span class="dv">1</span>, <span class="st">"ma"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(c, a, b, m_c, m_a)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># (0) Prepare an arbitrary |psi&gt; on qubit c. Here: R_y(theta) R_z(phi) |0&gt;.</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>theta, phi <span class="op">=</span> <span class="fl">0.8</span>, <span class="fl">1.3</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>qc.rz(phi, c[<span class="dv">0</span>])</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>qc.ry(theta, c[<span class="dv">0</span>])</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># (1) Prepare Bell pair |Phi^+&gt; on (a, b)</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>qc.h(a[<span class="dv">0</span>])</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>qc.cx(a[<span class="dv">0</span>], b[<span class="dv">0</span>])</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># (2) Alice's Bell measurement on (c, a)</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>qc.cx(c[<span class="dv">0</span>], a[<span class="dv">0</span>])</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>qc.h(c[<span class="dv">0</span>])</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>qc.measure(c[<span class="dv">0</span>], m_c[<span class="dv">0</span>])</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>qc.measure(a[<span class="dv">0</span>], m_a[<span class="dv">0</span>])</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co"># (3) Bob's correction conditioned on the two classical bits</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((m_a, <span class="dv">1</span>)):</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    qc.x(b[<span class="dv">0</span>])</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((m_c, <span class="dv">1</span>)):</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    qc.z(b[<span class="dv">0</span>])</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate and read Bob's final state</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator(method<span class="op">=</span><span class="st">"statevector"</span>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>qc.save_statevector()</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">1</span>).result()</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>sv <span class="op">=</span> result.get_statevector()</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Trace out qubits c and a (the first two) to get Bob's reduced state</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> partial_trace</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>rho_B <span class="op">=</span> partial_trace(sv, [<span class="dv">0</span>, <span class="dv">1</span>])</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Bob's state after teleportation:</span><span class="ch">\n</span><span class="st">"</span>, rho_B.data.<span class="bu">round</span>(<span class="dv">4</span>))</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare with the original |psi&gt;</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> QuantumCircuit(<span class="dv">1</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>target.rz(phi, <span class="dv">0</span>)<span class="op">;</span> target.ry(theta, <span class="dv">0</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>psi <span class="op">=</span> Statevector(target)</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Target |psi&gt;:"</span>, psi.data.<span class="bu">round</span>(<span class="dv">4</span>))</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Fidelity:"</span>, <span class="bu">float</span>(<span class="bu">abs</span>(psi.data.conj() <span class="op">@</span> np.linalg.eigh(rho_B.data)[<span class="dv">1</span>][:, <span class="op">-</span><span class="dv">1</span>])) <span class="op">**</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The reported fidelity should be numerically 1 on the ideal simulator up to floating-point noise.</p>
+</section>
+<section id="honest-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="honest-caveats">Honest caveats</h2>
+<ul>
+<li>Teleportation does <strong>not</strong> copy a state; it moves it. The qubit on Alice’s side is destroyed by the Bell measurement. If Alice wanted to keep the state and send a copy, no-cloning forbids it.</li>
+<li>The two classical bits are essential, and they propagate at <span class="math inline">\le c</span>. “Instantaneous quantum teleportation” headlines are a misreading of the protocol; the quantum part of teleportation saves on channel bandwidth (an <span class="math inline">n</span>-qubit arbitrary state is <span class="math inline">2^{n+1} - 2</span> real parameters, but teleporting it needs only <span class="math inline">2n</span> classical bits + <span class="math inline">n</span> ebits), not on latency.</li>
+<li>Real-hardware teleportation fidelities are limited by two-qubit gate errors, mid-circuit measurement readout fidelity, and classical-feedback latency. Cutting-edge superconducting demonstrations report fidelities in the mid-90s; trapped-ion demonstrations are higher. The protocol is useful <em>conceptually</em> (it is the primitive behind measurement-based quantum computing and quantum networks) long before it is competitive with sending a qubit down a short wire.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Bennett, Charles H., Gilles Brassard, Claude Crépeau, Richard Jozsa, Asher Peres &amp; William K. Wootters.</strong> “Teleporting an unknown quantum state via dual classical and Einstein–Podolsky–Rosen channels.” <em>Physical Review Letters</em> 70:1895, 1993. The original protocol.</li>
+<li><strong>Bennett, Charles H. &amp; Stephen J. Wiesner.</strong> “Communication via one- and two-particle operators on Einstein–Podolsky–Rosen states.” <em>Physical Review Letters</em> 69:2881, 1992. Superdense coding.</li>
+<li><strong>Nielsen, Michael A. &amp; Isaac L. Chuang.</strong> <em>Quantum Computation and Quantum Information</em>. Cambridge, 2010. §1.3.7 (teleportation), §2.3 (superdense coding), Box 12.7 (resource inequalities).</li>
+<li><strong>Wootters, W. K. &amp; W. H. Zurek.</strong> “A single quantum cannot be cloned.” <em>Nature</em> 299:802–803, 1982. The no-cloning theorem.</li>
+<li><strong>Preskill, John.</strong> <em>Lecture Notes on Quantum Computation</em>, Ph229, Chapter 4. <a href="http://theory.caltech.edu/~preskill/ph229/" class="uri">http://theory.caltech.edu/~preskill/ph229/</a>.</li>
+</ul>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p>→ <a href="../lectures/05-grover.html">Lecture 5 · Grover’s algorithm</a> — the first truly <em>quantum</em> algorithm we meet, with its <span class="math inline">O(\sqrt N)</span> speedup, geometric picture on a 2D subspace, and tight lower bound.</p>
 
 
 <!-- -->
 
+</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1143,26 +1406,188 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../lectures/03-entanglement.html" class="pagination-link" aria-label="3 · Entanglement and the no-cloning theorem">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">3 · Entanglement and the no-cloning theorem</span>
+      <a href="../lectures/03-entanglement.html" class="pagination-link" aria-label="3 · Entanglement, Schmidt decomposition, and Bell's theorem">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../lectures/05-grover.html" class="pagination-link" aria-label="5 · Grover's search algorithm">
-        <span class="nav-page-text">5 · Grover’s search algorithm</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../lectures/05-grover.html" class="pagination-link" aria-label="5 · Grover's algorithm">
+        <span class="nav-page-text">5 · Grover’s algorithm</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "4 · Quantum teleportation and superdense coding"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Entanglement as a resource for information-theoretic protocols"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>*To be written: the teleportation protocol with full algebraic derivation; the superdense coding dual; why these do NOT violate relativity; LOCC + the no-signalling theorem.*</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 5 · Grover's search algorithm</span><span class="co">](05-grover.qmd)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "4 · Quantum teleportation and superdense coding"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Entanglement as a resource for information-theoretic protocols"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "The teleportation protocol end-to-end, the no-cloning theorem it rests on, its superdense-coding dual, and why neither protocol lets anyone signal faster than light."</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Execute the teleportation protocol on paper: Alice's Bell measurement, the two classical bits she sends, Bob's Pauli correction.</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Prove no-cloning in one line and see why teleportation is consistent with it.</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State the resource accounting: **1 ebit + 2 classical bits = 1 qubit** (teleportation), and **1 ebit + 1 qubit = 2 classical bits** (superdense coding).</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Build the teleportation circuit in Qiskit 2.x with dynamic (mid-circuit) measurement and classical feedback.</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">## Setting</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>Alice holds an unknown qubit $|\psi\rangle_C = \alpha|0\rangle + \beta|1\rangle$ (qubit $C$, for "client"). She wants Bob to end up with the state $|\psi\rangle$ on his side without transmitting any qubits down a quantum channel. The resource at their disposal is one pre-shared Bell pair $|\Phi^+\rangle_{AB} = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)_{AB}$ — Alice holds qubit $A$, Bob holds qubit $B$ — plus a classical channel for two bits.</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## Protocol</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>The three-qubit state at the start is</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\psi\rangle_C \otimes <span class="pp">|</span>\Phi^+\rangle_{AB} = \tfrac{1}{\sqrt{2}}\big(\alpha<span class="pp">|</span>000\rangle + \alpha<span class="pp">|</span>011\rangle + \beta<span class="pp">|</span>100\rangle + \beta<span class="pp">|</span>111\rangle\big)_{CAB},</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>with the convention that the three slots refer to $(C, A, B)$ in that order.</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>**Step 1 · Alice applies CNOT with $C$ as control and $A$ as target.** This takes $|c a\rangle \mapsto |c, c \oplus a\rangle$ on qubits $(C, A)$:</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>\to \tfrac{1}{\sqrt{2}}\big(\alpha|000\rangle + \alpha|011\rangle + \beta|110\rangle + \beta|101\rangle\big)_{CAB}.</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>**Step 2 · Alice applies $H$ to qubit $C$.** With $H|0\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$ and $H|1\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle - |1\rangle)$:</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>\to \tfrac{1}{2}\Big[</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>00\rangle(\alpha<span class="pp">|</span>0\rangle + \beta<span class="pp">|</span>1\rangle)</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="ss">+ </span><span class="pp">|</span>01\rangle(\alpha<span class="pp">|</span>1\rangle + \beta<span class="pp">|</span>0\rangle)</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="ss">+ </span><span class="pp">|</span>10\rangle(\alpha<span class="pp">|</span>0\rangle - \beta<span class="pp">|</span>1\rangle)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="ss">+ </span><span class="pp">|</span>11\rangle(\alpha<span class="pp">|</span>1\rangle - \beta<span class="pp">|</span>0\rangle)</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>\Big]_{CA \cdot B}.</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>**Step 3 · Alice measures qubits $C$ and $A$ in the computational basis.** She gets one of the four outcomes $(m_C, m_A) \in <span class="sc">\{</span>(0,0), (0,1), (1,0), (1,1)<span class="sc">\}</span>$, each with probability $1/4$. Bob's qubit collapses correspondingly:</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(m_C, m_A)$ <span class="pp">|</span> Bob's state <span class="pp">|</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(0, 0)$ <span class="pp">|</span> $\alpha<span class="pp">|</span>0\rangle + \beta<span class="pp">|</span>1\rangle = <span class="pp">|</span>\psi\rangle$ <span class="pp">|</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(0, 1)$ <span class="pp">|</span> $\alpha<span class="pp">|</span>1\rangle + \beta<span class="pp">|</span>0\rangle = X<span class="pp">|</span>\psi\rangle$ <span class="pp">|</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(1, 0)$ <span class="pp">|</span> $\alpha<span class="pp">|</span>0\rangle - \beta<span class="pp">|</span>1\rangle = Z<span class="pp">|</span>\psi\rangle$ <span class="pp">|</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $(1, 1)$ <span class="pp">|</span> $\alpha<span class="pp">|</span>1\rangle - \beta<span class="pp">|</span>0\rangle = ZX<span class="pp">|</span>\psi\rangle$ <span class="pp">|</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>**Step 4 · Alice sends $(m_C, m_A)$ as two classical bits to Bob.**</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>**Step 5 · Bob applies $X^{m_A} Z^{m_C}$ to his qubit.** This recovers $|\psi\rangle$ on Bob's side.</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>At the end Alice's qubits $C$ and $A$ are in computational-basis product states (whatever she measured); the information originally in $|\psi\rangle_C$ now sits on qubit $B$ at Bob's location.</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a><span class="fu">## Why this is consistent with no-cloning</span></span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>From <span class="co">[</span><span class="ot">Lecture 3</span><span class="co">](03-entanglement.qmd)</span>, no-cloning says: there is no unitary $U$ with $U(|\psi\rangle |0\rangle) = |\psi\rangle |\psi\rangle$ for all $|\psi\rangle$. The one-line proof: $\langle\phi|\psi\rangle = \langle\phi, 0|U^\dagger U|\psi, 0\rangle = \langle\phi|\psi\rangle^2$, so $\langle\phi|\psi\rangle \in <span class="sc">\{</span>0, 1<span class="sc">\}</span>$; a cloner that works on every state must fail on any proper superposition.</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>Teleportation does not clone. Alice's measurement in Step 3 **destroys** the original state on qubit $C$ — after the measurement, qubit $C$ is in an eigenstate of $Z$, which carries none of the amplitudes $\alpha, \beta$. Only one copy of $|\psi\rangle$ exists at any time: on $C$ before the measurement, on $B$ after Bob applies his correction.</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a><span class="fu">## Why this does not violate relativity</span></span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>Bob's qubit *before* he receives the two classical bits is in a mixed state $\rho_B = \tfrac{1}{2}I$ regardless of what $|\psi\rangle$ was. This is a direct consequence of the fact that each of Alice's four outcomes occurs with probability $1/4$ and the four post-measurement states on Bob's side form a Pauli-rotated 2-design that sums to $I/2$. So Bob's *local* statistics are independent of $\psi$ until the classical bits arrive. The classical bits propagate at $\le c$. No information travels faster than light.</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>The resource account: **1 ebit + 2 classical bits = 1 qubit transmitted**. Entanglement alone does not transmit; classical communication alone does not transmit arbitrary quantum states; the combination does.</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a><span class="fu">## Superdense coding — the dual</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>Running the resources in the other direction: **1 ebit + 1 qubit sent = 2 classical bits transmitted**.</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>Alice and Bob again share $|\Phi^+\rangle$. Alice wants to send Bob two classical bits $(b_1, b_2) \in <span class="sc">\{</span>0, 1<span class="sc">\}</span>^2$ by transmitting only her single qubit $A$.</span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Alice applies one of four Pauli operations to her qubit $A$ depending on $(b_1, b_2)$: $(00) \to I$, $(01) \to X$, $(10) \to Z$, $(11) \to iY = ZX$. The joint state becomes one of the four Bell states:</span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>(00) \to |\Phi^+\rangle,\; (01) \to |\Psi^+\rangle,\; (10) \to |\Phi^-\rangle,\; (11) \to |\Psi^-\rangle.</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Alice ships qubit $A$ to Bob.</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Bob performs a **Bell-basis measurement** on the pair $(A, B)$ and reads off the two classical bits.</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>The dual-protocol framing makes it clear that entanglement and classical communication are *interchangeable* resources in quantum information, with a fixed exchange rate per-protocol. Formalised: the theory of **LOCC** (Local Operations and Classical Communication) and its sister **LQCC**.</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a><span class="fu">## Resource summary</span></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Task <span class="pp">|</span> Consumes <span class="pp">|</span> Produces <span class="pp">|</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Teleportation <span class="pp">|</span> 1 ebit + 2 cbits <span class="pp">|</span> 1 qubit at Bob <span class="pp">|</span></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Superdense coding <span class="pp">|</span> 1 ebit + 1 qubit <span class="pp">|</span> 2 cbits at Bob <span class="pp">|</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Entanglement swapping <span class="pp">|</span> 2 ebits + 2 cbits <span class="pp">|</span> 1 ebit at non-adjacent parties <span class="pp">|</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a><span class="fu">## In Qiskit 2.x — dynamic measurement with classical feedback</span></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>Qiskit 2.x supports **dynamic circuits**: measurement results can conditionally gate later operations via the <span class="in">`c_if`</span> method or the <span class="in">`if_test`</span> context. This is the natural way to write teleportation.</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit, QuantumRegister, ClassicalRegister</span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> Statevector</span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a><span class="co"># Three qubits: C (client, Alice), A (Alice's half of Bell), B (Bob)</span></span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> QuantumRegister(<span class="dv">1</span>, <span class="st">"c"</span>)</span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> QuantumRegister(<span class="dv">1</span>, <span class="st">"a"</span>)</span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> QuantumRegister(<span class="dv">1</span>, <span class="st">"b"</span>)</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>m_c <span class="op">=</span> ClassicalRegister(<span class="dv">1</span>, <span class="st">"mc"</span>)</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>m_a <span class="op">=</span> ClassicalRegister(<span class="dv">1</span>, <span class="st">"ma"</span>)</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(c, a, b, m_c, m_a)</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a><span class="co"># (0) Prepare an arbitrary |psi&gt; on qubit c. Here: R_y(theta) R_z(phi) |0&gt;.</span></span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>theta, phi <span class="op">=</span> <span class="fl">0.8</span>, <span class="fl">1.3</span></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>qc.rz(phi, c[<span class="dv">0</span>])</span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a>qc.ry(theta, c[<span class="dv">0</span>])</span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a><span class="co"># (1) Prepare Bell pair |Phi^+&gt; on (a, b)</span></span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a>qc.h(a[<span class="dv">0</span>])</span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a>qc.cx(a[<span class="dv">0</span>], b[<span class="dv">0</span>])</span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="co"># (2) Alice's Bell measurement on (c, a)</span></span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a>qc.cx(c[<span class="dv">0</span>], a[<span class="dv">0</span>])</span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>qc.h(c[<span class="dv">0</span>])</span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a>qc.measure(c[<span class="dv">0</span>], m_c[<span class="dv">0</span>])</span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>qc.measure(a[<span class="dv">0</span>], m_a[<span class="dv">0</span>])</span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a><span class="co"># (3) Bob's correction conditioned on the two classical bits</span></span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((m_a, <span class="dv">1</span>)):</span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>    qc.x(b[<span class="dv">0</span>])</span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> qc.if_test((m_c, <span class="dv">1</span>)):</span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a>    qc.z(b[<span class="dv">0</span>])</span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate and read Bob's final state</span></span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator(method<span class="op">=</span><span class="st">"statevector"</span>)</span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a>qc.save_statevector()</span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">1</span>).result()</span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a>sv <span class="op">=</span> result.get_statevector()</span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a><span class="co"># Trace out qubits c and a (the first two) to get Bob's reduced state</span></span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> partial_trace</span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a>rho_B <span class="op">=</span> partial_trace(sv, [<span class="dv">0</span>, <span class="dv">1</span>])</span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Bob's state after teleportation:</span><span class="ch">\n</span><span class="st">"</span>, rho_B.data.<span class="bu">round</span>(<span class="dv">4</span>))</span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare with the original |psi&gt;</span></span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> QuantumCircuit(<span class="dv">1</span>)</span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a>target.rz(phi, <span class="dv">0</span>)<span class="op">;</span> target.ry(theta, <span class="dv">0</span>)</span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a>psi <span class="op">=</span> Statevector(target)</span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Target |psi&gt;:"</span>, psi.data.<span class="bu">round</span>(<span class="dv">4</span>))</span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Fidelity:"</span>, <span class="bu">float</span>(<span class="bu">abs</span>(psi.data.conj() <span class="op">@</span> np.linalg.eigh(rho_B.data)[<span class="dv">1</span>][:, <span class="op">-</span><span class="dv">1</span>])) <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a>The reported fidelity should be numerically 1 on the ideal simulator up to floating-point noise.</span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a><span class="fu">## Honest caveats</span></span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Teleportation does **not** copy a state; it moves it. The qubit on Alice's side is destroyed by the Bell measurement. If Alice wanted to keep the state and send a copy, no-cloning forbids it.</span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The two classical bits are essential, and they propagate at $\le c$. "Instantaneous quantum teleportation" headlines are a misreading of the protocol; the quantum part of teleportation saves on channel bandwidth (an $n$-qubit arbitrary state is $2^{n+1} - 2$ real parameters, but teleporting it needs only $2n$ classical bits + $n$ ebits), not on latency.</span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Real-hardware teleportation fidelities are limited by two-qubit gate errors, mid-circuit measurement readout fidelity, and classical-feedback latency. Cutting-edge superconducting demonstrations report fidelities in the mid-90s; trapped-ion demonstrations are higher. The protocol is useful *conceptually* (it is the primitive behind measurement-based quantum computing and quantum networks) long before it is competitive with sending a qubit down a short wire.</span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Bennett, Charles H., Gilles Brassard, Claude Crépeau, Richard Jozsa, Asher Peres &amp; William K. Wootters.** "Teleporting an unknown quantum state via dual classical and Einstein–Podolsky–Rosen channels." *Physical Review Letters* 70:1895, 1993. The original protocol.</span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Bennett, Charles H. &amp; Stephen J. Wiesner.** "Communication via one- and two-particle operators on Einstein–Podolsky–Rosen states." *Physical Review Letters* 69:2881, 1992. Superdense coding.</span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Nielsen, Michael A. &amp; Isaac L. Chuang.** *Quantum Computation and Quantum Information*. Cambridge, 2010. §1.3.7 (teleportation), §2.3 (superdense coding), Box 12.7 (resource inequalities).</span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Wootters, W. K. &amp; W. H. Zurek.** "A single quantum cannot be cloned." *Nature* 299:802–803, 1982. The no-cloning theorem.</span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229, Chapter 4. <span class="ot">&lt;http://theory.caltech.edu/~preskill/ph229/&gt;</span>.</span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 5 · Grover's algorithm</span><span class="co">](05-grover.qmd)</span> — the first truly *quantum* algorithm we meet, with its $O(\sqrt N)$ speedup, geometric picture on a 2D subspace, and tight lower bound.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
@@ -1172,7 +1597,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/04-teleportation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/04-teleportation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item">

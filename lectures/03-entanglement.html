@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="AIRINA Labs">
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-11">
+<meta name="description" content="Bell states, Schmidt decomposition, reduced density matrices, entanglement entropy, and the CHSH / Bell inequality — with Qiskit.">
 
-<title>3 · Entanglement and the no-cloning theorem – Quantum Computing — AIRINA Labs</title>
+<title>3 · Entanglement, Schmidt decomposition, and Bell’s theorem – Quantum Computing — AIRINA Labs</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -363,7 +364,7 @@ window.Quarto = {
     <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
         <li>
     <a class="dropdown-item" href="../lectures/01-qubits-and-gates.html">
- <span class="dropdown-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="dropdown-text">1 · Qubits, states, and single-qubit gates</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/02-circuits.html">
@@ -371,7 +372,7 @@ window.Quarto = {
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/03-entanglement.html">
- <span class="dropdown-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="dropdown-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/04-teleportation.html">
@@ -379,7 +380,7 @@ window.Quarto = {
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/05-grover.html">
- <span class="dropdown-text">5 · Grover’s search algorithm</span></a>
+ <span class="dropdown-text">5 · Grover’s algorithm</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/06-shor-phase-estimation.html">
@@ -451,7 +452,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/03-entanglement.html">3 · Entanglement and the no-cloning theorem</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/03-entanglement.html">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -478,7 +479,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/01-qubits-and-gates.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="menu-text">1 · Qubits, states, and single-qubit gates</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -490,7 +491,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/03-entanglement.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="menu-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -502,7 +503,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/05-grover.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5 · Grover’s search algorithm</span></a>
+ <span class="menu-text">5 · Grover’s algorithm</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -567,7 +568,18 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#product-states-and-entangled-states" id="toc-product-states-and-entangled-states" class="nav-link active" data-scroll-target="#product-states-and-entangled-states">Product states and entangled states</a></li>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#product-states-and-entangled-states" id="toc-product-states-and-entangled-states" class="nav-link" data-scroll-target="#product-states-and-entangled-states">Product states and entangled states</a></li>
+  <li><a href="#the-bell-states" id="toc-the-bell-states" class="nav-link" data-scroll-target="#the-bell-states">The Bell states</a></li>
+  <li><a href="#schmidt-decomposition" id="toc-schmidt-decomposition" class="nav-link" data-scroll-target="#schmidt-decomposition">Schmidt decomposition</a></li>
+  <li><a href="#reduced-density-matrices" id="toc-reduced-density-matrices" class="nav-link" data-scroll-target="#reduced-density-matrices">Reduced density matrices</a></li>
+  <li><a href="#entanglement-entropy" id="toc-entanglement-entropy" class="nav-link" data-scroll-target="#entanglement-entropy">Entanglement entropy</a></li>
+  <li><a href="#no-cloning" id="toc-no-cloning" class="nav-link" data-scroll-target="#no-cloning">No-cloning</a></li>
+  <li><a href="#chsh-and-bells-theorem" id="toc-chsh-and-bells-theorem" class="nav-link" data-scroll-target="#chsh-and-bells-theorem">CHSH and Bell’s theorem</a></li>
+  <li><a href="#in-qiskit-2.x" id="toc-in-qiskit-2.x" class="nav-link" data-scroll-target="#in-qiskit-2.x">In Qiskit 2.x</a></li>
+  <li><a href="#honest-caveats" id="toc-honest-caveats" class="nav-link" data-scroll-target="#honest-caveats">Honest caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/03-entanglement.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -575,12 +587,17 @@ window.Quarto = {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/03-entanglement.html">3 · Entanglement and the no-cloning theorem</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/03-entanglement.html">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</a></li></ol></nav>
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">3 · Entanglement and the no-cloning theorem</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
 <p class="subtitle lead">Two qubits that cannot be described one at a time</p>
 </div>
 
+<div>
+  <div class="description">
+    Bell states, Schmidt decomposition, reduced density matrices, entanglement entropy, and the CHSH / Bell inequality — with Qiskit.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -595,7 +612,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -607,6 +624,16 @@ window.Quarto = {
 </header>
 
 
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>State what a product state and an entangled state are, and recognise entanglement by a Schmidt-rank or Schmidt-coefficient argument.</li>
+<li>Compute the reduced density matrix <span class="math inline">\rho_A = \operatorname{Tr}_B |\psi\rangle\langle\psi|</span> for a two-qubit state and read entanglement off it.</li>
+<li>Write down the four Bell states and build them from <span class="math inline">|00\rangle</span> with <span class="math inline">H</span> and CNOT.</li>
+<li>State the CHSH inequality and understand why its quantum violation rules out local hidden-variable theories.</li>
+</ul>
+</section>
 <section id="product-states-and-entangled-states" class="level2">
 <h2 class="anchored" data-anchor-id="product-states-and-entangled-states">Product states and entangled states</h2>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
@@ -619,24 +646,171 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>A pure state <span class="math inline">|\psi\rangle \in (\mathbb{C}^2)^{\otimes n}</span> is a <strong>product state</strong> iff it can be written <span class="math inline">|\psi_1\rangle \otimes |\psi_2\rangle \otimes \cdots \otimes |\psi_n\rangle</span>. Otherwise it is <strong>entangled</strong>.</p>
+<p>A pure state <span class="math inline">|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B</span> is a <strong>product state</strong> iff there exist <span class="math inline">|\psi_A\rangle \in \mathcal{H}_A</span> and <span class="math inline">|\psi_B\rangle \in \mathcal{H}_B</span> with <span class="math inline">|\psi\rangle = |\psi_A\rangle \otimes |\psi_B\rangle</span>. Otherwise <span class="math inline">|\psi\rangle</span> is <strong>entangled</strong>.</p>
 </div>
 </div>
-<p><em>To be written: Bell states; Schmidt decomposition; entanglement entropy; the no-cloning theorem and its proof; monogamy of entanglement.</em></p>
+<p>The two-qubit space <span class="math inline">\mathbb{C}^2 \otimes \mathbb{C}^2 \cong \mathbb{C}^4</span> has real dimension 8 (minus one for normalisation and one for global phase: real dimension 6 as a pure-state space). Product states form a real 4-dimensional submanifold inside it — the Segre embedding of <span class="math inline">\mathbb{CP}^1 \times \mathbb{CP}^1</span> into <span class="math inline">\mathbb{CP}^3</span>. Entanglement is the generic case; product states are a thin set.</p>
+</section>
+<section id="the-bell-states" class="level2">
+<h2 class="anchored" data-anchor-id="the-bell-states">The Bell states</h2>
+<p>The four Bell states form an orthonormal basis of <span class="math inline">\mathbb{C}^2 \otimes \mathbb{C}^2</span>: <span class="math display">
+|\Phi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle \pm |11\rangle), \quad
+|\Psi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|01\rangle \pm |10\rangle).
+</span></p>
+<p>Each of them is <strong>maximally entangled</strong>: we’ll see in a moment that all four have reduced density matrices <span class="math inline">\tfrac{1}{2} I</span>.</p>
+<p>The standard preparation circuit for <span class="math inline">|\Phi^+\rangle</span> is one Hadamard followed by one CNOT: <span class="math display">
+|00\rangle \;\xrightarrow{H \otimes I}\; \tfrac{1}{\sqrt{2}}(|00\rangle + |10\rangle) \;\xrightarrow{\mathrm{CNOT}}\; \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle) = |\Phi^+\rangle.
+</span></p>
+</section>
+<section id="schmidt-decomposition" class="level2">
+<h2 class="anchored" data-anchor-id="schmidt-decomposition">Schmidt decomposition</h2>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Theorem 3.2 · Schmidt decomposition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B</span> with <span class="math inline">\dim \mathcal{H}_A = m, \dim \mathcal{H}_B = n</span>. There exist orthonormal <span class="math inline">\{|e_i\rangle\}_{i=1}^k \subset \mathcal{H}_A</span> and <span class="math inline">\{|f_i\rangle\}_{i=1}^k \subset \mathcal{H}_B</span> and non-negative reals <span class="math inline">\lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_k &gt; 0</span> with <span class="math inline">\sum_i \lambda_i^2 = 1</span> such that <span class="math display">
+|\psi\rangle = \sum_{i=1}^{k} \lambda_i\, |e_i\rangle \otimes |f_i\rangle.
+</span> The integer <span class="math inline">k \le \min(m, n)</span> is the <strong>Schmidt rank</strong>; the <span class="math inline">\lambda_i</span> are the <strong>Schmidt coefficients</strong>.</p>
+</div>
+</div>
+<p><strong>Proof sketch.</strong> Expand <span class="math inline">|\psi\rangle = \sum_{ij} c_{ij} |i\rangle_A \otimes |j\rangle_B</span> with <span class="math inline">C = (c_{ij})</span>. Take the singular value decomposition <span class="math inline">C = U \Sigma V^\top</span>. Define <span class="math inline">|e_i\rangle = \sum_a U_{ai} |a\rangle_A</span> and <span class="math inline">|f_i\rangle = \sum_b V_{bi} |b\rangle_B</span> — orthonormal because <span class="math inline">U, V</span> are. Then <span class="math inline">|\psi\rangle = \sum_i \sigma_i |e_i\rangle \otimes |f_i\rangle</span> with <span class="math inline">\lambda_i = \sigma_i</span>. <span class="math inline">\square</span></p>
+<p><strong>Takeaway.</strong> The Schmidt decomposition is the SVD of the coefficient tensor in disguise. <strong>A pure state is a product state iff its Schmidt rank is 1.</strong> Entanglement is captured by the number of nonzero Schmidt coefficients and their spread.</p>
+</section>
+<section id="reduced-density-matrices" class="level2">
+<h2 class="anchored" data-anchor-id="reduced-density-matrices">Reduced density matrices</h2>
+<p>For a two-qubit pure state <span class="math inline">|\psi\rangle_{AB}</span>, the <strong>reduced density matrix</strong> on <span class="math inline">A</span> is <span class="math display">
+\rho_A = \operatorname{Tr}_B\! \big(|\psi\rangle\langle\psi|_{AB}\big) = \sum_b \langle b|_B\, |\psi\rangle\langle\psi|_{AB}\, |b\rangle_B.
+</span> It captures everything observable from <span class="math inline">A</span> alone. In the Schmidt basis, <span class="math inline">\rho_A = \sum_i \lambda_i^2\, |e_i\rangle\langle e_i|</span> — diagonal, with eigenvalues equal to the squared Schmidt coefficients.</p>
 <div class="callout callout-style-default callout-important no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Theorem 3.1 · no-cloning (Wootters &amp; Zurek 1982)
+<span class="screen-reader-only">Important</span>Worked example 3.3 · reduced state of <span class="math inline">|\Phi^+\rangle</span>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>There is no unitary <span class="math inline">U</span> on <span class="math inline">\mathbb{C}^2 \otimes \mathbb{C}^2</span> such that <span class="math inline">U(|\psi\rangle \otimes |0\rangle) = |\psi\rangle \otimes |\psi\rangle</span> for every <span class="math inline">|\psi\rangle \in \mathbb{C}^2</span>.</p>
+<p>Start from <span class="math inline">|\Phi^+\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)</span>. Then <span class="math display">
+|\Phi^+\rangle\langle\Phi^+| = \tfrac{1}{2}\big(|00\rangle\langle 00| + |00\rangle\langle 11| + |11\rangle\langle 00| + |11\rangle\langle 11|\big).
+</span> Trace over <span class="math inline">B</span> by evaluating <span class="math inline">\langle 0|_B\, (\cdot)\, |0\rangle_B + \langle 1|_B\, (\cdot)\, |1\rangle_B</span>: <span class="math display">
+\rho_A = \tfrac{1}{2}|0\rangle\langle 0| + \tfrac{1}{2}|1\rangle\langle 1| = \tfrac{1}{2} I.
+</span></p>
 </div>
 </div>
-<p>→ <a href="../lectures/04-teleportation.html">Lecture 4 · Teleportation and superdense coding</a></p>
+<p><strong>Interpretation.</strong> <span class="math inline">\rho_A = \tfrac{1}{2} I</span> is the <strong>maximally mixed state</strong> — a local measurement on <span class="math inline">A</span> in any basis returns 0 or 1 with probability <span class="math inline">1/2</span> each. All the information in the Bell state is in the correlations between <span class="math inline">A</span> and <span class="math inline">B</span>; it is invisible from either side alone. That is the sharpest possible contrast with classical correlation.</p>
+</section>
+<section id="entanglement-entropy" class="level2">
+<h2 class="anchored" data-anchor-id="entanglement-entropy">Entanglement entropy</h2>
+<p>For a bipartite pure state, the <strong>entanglement entropy</strong> is the von Neumann entropy of the reduced state: <span class="math display">
+S(\rho_A) = -\operatorname{Tr}(\rho_A \log_2 \rho_A) = -\sum_i \lambda_i^2 \log_2 \lambda_i^2.
+</span> By symmetry of the Schmidt decomposition, <span class="math inline">S(\rho_A) = S(\rho_B)</span>. For product states <span class="math inline">S = 0</span>; for a two-qubit maximally entangled state <span class="math inline">S = 1</span> (one <em>ebit</em>).</p>
+</section>
+<section id="no-cloning" class="level2">
+<h2 class="anchored" data-anchor-id="no-cloning">No-cloning</h2>
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem 3.4 · no-cloning (Wootters &amp; Zurek 1982; Dieks 1982)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>There is no unitary <span class="math inline">U</span> on <span class="math inline">\mathcal{H} \otimes \mathcal{H}</span> such that <span class="math inline">U(|\psi\rangle \otimes |0\rangle) = |\psi\rangle \otimes |\psi\rangle</span> for every <span class="math inline">|\psi\rangle \in \mathcal{H}</span>.</p>
+</div>
+</div>
+<p><strong>Proof.</strong> Suppose such a <span class="math inline">U</span> exists. For any two states <span class="math inline">|\psi\rangle, |\varphi\rangle</span>, <span class="math display">
+\langle \psi | \varphi \rangle = \langle \psi | \varphi \rangle \langle 0 | 0 \rangle = \langle \psi, 0 | U^\dagger U | \varphi, 0 \rangle = \langle \psi, \psi | \varphi, \varphi \rangle = \langle \psi | \varphi \rangle^2.
+</span> The equation <span class="math inline">z = z^2</span> in <span class="math inline">\mathbb{C}</span> forces <span class="math inline">z = 0</span> or <span class="math inline">z = 1</span>. So either the two states are orthogonal or they are identical. A cloning unitary cannot copy a <em>superposition</em> of distinguishable basis states; contradiction. <span class="math inline">\square</span></p>
+<p>No-cloning is the structural reason quantum cryptography and quantum teleportation (Lecture 4) work as they do.</p>
+</section>
+<section id="chsh-and-bells-theorem" class="level2">
+<h2 class="anchored" data-anchor-id="chsh-and-bells-theorem">CHSH and Bell’s theorem</h2>
+<p>Alice and Bob each hold one qubit of a shared pair. Alice picks a measurement setting <span class="math inline">a \in \{0, 1\}</span>, Bob picks <span class="math inline">b \in \{0, 1\}</span>; each gets an outcome <span class="math inline">\pm 1</span>. Over many runs they estimate four correlators <span class="math inline">E(a, b) = \mathbb{E}[\text{Alice}(a) \cdot \text{Bob}(b)]</span> and form <span class="math display">
+S = E(0, 0) + E(0, 1) + E(1, 0) - E(1, 1).
+</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Theorem 3.5 · CHSH inequality (Clauser, Horne, Shimony, Holt 1969)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the pair of qubits is governed by any <strong>local hidden-variable theory</strong> — correlations explained by shared classical randomness and local measurement rules — then <span class="math inline">|S| \le 2</span>.</p>
+</div>
+</div>
+<p><strong>Quantum violation.</strong> With the Bell state <span class="math inline">|\Phi^+\rangle</span> and measurements along axes at relative angles <span class="math inline">0, \pi/4, \pi/2, 3\pi/4</span>, quantum mechanics predicts <span class="math inline">S = 2\sqrt{2} \approx 2.828</span> — the <strong>Tsirelson bound</strong> (Tsirelson 1980). Multiple loophole-free experiments have confirmed <span class="math inline">S &gt; 2</span> with statistical significance <span class="math inline">&gt; 10\sigma</span> (Hensen et al., <em>Nature</em> 526:682, 2015; Giustino et al., <em>Phys. Rev.&nbsp;Lett.</em> 115:250401, 2015; Shalm et al., <em>Phys. Rev.&nbsp;Lett.</em> 115:250402, 2015). Local hidden-variable theories are empirically falsified.</p>
+<p><strong>What Bell’s theorem does not say.</strong> It does not say information travels faster than light — the no-signalling theorem rules that out. It does not say measurement outcomes are random in some metaphysical sense; it says the <em>joint</em> statistics across two spatially separated settings cannot be reproduced by any local-realist model.</p>
+</section>
+<section id="in-qiskit-2.x" class="level2">
+<h2 class="anchored" data-anchor-id="in-qiskit-2.x">In Qiskit 2.x</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> Statevector, partial_trace, DensityMatrix, entropy</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># (a) Build and inspect the Bell state Phi^+</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(<span class="dv">2</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>qc.h(<span class="dv">0</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>qc.cx(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>phi_plus <span class="op">=</span> Statevector(qc)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Phi^+:"</span>, phi_plus.data)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># (b) Reduced density matrix on qubit 0</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>rho_A <span class="op">=</span> partial_trace(phi_plus, [<span class="dv">1</span>])   <span class="co"># trace out qubit 1</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"rho_A =</span><span class="ch">\n</span><span class="st">"</span>, rho_A.data.<span class="bu">round</span>(<span class="dv">4</span>))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Expect 0.5 * I</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># (c) Entanglement entropy</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>S_A <span class="op">=</span> entropy(rho_A, base<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"S(rho_A) = </span><span class="sc">{</span>S_A<span class="sc">:.3f}</span><span class="ss"> ebits"</span>)     <span class="co"># ~1.000</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># (d) Schmidt coefficients via SVD on the coefficient matrix</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> phi_plus.data.reshape(<span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>_, sigmas, _ <span class="op">=</span> np.linalg.svd(C)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Schmidt coefficients:"</span>, sigmas.<span class="bu">round</span>(<span class="dv">4</span>))   <span class="co"># [0.7071, 0.7071]</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co"># (e) Measurement in the computational basis</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>qc_meas <span class="op">=</span> qc.copy()</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>qc_meas.measure_all()</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc_meas, shots<span class="op">=</span><span class="dv">4096</span>).result().get_counts()</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(counts)   <span class="co"># roughly {'00': 2048, '11': 2048}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="honest-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="honest-caveats">Honest caveats</h2>
+<ul>
+<li>Entanglement is well-defined for <strong>bipartite pure</strong> states via the Schmidt decomposition. For mixed states and for tripartite or larger systems, multiple inequivalent measures exist (entanglement of formation, distillable entanglement, squashed entanglement, GHZ vs W classes), none of which agrees with the others. Horodecki et al.&nbsp;(<em>Rev.&nbsp;Mod. Phys.</em> 81:865, 2009) survey the zoo.</li>
+<li>The CHSH experiments are compelling but required closing three loopholes (locality, detection, freedom-of-choice) simultaneously; the 2015 experiments did so. Any one loophole alone admits contrived local-realist explanations.</li>
+<li>Quantum correlations violate CHSH but they do not permit signalling. The no-signalling theorem (Ghirardi, Rimini &amp; Weber 1980) ensures that a measurement outcome on <span class="math inline">A</span>’s side cannot be used to send a message to <span class="math inline">B</span>’s side; only the <em>correlations</em> detected after exchanging classical outcomes depart from classical bounds.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Nielsen, Michael A. &amp; Isaac L. Chuang.</strong> <em>Quantum Computation and Quantum Information</em>. Cambridge, 2010. §2.5 (Schmidt decomposition), §12.1 (entropy), §2.6 (EPR and Bell).</li>
+<li><strong>Preskill, John.</strong> <em>Lecture Notes on Quantum Computation</em>, Ph229. <a href="http://theory.caltech.edu/~preskill/ph229/" class="uri">http://theory.caltech.edu/~preskill/ph229/</a>. Chapter 4 on entanglement.</li>
+<li><strong>Wootters, W. K. &amp; W. H. Zurek.</strong> “A single quantum cannot be cloned.” <em>Nature</em> 299:802–803, 1982.</li>
+<li><strong>Clauser, J. F., M. A. Horne, A. Shimony &amp; R. A. Holt.</strong> “Proposed experiment to test local hidden-variable theories.” <em>Physical Review Letters</em> 23:880, 1969.</li>
+<li><strong>Hensen, B. et al.</strong> “Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres.” <em>Nature</em> 526:682–686, 2015.</li>
+<li><strong>Horodecki, R., P. Horodecki, M. Horodecki &amp; K. Horodecki.</strong> “Quantum entanglement.” <em>Reviews of Modern Physics</em> 81:865, 2009. The survey of entanglement measures.</li>
+</ul>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p>→ <a href="../lectures/04-teleportation.html">Lecture 4 · Teleportation and superdense coding</a> — entanglement as a resource, the teleportation protocol end-to-end, and the two classical bits that Alice has to send Bob.</p>
 
 
 <!-- -->
@@ -1231,28 +1405,179 @@ window.Quarto = {
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "3 · Entanglement and the no-cloning theorem"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Two qubits that cannot be described one at a time"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Product states and entangled states</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon=false}</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Definition 3.1 · product state, entangled state</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>A pure state $|\psi\rangle \in (\mathbb{C}^2)^{\otimes n}$ is a **product state** iff it can be written $|\psi_1\rangle \otimes |\psi_2\rangle \otimes \cdots \otimes |\psi_n\rangle$. Otherwise it is **entangled**.</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>*To be written: Bell states; Schmidt decomposition; entanglement entropy; the no-cloning theorem and its proof; monogamy of entanglement.*</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>::: {.callout-important icon=false}</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Theorem 3.1 · no-cloning (Wootters &amp; Zurek 1982)</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>There is no unitary $U$ on $\mathbb{C}^2 \otimes \mathbb{C}^2$ such that $U(|\psi\rangle \otimes |0\rangle) = |\psi\rangle \otimes |\psi\rangle$ for every $|\psi\rangle \in \mathbb{C}^2$.</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 4 · Teleportation and superdense coding</span><span class="co">](04-teleportation.qmd)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "3 · Entanglement, Schmidt decomposition, and Bell's theorem"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Two qubits that cannot be described one at a time"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Bell states, Schmidt decomposition, reduced density matrices, entanglement entropy, and the CHSH / Bell inequality — with Qiskit."</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State what a product state and an entangled state are, and recognise entanglement by a Schmidt-rank or Schmidt-coefficient argument.</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Compute the reduced density matrix $\rho_A = \operatorname{Tr}_B |\psi\rangle\langle\psi|$ for a two-qubit state and read entanglement off it.</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Write down the four Bell states and build them from $|00\rangle$ with $H$ and CNOT.</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State the CHSH inequality and understand why its quantum violation rules out local hidden-variable theories.</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">## Product states and entangled states</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon=false}</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Definition 3.1 · product state, entangled state</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>A pure state $|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B$ is a **product state** iff there exist $|\psi_A\rangle \in \mathcal{H}_A$ and $|\psi_B\rangle \in \mathcal{H}_B$ with $|\psi\rangle = |\psi_A\rangle \otimes |\psi_B\rangle$. Otherwise $|\psi\rangle$ is **entangled**.</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>The two-qubit space $\mathbb{C}^2 \otimes \mathbb{C}^2 \cong \mathbb{C}^4$ has real dimension 8 (minus one for normalisation and one for global phase: real dimension 6 as a pure-state space). Product states form a real 4-dimensional submanifold inside it — the Segre embedding of $\mathbb{CP}^1 \times \mathbb{CP}^1$ into $\mathbb{CP}^3$. Entanglement is the generic case; product states are a thin set.</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Bell states</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>The four Bell states form an orthonormal basis of $\mathbb{C}^2 \otimes \mathbb{C}^2$:</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\Phi^\pm\rangle = \tfrac{1}{\sqrt{2}}(<span class="pp">|</span>00\rangle \pm <span class="pp">|</span>11\rangle), \quad</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\Psi^\pm\rangle = \tfrac{1}{\sqrt{2}}(<span class="pp">|</span>01\rangle \pm <span class="pp">|</span>10\rangle).</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>Each of them is **maximally entangled**: we'll see in a moment that all four have reduced density matrices $\tfrac{1}{2} I$.</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>The standard preparation circuit for $|\Phi^+\rangle$ is one Hadamard followed by one CNOT:</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>00\rangle \;\xrightarrow{H \otimes I}\; \tfrac{1}{\sqrt{2}}(<span class="pp">|</span>00\rangle + <span class="pp">|</span>10\rangle) \;\xrightarrow{\mathrm{CNOT}}\; \tfrac{1}{\sqrt{2}}(<span class="pp">|</span>00\rangle + <span class="pp">|</span>11\rangle) = <span class="pp">|</span>\Phi^+\rangle.</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="fu">## Schmidt decomposition</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip icon=false}</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Theorem 3.2 · Schmidt decomposition</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>Let $|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B$ with $\dim \mathcal{H}_A = m, \dim \mathcal{H}_B = n$. There exist orthonormal $\{|e_i\rangle\}_{i=1}^k \subset \mathcal{H}_A$ and $\{|f_i\rangle\}_{i=1}^k \subset \mathcal{H}_B$ and non-negative reals $\lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_k &gt; 0$ with $\sum_i \lambda_i^2 = 1$ such that</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\psi\rangle = \sum_{i=1}^{k} \lambda_i\, <span class="pp">|</span>e_i\rangle \otimes <span class="pp">|</span>f_i\rangle.</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>The integer $k \le \min(m, n)$ is the **Schmidt rank**; the $\lambda_i$ are the **Schmidt coefficients**.</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>**Proof sketch.** Expand $|\psi\rangle = \sum_{ij} c_{ij} |i\rangle_A \otimes |j\rangle_B$ with $C = (c_{ij})$. Take the singular value decomposition $C = U \Sigma V^\top$. Define $|e_i\rangle = \sum_a U_{ai} |a\rangle_A$ and $|f_i\rangle = \sum_b V_{bi} |b\rangle_B$ — orthonormal because $U, V$ are. Then $|\psi\rangle = \sum_i \sigma_i |e_i\rangle \otimes |f_i\rangle$ with $\lambda_i = \sigma_i$. $\square$</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>**Takeaway.** The Schmidt decomposition is the SVD of the coefficient tensor in disguise. **A pure state is a product state iff its Schmidt rank is 1.** Entanglement is captured by the number of nonzero Schmidt coefficients and their spread.</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reduced density matrices</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>For a two-qubit pure state $|\psi\rangle_{AB}$, the **reduced density matrix** on $A$ is</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>\rho_A = \operatorname{Tr}_B\! \big(|\psi\rangle\langle\psi|_{AB}\big) = \sum_b \langle b|_B\, |\psi\rangle\langle\psi|_{AB}\, |b\rangle_B.</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>It captures everything observable from $A$ alone. In the Schmidt basis, $\rho_A = \sum_i \lambda_i^2\, |e_i\rangle\langle e_i|$ — diagonal, with eigenvalues equal to the squared Schmidt coefficients.</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>::: {.callout-important icon=false}</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Worked example 3.3 · reduced state of $|\Phi^+\rangle$</span></span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>Start from $|\Phi^+\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$. Then</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\Phi^+\rangle\langle\Phi^+<span class="pp">|</span> = \tfrac{1}{2}\big(<span class="pp">|</span>00\rangle\langle 00<span class="pp">|</span> + <span class="pp">|</span>00\rangle\langle 11<span class="pp">|</span> + <span class="pp">|</span>11\rangle\langle 00<span class="pp">|</span> + <span class="pp">|</span>11\rangle\langle 11<span class="pp">|</span>\big).</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>Trace over $B$ by evaluating $\langle 0|_B\, (\cdot)\, |0\rangle_B + \langle 1|_B\, (\cdot)\, |1\rangle_B$:</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>\rho_A = \tfrac{1}{2}|0\rangle\langle 0| + \tfrac{1}{2}|1\rangle\langle 1| = \tfrac{1}{2} I.</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>**Interpretation.** $\rho_A = \tfrac{1}{2} I$ is the **maximally mixed state** — a local measurement on $A$ in any basis returns 0 or 1 with probability $1/2$ each. All the information in the Bell state is in the correlations between $A$ and $B$; it is invisible from either side alone. That is the sharpest possible contrast with classical correlation.</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a><span class="fu">## Entanglement entropy</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>For a bipartite pure state, the **entanglement entropy** is the von Neumann entropy of the reduced state:</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>S(\rho_A) = -\operatorname{Tr}(\rho_A \log_2 \rho_A) = -\sum_i \lambda_i^2 \log_2 \lambda_i^2.</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>By symmetry of the Schmidt decomposition, $S(\rho_A) = S(\rho_B)$. For product states $S = 0$; for a two-qubit maximally entangled state $S = 1$ (one *ebit*).</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a><span class="fu">## No-cloning</span></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>::: {.callout-important icon=false}</span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Theorem 3.4 · no-cloning (Wootters &amp; Zurek 1982; Dieks 1982)</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>There is no unitary $U$ on $\mathcal{H} \otimes \mathcal{H}$ such that $U(|\psi\rangle \otimes |0\rangle) = |\psi\rangle \otimes |\psi\rangle$ for every $|\psi\rangle \in \mathcal{H}$.</span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>**Proof.** Suppose such a $U$ exists. For any two states $|\psi\rangle, |\varphi\rangle$,</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>\langle \psi | \varphi \rangle = \langle \psi | \varphi \rangle \langle 0 | 0 \rangle = \langle \psi, 0 | U^\dagger U | \varphi, 0 \rangle = \langle \psi, \psi | \varphi, \varphi \rangle = \langle \psi | \varphi \rangle^2.</span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>The equation $z = z^2$ in $\mathbb{C}$ forces $z = 0$ or $z = 1$. So either the two states are orthogonal or they are identical. A cloning unitary cannot copy a *superposition* of distinguishable basis states; contradiction. $\square$</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>No-cloning is the structural reason quantum cryptography and quantum teleportation (Lecture 4) work as they do.</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a><span class="fu">## CHSH and Bell's theorem</span></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>Alice and Bob each hold one qubit of a shared pair. Alice picks a measurement setting $a \in <span class="sc">\{</span>0, 1<span class="sc">\}</span>$, Bob picks $b \in <span class="sc">\{</span>0, 1<span class="sc">\}</span>$; each gets an outcome $\pm 1$. Over many runs they estimate four correlators $E(a, b) = \mathbb{E}<span class="co">[</span><span class="ot">\text{Alice}(a) \cdot \text{Bob}(b)</span><span class="co">]</span>$ and form</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>S = E(0, 0) + E(0, 1) + E(1, 0) - E(1, 1).</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip icon=false}</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Theorem 3.5 · CHSH inequality (Clauser, Horne, Shimony, Holt 1969)</span></span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>If the pair of qubits is governed by any **local hidden-variable theory** — correlations explained by shared classical randomness and local measurement rules — then $|S| \le 2$.</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>**Quantum violation.** With the Bell state $|\Phi^+\rangle$ and measurements along axes at relative angles $0, \pi/4, \pi/2, 3\pi/4$, quantum mechanics predicts $S = 2\sqrt{2} \approx 2.828$ — the **Tsirelson bound** (Tsirelson 1980). Multiple loophole-free experiments have confirmed $S &gt; 2$ with statistical significance $&gt; 10\sigma$ (Hensen et al., *Nature* 526:682, 2015; Giustino et al., *Phys. Rev. Lett.* 115:250401, 2015; Shalm et al., *Phys. Rev. Lett.* 115:250402, 2015). Local hidden-variable theories are empirically falsified.</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>**What Bell's theorem does not say.** It does not say information travels faster than light — the no-signalling theorem rules that out. It does not say measurement outcomes are random in some metaphysical sense; it says the *joint* statistics across two spatially separated settings cannot be reproduced by any local-realist model.</span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a><span class="fu">## In Qiskit 2.x</span></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit.quantum_info <span class="im">import</span> Statevector, partial_trace, DensityMatrix, entropy</span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a><span class="co"># (a) Build and inspect the Bell state Phi^+</span></span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(<span class="dv">2</span>)</span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a>qc.h(<span class="dv">0</span>)</span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>qc.cx(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>phi_plus <span class="op">=</span> Statevector(qc)</span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Phi^+:"</span>, phi_plus.data)</span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a><span class="co"># (b) Reduced density matrix on qubit 0</span></span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a>rho_A <span class="op">=</span> partial_trace(phi_plus, [<span class="dv">1</span>])   <span class="co"># trace out qubit 1</span></span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"rho_A =</span><span class="ch">\n</span><span class="st">"</span>, rho_A.data.<span class="bu">round</span>(<span class="dv">4</span>))</span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a><span class="co"># Expect 0.5 * I</span></span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a><span class="co"># (c) Entanglement entropy</span></span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a>S_A <span class="op">=</span> entropy(rho_A, base<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"S(rho_A) = </span><span class="sc">{</span>S_A<span class="sc">:.3f}</span><span class="ss"> ebits"</span>)     <span class="co"># ~1.000</span></span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a><span class="co"># (d) Schmidt coefficients via SVD on the coefficient matrix</span></span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> phi_plus.data.reshape(<span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a>_, sigmas, _ <span class="op">=</span> np.linalg.svd(C)</span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Schmidt coefficients:"</span>, sigmas.<span class="bu">round</span>(<span class="dv">4</span>))   <span class="co"># [0.7071, 0.7071]</span></span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a><span class="co"># (e) Measurement in the computational basis</span></span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a>qc_meas <span class="op">=</span> qc.copy()</span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a>qc_meas.measure_all()</span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc_meas, shots<span class="op">=</span><span class="dv">4096</span>).result().get_counts()</span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(counts)   <span class="co"># roughly {'00': 2048, '11': 2048}</span></span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a><span class="fu">## Honest caveats</span></span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Entanglement is well-defined for **bipartite pure** states via the Schmidt decomposition. For mixed states and for tripartite or larger systems, multiple inequivalent measures exist (entanglement of formation, distillable entanglement, squashed entanglement, GHZ vs W classes), none of which agrees with the others. Horodecki et al. (*Rev. Mod. Phys.* 81:865, 2009) survey the zoo.</span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The CHSH experiments are compelling but required closing three loopholes (locality, detection, freedom-of-choice) simultaneously; the 2015 experiments did so. Any one loophole alone admits contrived local-realist explanations.</span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Quantum correlations violate CHSH but they do not permit signalling. The no-signalling theorem (Ghirardi, Rimini &amp; Weber 1980) ensures that a measurement outcome on $A$'s side cannot be used to send a message to $B$'s side; only the *correlations* detected after exchanging classical outcomes depart from classical bounds.</span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Nielsen, Michael A. &amp; Isaac L. Chuang.** *Quantum Computation and Quantum Information*. Cambridge, 2010. §2.5 (Schmidt decomposition), §12.1 (entropy), §2.6 (EPR and Bell).</span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Preskill, John.** *Lecture Notes on Quantum Computation*, Ph229. <span class="ot">&lt;http://theory.caltech.edu/~preskill/ph229/&gt;</span>. Chapter 4 on entanglement.</span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Wootters, W. K. &amp; W. H. Zurek.** "A single quantum cannot be cloned." *Nature* 299:802–803, 1982.</span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Clauser, J. F., M. A. Horne, A. Shimony &amp; R. A. Holt.** "Proposed experiment to test local hidden-variable theories." *Physical Review Letters* 23:880, 1969.</span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Hensen, B. et al.** "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres." *Nature* 526:682–686, 2015.</span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Horodecki, R., P. Horodecki, M. Horodecki &amp; K. Horodecki.** "Quantum entanglement." *Reviews of Modern Physics* 81:865, 2009. The survey of entanglement measures.</span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-173"><a href="#cb2-173" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 4 · Teleportation and superdense coding</span><span class="co">](04-teleportation.qmd)</span> — entanglement as a resource, the teleportation protocol end-to-end, and the two classical bits that Alice has to send Bob.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

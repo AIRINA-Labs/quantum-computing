@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="AIRINA Labs">
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-11">
+<meta name="description" content="The Grover operator derived as a product of two reflections, the geometric rotation picture, the optimal iteration count, the BBBV lower bound, and a Qiskit implementation on 4 qubits.">
 
-<title>5 · Grover’s search algorithm – Quantum Computing — AIRINA Labs</title>
+<title>5 · Grover’s algorithm – Quantum Computing — AIRINA Labs</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -363,7 +364,7 @@ window.Quarto = {
     <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
         <li>
     <a class="dropdown-item" href="../lectures/01-qubits-and-gates.html">
- <span class="dropdown-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="dropdown-text">1 · Qubits, states, and single-qubit gates</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/02-circuits.html">
@@ -371,7 +372,7 @@ window.Quarto = {
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/03-entanglement.html">
- <span class="dropdown-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="dropdown-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/04-teleportation.html">
@@ -379,7 +380,7 @@ window.Quarto = {
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/05-grover.html">
- <span class="dropdown-text">5 · Grover’s search algorithm</span></a>
+ <span class="dropdown-text">5 · Grover’s algorithm</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../lectures/06-shor-phase-estimation.html">
@@ -451,7 +452,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/05-grover.html">5 · Grover’s search algorithm</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/05-grover.html">5 · Grover’s algorithm</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -478,7 +479,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/01-qubits-and-gates.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">1 · Qubits, states, and the Bloch sphere</span></a>
+ <span class="menu-text">1 · Qubits, states, and single-qubit gates</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -490,7 +491,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/03-entanglement.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3 · Entanglement and the no-cloning theorem</span></a>
+ <span class="menu-text">3 · Entanglement, Schmidt decomposition, and Bell’s theorem</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -502,7 +503,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../lectures/05-grover.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">5 · Grover’s search algorithm</span></a>
+ <span class="menu-text">5 · Grover’s algorithm</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -567,7 +568,17 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#the-problem" id="toc-the-problem" class="nav-link" data-scroll-target="#the-problem">The problem</a></li>
+  <li><a href="#the-oracle" id="toc-the-oracle" class="nav-link" data-scroll-target="#the-oracle">The oracle</a></li>
+  <li><a href="#the-grover-operator" id="toc-the-grover-operator" class="nav-link" data-scroll-target="#the-grover-operator">The Grover operator</a></li>
+  <li><a href="#geometric-picture" id="toc-geometric-picture" class="nav-link" data-scroll-target="#geometric-picture">Geometric picture</a></li>
+  <li><a href="#optimal-iteration-count" id="toc-optimal-iteration-count" class="nav-link" data-scroll-target="#optimal-iteration-count">Optimal iteration count</a></li>
+  <li><a href="#the-bbbv-lower-bound" id="toc-the-bbbv-lower-bound" class="nav-link" data-scroll-target="#the-bbbv-lower-bound">The BBBV lower bound</a></li>
+  <li><a href="#in-qiskit-2.x-a-worked-example-on-n-4" id="toc-in-qiskit-2.x-a-worked-example-on-n-4" class="nav-link" data-scroll-target="#in-qiskit-2.x-a-worked-example-on-n-4">In Qiskit 2.x — a worked example on <span class="math inline">n = 4</span></a></li>
+  <li><a href="#honest-caveats" id="toc-honest-caveats" class="nav-link" data-scroll-target="#honest-caveats">Honest caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/quantum-computing/edit/main/lectures/05-grover.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/quantum-computing/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -575,12 +586,17 @@ window.Quarto = {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/05-grover.html">5 · Grover’s search algorithm</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-qubits-and-gates.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/05-grover.html">5 · Grover’s algorithm</a></li></ol></nav>
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">5 · Grover’s search algorithm</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">5 · Grover’s algorithm</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
 <p class="subtitle lead">Quadratic speed-up for unstructured search</p>
 </div>
 
+<div>
+  <div class="description">
+    The Grover operator derived as a product of two reflections, the geometric rotation picture, the optimal iteration count, the BBBV lower bound, and a Qiskit implementation on 4 qubits.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -595,7 +611,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -607,13 +623,164 @@ window.Quarto = {
 </header>
 
 
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>State the unstructured-search problem and name its classical lower bound.</li>
+<li>Derive Grover’s operator as a product of two reflections and interpret it as a rotation by <span class="math inline">2\theta</span> in the 2-D subspace spanned by the marked and unmarked uniform states.</li>
+<li>Compute the optimal iteration count <span class="math inline">k^* = \lfloor \tfrac{\pi}{4\theta} \rfloor</span>, where <span class="math inline">\sin \theta = \sqrt{M/N}</span>.</li>
+<li>Explain why Grover’s <span class="math inline">\Omega(\sqrt N)</span> query lower bound (BBBV) is tight — no quantum algorithm can do better on this problem.</li>
+<li>Implement Grover on 4 qubits in Qiskit 2.x and read a <span class="math inline">\approx 96\%</span> success rate.</li>
+</ul>
+</section>
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
-<p>Given an oracle <span class="math inline">f : \{0, 1\}^n \to \{0, 1\}</span> promised to have exactly one input <span class="math inline">x^* \in \{0, 1\}^n</span> with <span class="math inline">f(x^*) = 1</span>, find <span class="math inline">x^*</span>.</p>
-<p><strong>Classical lower bound.</strong> <span class="math inline">\Theta(N)</span> queries where <span class="math inline">N = 2^n</span>.</p>
-<p><strong>Grover.</strong> <span class="math inline">O(\sqrt{N})</span> queries — and this is tight (Bennett, Bernstein, Brassard, Vazirani 1997).</p>
-<p><em>To be written: the Grover operator <span class="math inline">G = (2|\psi\rangle\langle\psi| - I) \cdot O_f</span> · geometric picture on the 2D subspace spanned by uniform and marked states · exact iteration count · generalisation to multiple marked items.</em></p>
-<p>→ <a href="../lectures/06-shor-phase-estimation.html">Lecture 6 · Shor’s algorithm</a></p>
+<p>Let <span class="math inline">f : \{0, 1\}^n \to \{0, 1\}</span> be a Boolean function given as an <strong>oracle</strong> — a black box we can query. Assume exactly <span class="math inline">M</span> out of <span class="math inline">N = 2^n</span> inputs satisfy <span class="math inline">f(x) = 1</span>; call these the <strong>marked</strong> inputs. The task is to find any marked input.</p>
+<p><strong>Classical.</strong> With no structure to exploit, randomised classical search needs <span class="math inline">\Theta(N/M)</span> queries in expectation — just probe random inputs until one hits.</p>
+<p><strong>Grover.</strong> <span class="math inline">O(\sqrt{N/M})</span> oracle queries suffice with bounded error (Grover 1996). We’ll show this and show it is tight.</p>
+</section>
+<section id="the-oracle" class="level2">
+<h2 class="anchored" data-anchor-id="the-oracle">The oracle</h2>
+<p>Model the oracle as the unitary <span class="math display">
+O_f\, |x\rangle = (-1)^{f(x)} |x\rangle,
+</span> i.e., <span class="math inline">O_f = I - 2 \Pi_M</span> where <span class="math inline">\Pi_M = \sum_{x : f(x) = 1} |x\rangle\langle x|</span> is the projector onto the marked subspace. <span class="math inline">O_f</span> is a <em>reflection through the unmarked subspace</em>.</p>
+<p>This “phase oracle” formulation is equivalent to the bit-flip oracle <span class="math inline">|x\rangle|b\rangle \mapsto |x\rangle|b \oplus f(x)\rangle</span> by the standard <strong>phase-kickback</strong> trick: initialise the extra register in <span class="math inline">|-\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle - |1\rangle)</span>, and the bit-flip oracle acts as <span class="math inline">(-1)^{f(x)}</span> on <span class="math inline">|x\rangle</span> leaving <span class="math inline">|-\rangle</span> unchanged.</p>
+</section>
+<section id="the-grover-operator" class="level2">
+<h2 class="anchored" data-anchor-id="the-grover-operator">The Grover operator</h2>
+<p>Define the <strong>uniform superposition</strong> <span class="math inline">|s\rangle = \tfrac{1}{\sqrt N} \sum_{x} |x\rangle = H^{\otimes n} |0^n\rangle</span>. The <strong>diffusion operator</strong> is the reflection through <span class="math inline">|s\rangle</span>: <span class="math display">
+D = 2|s\rangle\langle s| - I.
+</span> The <strong>Grover operator</strong> is <span class="math display">
+G = D \cdot O_f = (2|s\rangle\langle s| - I)(I - 2\Pi_M).
+</span></p>
+</section>
+<section id="geometric-picture" class="level2">
+<h2 class="anchored" data-anchor-id="geometric-picture">Geometric picture</h2>
+<p>Split the Hilbert space in two: <span class="math display">
+|\mu\rangle = \tfrac{1}{\sqrt M}\sum_{x: f(x) = 1} |x\rangle \quad\text{(uniform over marked)}, \qquad
+|\mu^\perp\rangle = \tfrac{1}{\sqrt{N - M}}\sum_{x: f(x) = 0} |x\rangle \quad\text{(uniform over unmarked)}.
+</span> These are orthonormal; call their span <span class="math inline">V</span>. The uniform state decomposes as <span class="math display">
+|s\rangle = \sqrt{\tfrac{M}{N}}\, |\mu\rangle + \sqrt{\tfrac{N - M}{N}}\, |\mu^\perp\rangle = \sin\theta\, |\mu\rangle + \cos\theta\, |\mu^\perp\rangle, \quad \sin\theta = \sqrt{M/N}.
+</span></p>
+<p>In the orthonormal basis <span class="math inline">(|\mu^\perp\rangle, |\mu\rangle)</span> of <span class="math inline">V</span>: - <span class="math inline">O_f</span> acts as <span class="math inline">\mathrm{diag}(1, -1)</span> — reflection across the <span class="math inline">|\mu^\perp\rangle</span> axis. - <span class="math inline">D</span> acts as reflection across <span class="math inline">|s\rangle</span>.</p>
+<p><strong>The composition of two reflections is a rotation</strong> (a standard fact in Euclidean geometry: rotations by <span class="math inline">2\alpha</span>, where <span class="math inline">\alpha</span> is the angle between the two mirror lines). The angle between the <span class="math inline">|\mu^\perp\rangle</span> axis and <span class="math inline">|s\rangle</span> is exactly <span class="math inline">\theta</span>, so <span class="math inline">G</span> rotates <span class="math inline">V</span> by <span class="math inline">2\theta</span>.</p>
+<p><strong>After <span class="math inline">k</span> iterations:</strong> starting from <span class="math inline">|s\rangle</span> at angle <span class="math inline">\theta</span> from <span class="math inline">|\mu^\perp\rangle</span>, <span class="math display">
+G^k |s\rangle = \sin\big((2k + 1)\theta\big)\, |\mu\rangle + \cos\big((2k + 1)\theta\big)\, |\mu^\perp\rangle.
+</span> Measurement in the computational basis returns a marked input with probability <span class="math inline">\sin^2((2k+1)\theta)</span>.</p>
+</section>
+<section id="optimal-iteration-count" class="level2">
+<h2 class="anchored" data-anchor-id="optimal-iteration-count">Optimal iteration count</h2>
+<p>We want <span class="math inline">(2k^* + 1)\theta \approx \pi/2</span> to maximise <span class="math inline">\sin^2((2k^* + 1)\theta)</span>, giving <span class="math display">
+\boxed{k^* = \left\lfloor \frac{\pi}{4\theta} \right\rfloor \approx \frac{\pi}{4}\sqrt{\frac{N}{M}}.}
+</span></p>
+<p>For <span class="math inline">M = 1</span>: <span class="math inline">k^* \approx \tfrac{\pi}{4}\sqrt{N}</span>. The success probability at <span class="math inline">k^*</span> is at least <span class="math inline">1 - M/N</span> (exactly 1 when <span class="math inline">(2k^*+1)\theta</span> hits <span class="math inline">\pi/2</span>). Running one more iteration <em>overshoots</em> and reduces the success probability — this is the classic “turning too far” failure mode.</p>
+<p>For <span class="math inline">M</span> unknown, Grover-with-amplitude-amplification doubles the iteration count progressively until a marked input is observed; expected query count stays <span class="math inline">O(\sqrt{N/M})</span> (Boyer, Brassard, Høyer, Tapp 1998).</p>
+<p><strong>Resource cost of a Grover run.</strong> On <span class="math inline">n</span> qubits (<span class="math inline">N = 2^n</span>): <span class="math inline">k^* = O(\sqrt{N})</span> oracle calls; each oracle call has whatever depth implementing <span class="math inline">O_f</span> requires (problem-specific — <span class="math inline">O(n)</span> for a simple comparison oracle, more for a complex predicate); diffusion is <span class="math inline">H^{\otimes n}, \text{multi-controlled-}Z, H^{\otimes n}</span> — <span class="math inline">O(n)</span> depth with <span class="math inline">O(1)</span> ancillas, or <span class="math inline">O(1)</span> depth with <span class="math inline">O(n)</span> ancillas. Total circuit depth is <span class="math inline">O(\sqrt{N} \cdot (\mathrm{depth}(O_f) + n))</span>; one run of the circuit yields one measurement sample.</p>
+</section>
+<section id="the-bbbv-lower-bound" class="level2">
+<h2 class="anchored" data-anchor-id="the-bbbv-lower-bound">The BBBV lower bound</h2>
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem 5.1 · BBBV (Bennett, Bernstein, Brassard, Vazirani 1997)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Any quantum algorithm that distinguishes “marked input exists” from “no marked input” with bounded error using an <span class="math inline">N</span>-input oracle must make <span class="math inline">\Omega(\sqrt N)</span> oracle queries in the worst case.</p>
+</div>
+</div>
+<p><strong>Hybrid-method sketch.</strong> Fix two oracles: <span class="math inline">O_0</span> returns 0 always, <span class="math inline">O_x</span> returns 1 only at input <span class="math inline">x</span>. Any quantum algorithm’s state after <span class="math inline">T</span> queries of <span class="math inline">O_x</span> differs from its state after <span class="math inline">T</span> queries of <span class="math inline">O_0</span> by an <span class="math inline">L^2</span> amount at most <span class="math inline">O(T^2 / N)</span> on average over <span class="math inline">x</span>. For reliable distinction we need <span class="math inline">\Omega(1)</span> difference, hence <span class="math inline">T = \Omega(\sqrt N)</span>. The full argument is in BBBV; a cleaner version via the adversary method is in Ambainis (2002).</p>
+<p><strong>Punchline.</strong> Grover saturates BBBV; the quadratic speed-up is <strong>optimal</strong> for unstructured search. Beating <span class="math inline">\sqrt N</span> requires <em>structure</em> — Shor exploits the group <span class="math inline">(\mathbb{Z}/N)^\times</span>’s cyclic subgroup structure via QPE; HHL exploits matrix sparsity and condition number; QAOA exploits problem-Hamiltonian structure. Grover is what remains when structure is absent.</p>
+</section>
+<section id="in-qiskit-2.x-a-worked-example-on-n-4" class="level2">
+<h2 class="anchored" data-anchor-id="in-qiskit-2.x-a-worked-example-on-n-4">In Qiskit 2.x — a worked example on <span class="math inline">n = 4</span></h2>
+<p>Let’s solve: <em>find the input <span class="math inline">x^* = 1011_2 = 11</span> in <span class="math inline">\{0, \ldots, 15\}</span>.</em> The oracle inverts the phase of exactly <span class="math inline">|1011\rangle</span>. We expect <span class="math inline">\theta = \arcsin(1/4) \approx 0.2527</span> and <span class="math inline">k^* = \lfloor \pi / (4 \cdot 0.2527) \rfloor = 3</span>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">4</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">2</span> <span class="op">**</span> n</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>marked <span class="op">=</span> <span class="bn">0b1011</span>   <span class="co"># the hidden input</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Oracle: flip the phase of |1011&gt; ---</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> phase_oracle(marked_bits: <span class="bu">int</span>, n: <span class="bu">int</span>) <span class="op">-&gt;</span> QuantumCircuit:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""O_f |x&gt; = (-1)^[x == marked] |x&gt;.  Marks exactly one computational-basis state."""</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    qc <span class="op">=</span> QuantumCircuit(n, name<span class="op">=</span><span class="st">"O_f"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Put NOTs on the qubits that are 0 in `marked_bits`, so the marked state becomes |1...1&gt;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    zero_positions <span class="op">=</span> [i <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n) <span class="cf">if</span> ((marked_bits <span class="op">&gt;&gt;</span> i) <span class="op">&amp;</span> <span class="dv">1</span>) <span class="op">==</span> <span class="dv">0</span>]</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> zero_positions:</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        qc.x(i)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Multi-controlled Z on |1...1&gt;  (phase-flip only when all qubits are 1)</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    qc.h(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    qc.mcx(<span class="bu">list</span>(<span class="bu">range</span>(n <span class="op">-</span> <span class="dv">1</span>)), n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    qc.h(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Undo the X's</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> zero_positions:</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        qc.x(i)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> qc</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Diffusion operator D = H^n (2|0&gt;&lt;0| - I) H^n ---</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diffusion(n: <span class="bu">int</span>) <span class="op">-&gt;</span> QuantumCircuit:</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    qc <span class="op">=</span> QuantumCircuit(n, name<span class="op">=</span><span class="st">"D"</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    qc.h(<span class="bu">range</span>(n))</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    qc.x(<span class="bu">range</span>(n))</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    qc.h(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    qc.mcx(<span class="bu">list</span>(<span class="bu">range</span>(n <span class="op">-</span> <span class="dv">1</span>)), n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    qc.h(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    qc.x(<span class="bu">range</span>(n))</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    qc.h(<span class="bu">range</span>(n))</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> qc</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Full Grover circuit ---</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> np.arcsin(np.sqrt(<span class="dv">1</span> <span class="op">/</span> N))</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>k_star <span class="op">=</span> <span class="bu">int</span>(np.floor(np.pi <span class="op">/</span> (<span class="dv">4</span> <span class="op">*</span> theta)))      <span class="co"># 3 iterations for N=16, M=1</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"theta = </span><span class="sc">{</span>theta<span class="sc">:.4f}</span><span class="ss"> rad, optimal iterations k* = </span><span class="sc">{</span>k_star<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(n, n)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>qc.h(<span class="bu">range</span>(n))                                    <span class="co"># uniform superposition |s&gt;</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(k_star):</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    qc.compose(phase_oracle(marked, n), <span class="bu">range</span>(n), inplace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    qc.compose(diffusion(n), <span class="bu">range</span>(n), inplace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>qc.measure(<span class="bu">range</span>(n), <span class="bu">range</span>(n))</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">4096</span>).result().get_counts()</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="co"># Qiskit prints bitstrings with qubit 0 on the RIGHT. Convert to little-endian int.</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>counts_decimal <span class="op">=</span> {<span class="bu">int</span>(bits, <span class="dv">2</span>): v <span class="cf">for</span> bits, v <span class="kw">in</span> counts.items()}</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> <span class="bu">max</span>(counts_decimal.items(), key<span class="op">=</span><span class="kw">lambda</span> kv: kv[<span class="dv">1</span>])</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Most frequent outcome: </span><span class="sc">{</span>best[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> (binary </span><span class="sc">{</span>best[<span class="dv">0</span>]<span class="sc">:</span><span class="dv">0</span>{n}b<span class="sc">}</span><span class="ss">), count </span><span class="sc">{</span>best[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> / 4096"</span>)</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Marked input was:      </span><span class="sc">{</span>marked<span class="sc">}</span><span class="ss"> (binary </span><span class="sc">{</span>marked<span class="sc">:</span><span class="dv">0</span>{n}b<span class="sc">}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Expected output: the marked state <code>1011 = 11</code> wins with roughly <span class="math inline">\sin^2(7\theta) \approx 0.961</span> probability, i.e., around 3930 counts out of 4096.</p>
+</section>
+<section id="honest-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="honest-caveats">Honest caveats</h2>
+<ul>
+<li>Grover’s <span class="math inline">O(\sqrt N)</span> speed-up is <strong>quadratic</strong>, not exponential. Over structured problems (factoring, discrete log, HHL-style linear systems) quantum algorithms give exponential speedups by exploiting structure; Grover’s advantage is strictly smaller.</li>
+<li>In NISQ-era hardware, the overhead of implementing the oracle and the multi-controlled-<span class="math inline">Z</span> in the diffusion operator often eats the quadratic saving. A fair comparison counts <em>gate operations</em>, not oracle queries, and at small <span class="math inline">N</span> the classical random search typically wins on wallclock time. Grover becomes advantageous only when the oracle is cheap to implement unitarily <em>and</em> <span class="math inline">N</span> is large enough that <span class="math inline">\sqrt{N}</span> oracle calls beats <span class="math inline">N/2</span> classical calls after accounting for constants.</li>
+<li>The optimal iteration count is <strong>sharp</strong>. Running Grover for more iterations than <span class="math inline">k^*</span> actively hurts: at <span class="math inline">2 k^*</span> iterations the success probability is <span class="math inline">\sin^2(\pi) = 0</span>. If <span class="math inline">M</span> is unknown, use the BBHT variant (Boyer et al.&nbsp;1998), not a fixed large iteration count.</li>
+<li>Grover does not give quadratic speed-up for NP-complete problems <em>in general</em>. It gives quadratic speed-up for the oracle-model restriction of an NP problem. Whether NP-complete problems admit better-than-quadratic quantum speed-ups (or any super-polynomial quantum speed-up at all) is the open BQP-vs-NP question.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Grover, Lov K.</strong> “A fast quantum mechanical algorithm for database search.” <em>Proc. 28th Symposium on the Theory of Computing (STOC)</em>, pp.&nbsp;212–219, 1996. arXiv:quant-ph/9605043.</li>
+<li><strong>Bennett, C. H., E. Bernstein, G. Brassard &amp; U. V. Vazirani.</strong> “Strengths and weaknesses of quantum computing.” <em>SIAM Journal on Computing</em> 26:1510–1523, 1997. The <span class="math inline">\Omega(\sqrt N)</span> lower bound.</li>
+<li><strong>Boyer, M., G. Brassard, P. Høyer &amp; A. Tapp.</strong> “Tight bounds on quantum searching.” <em>Fortschritte der Physik</em> 46:493–505, 1998. Exact iteration counts and the unknown-<span class="math inline">M</span> case.</li>
+<li><strong>Ambainis, Andris.</strong> “Quantum lower bounds by quantum arguments.” <em>Journal of Computer and System Sciences</em> 64:750–767, 2002. The adversary-method lower bound.</li>
+<li><strong>Nielsen, Michael A. &amp; Isaac L. Chuang.</strong> <em>Quantum Computation and Quantum Information</em>. Cambridge, 2010. §6.1 (Grover geometric picture), §6.5 (BBBV lower bound).</li>
+</ul>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p>→ <a href="../lectures/06-shor-phase-estimation.html">Lecture 6 · Shor’s algorithm and quantum phase estimation</a> — the exponential speed-up story: QPE as the central subroutine, the reduction of factoring to order-finding, continued fractions to recover the period.</p>
 
 
 <!-- -->
@@ -1208,24 +1375,186 @@ window.Quarto = {
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "5 · Grover's search algorithm"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Quadratic speed-up for unstructured search"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## The problem</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>Given an oracle $f : <span class="sc">\{</span>0, 1<span class="sc">\}</span>^n \to <span class="sc">\{</span>0, 1<span class="sc">\}</span>$ promised to have exactly one input $x^* \in <span class="sc">\{</span>0, 1<span class="sc">\}</span>^n$ with $f(x^*) = 1$, find $x^*$.</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>**Classical lower bound.** $\Theta(N)$ queries where $N = 2^n$.</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>**Grover.** $O(\sqrt{N})$ queries — and this is tight (Bennett, Bernstein, Brassard, Vazirani 1997).</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>*To be written: the Grover operator $G = (2|\psi\rangle\langle\psi| - I) \cdot O_f$ · geometric picture on the 2D subspace spanned by uniform and marked states · exact iteration count · generalisation to multiple marked items.*</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 6 · Shor's algorithm</span><span class="co">](06-shor-phase-estimation.qmd)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "5 · Grover's algorithm"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Quadratic speed-up for unstructured search"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "The Grover operator derived as a product of two reflections, the geometric rotation picture, the optimal iteration count, the BBBV lower bound, and a Qiskit implementation on 4 qubits."</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State the unstructured-search problem and name its classical lower bound.</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Derive Grover's operator as a product of two reflections and interpret it as a rotation by $2\theta$ in the 2-D subspace spanned by the marked and unmarked uniform states.</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Compute the optimal iteration count $k^* = \lfloor \tfrac{\pi}{4\theta} \rfloor$, where $\sin \theta = \sqrt{M/N}$.</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Explain why Grover's $\Omega(\sqrt N)$ query lower bound (BBBV) is tight — no quantum algorithm can do better on this problem.</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Implement Grover on 4 qubits in Qiskit 2.x and read a $\approx 96\%$ success rate.</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## The problem</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>Let $f : <span class="sc">\{</span>0, 1<span class="sc">\}</span>^n \to <span class="sc">\{</span>0, 1<span class="sc">\}</span>$ be a Boolean function given as an **oracle** — a black box we can query. Assume exactly $M$ out of $N = 2^n$ inputs satisfy $f(x) = 1$; call these the **marked** inputs. The task is to find any marked input.</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>**Classical.** With no structure to exploit, randomised classical search needs $\Theta(N/M)$ queries in expectation — just probe random inputs until one hits.</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>**Grover.** $O(\sqrt{N/M})$ oracle queries suffice with bounded error (Grover 1996). We'll show this and show it is tight.</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="fu">## The oracle</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>Model the oracle as the unitary</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>O_f\, |x\rangle = (-1)^{f(x)} |x\rangle,</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>i.e., $O_f = I - 2 \Pi_M$ where $\Pi_M = \sum_{x : f(x) = 1} |x\rangle\langle x|$ is the projector onto the marked subspace. $O_f$ is a *reflection through the unmarked subspace*.</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>This "phase oracle" formulation is equivalent to the bit-flip oracle $|x\rangle|b\rangle \mapsto |x\rangle|b \oplus f(x)\rangle$ by the standard **phase-kickback** trick: initialise the extra register in $|-\rangle = \tfrac{1}{\sqrt{2}}(|0\rangle - |1\rangle)$, and the bit-flip oracle acts as $(-1)^{f(x)}$ on $|x\rangle$ leaving $|-\rangle$ unchanged.</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Grover operator</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>Define the **uniform superposition** $|s\rangle = \tfrac{1}{\sqrt N} \sum_{x} |x\rangle = H^{\otimes n} |0^n\rangle$. The **diffusion operator** is the reflection through $|s\rangle$:</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>D = 2|s\rangle\langle s| - I.</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>The **Grover operator** is</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>G = D \cdot O_f = (2|s\rangle\langle s| - I)(I - 2\Pi_M).</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="fu">## Geometric picture</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>Split the Hilbert space in two:</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\mu\rangle = \tfrac{1}{\sqrt M}\sum_{x: f(x) = 1} <span class="pp">|</span>x\rangle \quad\text{(uniform over marked)}, \qquad</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>\mu^\perp\rangle = \tfrac{1}{\sqrt{N - M}}\sum_{x: f(x) = 0} <span class="pp">|</span>x\rangle \quad\text{(uniform over unmarked)}.</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>These are orthonormal; call their span $V$. The uniform state decomposes as</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>s\rangle = \sqrt{\tfrac{M}{N}}\, <span class="pp">|</span>\mu\rangle + \sqrt{\tfrac{N - M}{N}}\, <span class="pp">|</span>\mu^\perp\rangle = \sin\theta\, <span class="pp">|</span>\mu\rangle + \cos\theta\, <span class="pp">|</span>\mu^\perp\rangle, \quad \sin\theta = \sqrt{M/N}.</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>In the orthonormal basis $(|\mu^\perp\rangle, |\mu\rangle)$ of $V$:</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$O_f$ acts as $\mathrm{diag}(1, -1)$ — reflection across the $|\mu^\perp\rangle$ axis.</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$D$ acts as reflection across $|s\rangle$.</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>**The composition of two reflections is a rotation** (a standard fact in Euclidean geometry: rotations by $2\alpha$, where $\alpha$ is the angle between the two mirror lines). The angle between the $|\mu^\perp\rangle$ axis and $|s\rangle$ is exactly $\theta$, so $G$ rotates $V$ by $2\theta$.</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>**After $k$ iterations:** starting from $|s\rangle$ at angle $\theta$ from $|\mu^\perp\rangle$,</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>G^k |s\rangle = \sin\big((2k + 1)\theta\big)\, |\mu\rangle + \cos\big((2k + 1)\theta\big)\, |\mu^\perp\rangle.</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>Measurement in the computational basis returns a marked input with probability $\sin^2((2k+1)\theta)$.</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a><span class="fu">## Optimal iteration count</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>We want $(2k^* + 1)\theta \approx \pi/2$ to maximise $\sin^2((2k^* + 1)\theta)$, giving</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>\boxed{k^* = \left\lfloor \frac{\pi}{4\theta} \right\rfloor \approx \frac{\pi}{4}\sqrt{\frac{N}{M}}.}</span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>For $M = 1$: $k^* \approx \tfrac{\pi}{4}\sqrt{N}$. The success probability at $k^*$ is at least $1 - M/N$ (exactly 1 when $(2k^*+1)\theta$ hits $\pi/2$). Running one more iteration *overshoots* and reduces the success probability — this is the classic "turning too far" failure mode.</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>For $M$ unknown, Grover-with-amplitude-amplification doubles the iteration count progressively until a marked input is observed; expected query count stays $O(\sqrt{N/M})$ (Boyer, Brassard, Høyer, Tapp 1998).</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>**Resource cost of a Grover run.** On $n$ qubits ($N = 2^n$): $k^* = O(\sqrt{N})$ oracle calls; each oracle call has whatever depth implementing $O_f$ requires (problem-specific — $O(n)$ for a simple comparison oracle, more for a complex predicate); diffusion is $H^{\otimes n}, \text{multi-controlled-}Z, H^{\otimes n}$ — $O(n)$ depth with $O(1)$ ancillas, or $O(1)$ depth with $O(n)$ ancillas. Total circuit depth is $O(\sqrt{N} \cdot (\mathrm{depth}(O_f) + n))$; one run of the circuit yields one measurement sample.</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a><span class="fu">## The BBBV lower bound</span></span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>::: {.callout-important icon=false}</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Theorem 5.1 · BBBV (Bennett, Bernstein, Brassard, Vazirani 1997)</span></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>Any quantum algorithm that distinguishes "marked input exists" from "no marked input" with bounded error using an $N$-input oracle must make $\Omega(\sqrt N)$ oracle queries in the worst case.</span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>**Hybrid-method sketch.** Fix two oracles: $O_0$ returns 0 always, $O_x$ returns 1 only at input $x$. Any quantum algorithm's state after $T$ queries of $O_x$ differs from its state after $T$ queries of $O_0$ by an $L^2$ amount at most $O(T^2 / N)$ on average over $x$. For reliable distinction we need $\Omega(1)$ difference, hence $T = \Omega(\sqrt N)$. The full argument is in BBBV; a cleaner version via the adversary method is in Ambainis (2002).</span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>**Punchline.** Grover saturates BBBV; the quadratic speed-up is **optimal** for unstructured search. Beating $\sqrt N$ requires *structure* — Shor exploits the group $(\mathbb{Z}/N)^\times$'s cyclic subgroup structure via QPE; HHL exploits matrix sparsity and condition number; QAOA exploits problem-Hamiltonian structure. Grover is what remains when structure is absent.</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a><span class="fu">## In Qiskit 2.x — a worked example on $n = 4$</span></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>Let's solve: *find the input $x^* = 1011_2 = 11$ in $\{0, \ldots, 15\}$.* The oracle inverts the phase of exactly $|1011\rangle$. We expect $\theta = \arcsin(1/4) \approx 0.2527$ and $k^* = \lfloor \pi / (4 \cdot 0.2527) \rfloor = 3$.</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a><span class="co"># Treating this as: teaching snippet.</span></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit <span class="im">import</span> QuantumCircuit</span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> qiskit_aer <span class="im">import</span> AerSimulator</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">4</span></span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">2</span> <span class="op">**</span> n</span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>marked <span class="op">=</span> <span class="bn">0b1011</span>   <span class="co"># the hidden input</span></span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Oracle: flip the phase of |1011&gt; ---</span></span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> phase_oracle(marked_bits: <span class="bu">int</span>, n: <span class="bu">int</span>) <span class="op">-&gt;</span> QuantumCircuit:</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""O_f |x&gt; = (-1)^[x == marked] |x&gt;.  Marks exactly one computational-basis state."""</span></span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a>    qc <span class="op">=</span> QuantumCircuit(n, name<span class="op">=</span><span class="st">"O_f"</span>)</span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Put NOTs on the qubits that are 0 in `marked_bits`, so the marked state becomes |1...1&gt;</span></span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>    zero_positions <span class="op">=</span> [i <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n) <span class="cf">if</span> ((marked_bits <span class="op">&gt;&gt;</span> i) <span class="op">&amp;</span> <span class="dv">1</span>) <span class="op">==</span> <span class="dv">0</span>]</span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> zero_positions:</span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a>        qc.x(i)</span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Multi-controlled Z on |1...1&gt;  (phase-flip only when all qubits are 1)</span></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a>    qc.h(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a>    qc.mcx(<span class="bu">list</span>(<span class="bu">range</span>(n <span class="op">-</span> <span class="dv">1</span>)), n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a>    qc.h(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Undo the X's</span></span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> zero_positions:</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a>        qc.x(i)</span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> qc</span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Diffusion operator D = H^n (2|0&gt;&lt;0| - I) H^n ---</span></span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diffusion(n: <span class="bu">int</span>) <span class="op">-&gt;</span> QuantumCircuit:</span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a>    qc <span class="op">=</span> QuantumCircuit(n, name<span class="op">=</span><span class="st">"D"</span>)</span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>    qc.h(<span class="bu">range</span>(n))</span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>    qc.x(<span class="bu">range</span>(n))</span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a>    qc.h(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a>    qc.mcx(<span class="bu">list</span>(<span class="bu">range</span>(n <span class="op">-</span> <span class="dv">1</span>)), n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a>    qc.h(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a>    qc.x(<span class="bu">range</span>(n))</span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a>    qc.h(<span class="bu">range</span>(n))</span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> qc</span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Full Grover circuit ---</span></span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> np.arcsin(np.sqrt(<span class="dv">1</span> <span class="op">/</span> N))</span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a>k_star <span class="op">=</span> <span class="bu">int</span>(np.floor(np.pi <span class="op">/</span> (<span class="dv">4</span> <span class="op">*</span> theta)))      <span class="co"># 3 iterations for N=16, M=1</span></span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"theta = </span><span class="sc">{</span>theta<span class="sc">:.4f}</span><span class="ss"> rad, optimal iterations k* = </span><span class="sc">{</span>k_star<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> QuantumCircuit(n, n)</span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a>qc.h(<span class="bu">range</span>(n))                                    <span class="co"># uniform superposition |s&gt;</span></span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(k_star):</span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a>    qc.compose(phase_oracle(marked, n), <span class="bu">range</span>(n), inplace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a>    qc.compose(diffusion(n), <span class="bu">range</span>(n), inplace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a>qc.measure(<span class="bu">range</span>(n), <span class="bu">range</span>(n))</span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> AerSimulator()</span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> sim.run(qc, shots<span class="op">=</span><span class="dv">4096</span>).result().get_counts()</span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a><span class="co"># Qiskit prints bitstrings with qubit 0 on the RIGHT. Convert to little-endian int.</span></span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a>counts_decimal <span class="op">=</span> {<span class="bu">int</span>(bits, <span class="dv">2</span>): v <span class="cf">for</span> bits, v <span class="kw">in</span> counts.items()}</span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> <span class="bu">max</span>(counts_decimal.items(), key<span class="op">=</span><span class="kw">lambda</span> kv: kv[<span class="dv">1</span>])</span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Most frequent outcome: </span><span class="sc">{</span>best[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> (binary </span><span class="sc">{</span>best[<span class="dv">0</span>]<span class="sc">:</span><span class="dv">0</span>{n}b<span class="sc">}</span><span class="ss">), count </span><span class="sc">{</span>best[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> / 4096"</span>)</span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Marked input was:      </span><span class="sc">{</span>marked<span class="sc">}</span><span class="ss"> (binary </span><span class="sc">{</span>marked<span class="sc">:</span><span class="dv">0</span>{n}b<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a>Expected output: the marked state <span class="in">`1011 = 11`</span> wins with roughly $\sin^2(7\theta) \approx 0.961$ probability, i.e., around 3930 counts out of 4096.</span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a><span class="fu">## Honest caveats</span></span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Grover's $O(\sqrt N)$ speed-up is **quadratic**, not exponential. Over structured problems (factoring, discrete log, HHL-style linear systems) quantum algorithms give exponential speedups by exploiting structure; Grover's advantage is strictly smaller.</span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>In NISQ-era hardware, the overhead of implementing the oracle and the multi-controlled-$Z$ in the diffusion operator often eats the quadratic saving. A fair comparison counts *gate operations*, not oracle queries, and at small $N$ the classical random search typically wins on wallclock time. Grover becomes advantageous only when the oracle is cheap to implement unitarily *and* $N$ is large enough that $\sqrt{N}$ oracle calls beats $N/2$ classical calls after accounting for constants.</span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The optimal iteration count is **sharp**. Running Grover for more iterations than $k^*$ actively hurts: at $2 k^*$ iterations the success probability is $\sin^2(\pi) = 0$. If $M$ is unknown, use the BBHT variant (Boyer et al. 1998), not a fixed large iteration count.</span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Grover does not give quadratic speed-up for NP-complete problems *in general*. It gives quadratic speed-up for the oracle-model restriction of an NP problem. Whether NP-complete problems admit better-than-quadratic quantum speed-ups (or any super-polynomial quantum speed-up at all) is the open BQP-vs-NP question.</span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Grover, Lov K.** "A fast quantum mechanical algorithm for database search." *Proc. 28th Symposium on the Theory of Computing (STOC)*, pp. 212–219, 1996. arXiv:quant-ph/9605043.</span>
+<span id="cb2-173"><a href="#cb2-173" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Bennett, C. H., E. Bernstein, G. Brassard &amp; U. V. Vazirani.** "Strengths and weaknesses of quantum computing." *SIAM Journal on Computing* 26:1510–1523, 1997. The $\Omega(\sqrt N)$ lower bound.</span>
+<span id="cb2-174"><a href="#cb2-174" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Boyer, M., G. Brassard, P. Høyer &amp; A. Tapp.** "Tight bounds on quantum searching." *Fortschritte der Physik* 46:493–505, 1998. Exact iteration counts and the unknown-$M$ case.</span>
+<span id="cb2-175"><a href="#cb2-175" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Ambainis, Andris.** "Quantum lower bounds by quantum arguments." *Journal of Computer and System Sciences* 64:750–767, 2002. The adversary-method lower bound.</span>
+<span id="cb2-176"><a href="#cb2-176" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Nielsen, Michael A. &amp; Isaac L. Chuang.** *Quantum Computation and Quantum Information*. Cambridge, 2010. §6.1 (Grover geometric picture), §6.5 (BBBV lower bound).</span>
+<span id="cb2-177"><a href="#cb2-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-178"><a href="#cb2-178" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb2-179"><a href="#cb2-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-180"><a href="#cb2-180" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 6 · Shor's algorithm and quantum phase estimation</span><span class="co">](06-shor-phase-estimation.qmd)</span> — the exponential speed-up story: QPE as the central subroutine, the reduction of factoring to order-finding, continued fractions to recover the period.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
